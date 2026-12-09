@@ -6,9 +6,9 @@
  * resolves every external from the browser module table. The banner/footer
  * below reproduce that handoff around tsdown's CommonJS output.
  */
-import { defineConfig } from 'tsdown'
+import { defineConfig } from 'tsdown';
 
-const ID = '@local/dsh-side-chat'
+const ID = '@local/dsh-side-chat-extras';
 
 export default defineConfig({
   entry: { client: 'src/client/index.ts' },
@@ -22,4 +22,4 @@ export default defineConfig({
   deps: { neverBundle: [/^react(\/|$)/, /^react-dom(\/|$)/] },
   banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(ID)}, factory: (require) => { var module = { exports: {} }; var exports = module.exports;`,
   footer: 'return module.exports; } });',
-})
+});

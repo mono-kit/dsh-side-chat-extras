@@ -1,7 +1,8 @@
-# Side chat（DSH 插件）
+# Side chat extras（DSH 插件）
 
 在 DeepSeek Harness 的右侧栏 Start 页增加一个 **Side chat** 入口，每次点击通过
 官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 新开一个侧边对话（可同时开多个）。
+本仓库是官方插件的增强层（extras），不是官方实现本身。
 
 > **状态：M1。** 已完成 Start 页入口与「每点一次新开一个侧边对话」。选中文字弹窗的
 > 「Ask sidechat」按钮是 M2（需要替换 message-quotes 的 `quote` 弹窗槽位）。
