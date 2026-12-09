@@ -1,0 +1,74 @@
+/** Mounting registers one guide declaration and one Start-page card that starts side conversations. */
+import { describe, expect, it, vi } from 'vitest'
+import { mountSideChatExtras } from '../src/client/mount.ts'
+import { PLUGIN_ID, PLUGIN_KIND } from '../src/types.ts'
+
+/** Collect the registrations one mount performs against a fake Client context. */
+function fakeClient(): {
+  readonly ctx: Parameters<typeof mountSideChatExtras>[0]
+  readonly tabDefinitions: Readonly<Record<string, unknown>>[]
+  readonly slotOptions: Readonly<Record<string, unknown>>[]
+  readonly fork: ReturnType<typeof vi.fn>
+  readonly openResource: ReturnType<typeof vi.fn>
+} {
+  const tabDefinitions: Record<string, unknown>[] = []
+  const slotOptions: Record<string, unknown>[] = []
+  const effects: (() => void)[] = []
+  const fork = vi.fn(async (_request: { sessionId: string }) => ({ sessionId: 'session-child' }))
+  const openResource = vi.fn()
+  const ctx = {
+    remote: { sidechat: { fork } },
+    slots: {
+      inject: (_key: string, callback: () => () => void) => {
+        const dispose = callback()
+        effects.push(dispose)
+        return () => {}
+      },
+      register: (options: Record<string, unknown>) => {
+        slotOptions.push(options)
+        return () => {}
+      },
+    },
+    locale: { bind: () => (key: string) => key },
+    sidebarRight: { openResource },
+    sidebarRightTabs: {
+      register: (definition: Record<string, unknown>) => {
+        tabDefinitions.push(definition)
+        return () => {}
+      },
+    },
+    effect: (callback: () => (() => void) | void) => {
+      const dispose = callback()
+      if (typeof dispose === 'function') effects.push(dispose)
+    },
+  } as unknown as Parameters<typeof mountSideChatExtras>[0]
+  return { ctx, tabDefinitions, slotOptions, fork, openResource }
+}
+
+describe('mountSideChatExtras', () => {
+  it('declares one guide card after New terminal', () => {
+    const { ctx, tabDefinitions } = fakeClient()
+    mountSideChatExtras(ctx)
+    expect(tabDefinitions).toHaveLength(1)
+    expect(tabDefinitions[0]).toMatchObject({ id: PLUGIN_ID, kind: PLUGIN_KIND })
+    const guide = (tabDefinitions[0] as { guide: readonly { id: string; order: number }[] }).guide
+    expect(guide).toHaveLength(1)
+    expect(guide[0]).toMatchObject({ id: 'new', order: 30 })
+  })
+
+  it('registers the card under the holder type id and starts a side chat on open', async () => {
+    const { ctx, slotOptions, fork, openResource } = fakeClient()
+    mountSideChatExtras(ctx)
+    expect(slotOptions).toHaveLength(1)
+    expect(slotOptions[0]).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
+
+    const inject = slotOptions[0]!.inject as (sessionId: string) => { open: () => void }
+    inject('session-source').open()
+    await vi.waitFor(() => { expect(openResource).toHaveBeenCalledTimes(1) })
+    expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })
+    expect(openResource).toHaveBeenCalledWith(
+      'dsh-resource://sidechat/session/session-child',
+      { kind: 'sidechat' },
+    )
+  })
+})
