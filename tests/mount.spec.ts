@@ -12,11 +12,13 @@ function fakeClient(): {
   readonly rename: ReturnType<typeof vi.fn>
   readonly openResourceIn: ReturnType<typeof vi.fn>
   readonly shortcutCommands: Readonly<Record<string, unknown>>[]
+  readonly rows: Record<string, unknown>
 } {
   const tabDefinitions: Record<string, unknown>[] = []
   const slotOptions: Record<string, unknown>[] = []
   const shortcutCommands: Record<string, unknown>[] = []
   const effects: (() => void)[] = []
+  const rows: Record<string, unknown> = { 'session-child': {}, 'session-source': { blank: false } }
   const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' as never } }))
   const rename = vi.fn(async () => ({ ok: true as const, value: { title: 'Side chat' } }))
   const openResourceIn = vi.fn()
@@ -24,7 +26,7 @@ function fakeClient(): {
     remote: { sidechat: { fork }, session: { rename } },
     sessions: {
       list: {
-        getSnapshot: () => ({ byId: { 'session-child': {}, 'session-source': {} } }),
+        getSnapshot: () => ({ byId: rows }),
         subscribe: () => () => {},
       },
     },
@@ -62,7 +64,7 @@ function fakeClient(): {
       if (typeof dispose === 'function') effects.push(dispose)
     },
   } as unknown as Parameters<typeof mountSideChatExtras>[0]
-  return { ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, shortcutCommands }
+  return { ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, shortcutCommands, rows }
 }
 
 describe('mountSideChatExtras', () => {
@@ -99,11 +101,17 @@ describe('mountSideChatExtras', () => {
     )
   })
 
-  it('resolves the shortcut to the mounted source Session and passes when a modal is open', () => {
+  it('resolves the shortcut only for an on-screen main Session with content', () => {
     const { ctx, shortcutCommands } = fakeClient()
     mountSideChatExtras(ctx)
     const resolve = shortcutCommands[0]!.resolve as (context: { modal: string | null }) => { status: string }
     expect(resolve({ modal: 'settings' })).toEqual({ status: 'pass' })
     expect(resolve({ modal: null })).toMatchObject({ status: 'handled' })
+
+    const blank = fakeClient()
+    blank.rows['session-source'] = { blank: true }
+    mountSideChatExtras(blank.ctx)
+    const blankResolve = blank.shortcutCommands[0]!.resolve as (context: { modal: string | null }) => { status: string }
+    expect(blankResolve({ modal: null })).toEqual({ status: 'pass' })
   })
 })

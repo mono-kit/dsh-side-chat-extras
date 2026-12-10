@@ -96,7 +96,8 @@ export function mountSideChatExtras(ctx: ClientContext): void {
           const source = ctx.sidebarRight.mounted.getSnapshot();
           if (source === undefined) return { status: 'pass' };
           const row = ctx.sessions.list.getSnapshot().byId[source];
-          if (row === undefined || row.origin === 'subagent' || row.origin === 'side') return { status: 'pass' };
+          // A blank Session has no started turn to fork from; the Host would refuse it.
+          if (row === undefined || row.blank || row.origin === 'subagent' || row.origin === 'side') return { status: 'pass' };
           return { status: 'handled', run: () => { startSideChat(ctx, source, t); } };
         },
       });
