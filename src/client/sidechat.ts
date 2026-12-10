@@ -4,7 +4,8 @@ import {
   OFFICIAL_TAB_KIND, sidechatAddress,
   type SessionRemote, type SessionsService, type SideChatRemote, type SidechatForkRequest,
 } from '../types.ts'
-import { nextSideChatTitle } from './title.ts'
+import { nextSideChatIndex } from './title.ts'
+import { sideChatTitleForIndex } from '../title.ts'
 
 /** The context surfaces used to start one side conversation. */
 export interface NewSideChatHost {
@@ -18,6 +19,9 @@ export interface NewSideChatHost {
 
 /** Creation queues per source Session, so rapid clicks cannot reuse one default title. */
 const queues = new Map<string, Promise<unknown>>()
+
+/** Last default index assigned by this client, ahead of the Session list propagating the rename. */
+const assignedIndexes = new Map<string, number>()
 
 /**
  * Run one creation after the previous creation for the same source settles.
@@ -65,10 +69,12 @@ function listed(sessions: SessionsService, childId: string): Promise<void> {
 async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string): Promise<void> {
   const session = host.remote.session
   if (session === undefined) return
-  const title = nextSideChatTitle(host.sessions, sourceId)
+  const index = Math.max(nextSideChatIndex(host.sessions, sourceId), assignedIndexes.get(sourceId) ?? 0) + 1
+  const title = sideChatTitleForIndex(index)
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })
-    if (!result.ok) host.logger?.warn(`side-chat-extras: default title rename failed (${result.error.code})`)
+    if (result.ok) assignedIndexes.set(sourceId, index)
+    else host.logger?.warn(`side-chat-extras: default title rename failed (${result.error.code})`)
   } catch (error) {
     host.logger?.warn(`side-chat-extras: default title rename failed (${String(error)})`)
   }

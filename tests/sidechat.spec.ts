@@ -135,6 +135,29 @@ describe('openNewSideChat', () => {
     expect(titles).toEqual(['Side chat', 'Side chat 2'])
   })
 
+  it('keeps default numbering monotonic when the Session list lags behind the renames', async () => {
+    const rows: Record<string, unknown> = {}
+    const titles: string[] = []
+    let child = 0
+    const fork = vi.fn(async () => {
+      const sessionId = `lag-${++child}`
+      rows[sessionId] = {}
+      return { ok: true as const, value: { sessionId } }
+    })
+    const rename = vi.fn(async ({ title }: { title: string }) => {
+      titles.push(title)
+      return { ok: true as const, value: { title, sessionId: 'lag' } }
+    })
+    const host = {
+      remote: { sidechat: { fork }, session: { rename } },
+      sessions: { list: { getSnapshot: () => ({ byId: rows }), subscribe: () => () => {} } } as unknown as SessionsService,
+      sidebarRight: { openResourceIn: vi.fn() },
+    } as unknown as NewSideChatHost
+    await openNewSideChat(host, 'lag-source')
+    await openNewSideChat(host, 'lag-source')
+    expect(titles).toEqual(['Side chat', 'Side chat 2'])
+  })
+
   it('does not block opening when the default title rename fails', async () => {
     const host = {
       remote: { sidechat: { fork: vi.fn(async () => ({ ok: true as const, value: { sessionId: 'child-1' as never } })) }, session: { rename: vi.fn(async () => ({ ok: false as const, error: { code: 'gateway/internal' } })) } },
