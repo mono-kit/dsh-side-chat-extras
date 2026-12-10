@@ -110,8 +110,10 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 2. 把 `types/` 生成为：
    - `types/<package>/<file>`：配置里列出的类型文件
    - `types/node_modules/**`：依赖闭包里所有 `.d.ts` 与 `package.json`，保留原始包布局；TypeScript 按 node_modules 规则解析，因此不需要手写 shim
-   - `types/contracts.d.ts`：给 `src/types.ts` 用的 facade（re-export 配置文件和 `RemoteResult`）
+   - `types/contracts.d.ts`：给 `src/types.ts` 用的 facade（re-export 配置文件和 `RemoteResult` / `TypertRemoteNamespaceMap`）
    - `types/versions.json`：记录实际解析版本、文件 sha256、配置 hash
 3. 生成是幂等的；`typecheck` / `build` 会先跑生成，`check:types` 用于 CI 比对（`versions.json` 不含时间戳，保证可复现）。
+
+`src/types.ts` 里没有手写契约：`SideChatRemote` 直接取生成的 `TypertRemoteNamespaceMap['sidechat']`，`RemoteResult` / request / value 也都是官方类型。
 
 升级官方包时改 `types.config.json` 的 `version`，再跑 `pnpm run gen:types`（或直接 `typecheck` / `build`）即可；`types/` 与 `.cache/` 都已 gitignore。

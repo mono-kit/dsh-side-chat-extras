@@ -7,7 +7,7 @@
  * they live here so a version bump touches one place.
  */
 
-import type { RemoteResult, SidechatForkRequest, SidechatForkValue } from '../types/contracts'
+import type { TypertRemoteNamespaceMap } from '../types/contracts'
 
 /** Package identity: Client bundle id and the guide card's slot key. */
 export const PLUGIN_ID = '@local/dsh-side-chat-extras'
@@ -33,10 +33,8 @@ export function sidechatAddress(sessionId: string): string {
 
 export type { RemoteResult, SidechatForkRequest, SidechatForkValue } from '../types/contracts'
 
-/** Official Client Remote namespace, typed against the generated official types. */
-export interface SideChatRemote {
-  fork(request: SidechatForkRequest): Promise<RemoteResult<SidechatForkValue>>
-}
+/** Official Client Remote namespace, derived from the generated official types. */
+export type SideChatRemote = TypertRemoteNamespaceMap['sidechat']
 
 /** The client Session list service surface this bundle reads. */
 export interface SessionsService {
