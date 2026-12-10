@@ -34,8 +34,10 @@
 ### F1.2 行为定义
 
 1. **默认标题**
-   - 在同一个源会话（fork 的 parent session）下，本插件创建的第 1 个侧聊标题为 `Side chat`；
-   - 第 2 个为 `Side chat 2`，第 3 个为 `Side chat 3`，依此类推；
+   - 在同一个源会话（fork 的 parent session）下，按**当前打开的 side chat tab** 编号：取最小可用序号；
+   - 第 1 个侧聊标题为 `Side chat`；再开一个为 `Side chat 2`，依此类推；
+   - 关闭某个 side chat tab 后，它不再占用序号，下一次创建可以复用该序号；
+   - 已手动重命名/已自动标题的 tab 不再匹配默认 pattern，也不占序号；
    - 不同源会话各自独立编号；
    - 官方 `/side` 创建的侧聊继续沿用官方命名（`源标题 (1)` 等），不参与本插件的默认编号。
 2. **首条消息后的自动标题**
@@ -56,7 +58,7 @@
 2. 通过 `remote.session.rename({ sessionId, title })` 写入默认标题（name 必须在调用前完成，避免和用户首条消息竞态）；
 3. rename 失败时仍打开侧聊，记录 warning，标题保持 session id/官方 fallback，不阻塞主流程；
 4. 编号计算以 `sessions.list` 的 `byId` 中 `parentId === sourceId && origin === 'side'` 且标题匹配 `^Side chat(?: (\d+))?$` 的行做最大值 + 1；
-5. 并发点击的竞态在客户端串行化（同一时刻只允许一个创建流程，或 rename 后重读列表校验，冲突时 +1 重试）。
+5. 并发点击的竞态在客户端串行化（同一时刻只允许一个创建流程）；列表标题传播延迟时用本地已分配标题兜底。
 
 Host 半边（`src/index.ts`，当前为空）：
 
