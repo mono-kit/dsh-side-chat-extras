@@ -70,6 +70,13 @@ Client 产物是 Harness 的 closure-factory 格式：
 模块表解析，其余都打进 bundle；`meta().stylesheets` 携带 CSS Modules 产物，由 renderer 安装。
 Host 半边只有占位 `apply`，让包可以作为 bundle row 挂载。
 
+## 当前能力
+
+- 右侧栏 Start 页的 **Side chat** 卡片（含当前快捷键提示）；
+- `Command+;`（macOS；其他平台为 primary + `;`）从当前主会话新开侧聊；
+- 新侧聊默认标题 `Side chat` / `Side chat 2`…，首条用户消息后按官方 session title 自动命名；
+- 每次点击/快捷键都从当时的最新事件 fork 一个独立分支。
+
 ## 安装与验证
 
 用运行中的 DSH（App 内 Plugins 页或对应版本的 `dsh plugin`）安装本目录：
@@ -125,10 +132,10 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 2. 把 `types/` 生成为：
    - `types/<package>/<file>`：配置里列出的类型文件
    - `types/node_modules/**`：依赖闭包里所有 `.d.ts` 与 `package.json`，保留原始包布局；TypeScript 按 node_modules 规则解析，因此不需要手写 shim
-   - `types/contracts.d.ts`：给 `src/types.ts` 用的 facade（re-export 配置文件和 `RemoteResult` / `TypertRemoteNamespaceMap`）
+   - `types/index.d.ts`：给 `src/types.ts` 用的 facade（re-export 配置文件和 `RemoteResult` / `TypertRemoteNamespaceMap` / `Context` 等官方类型）
    - `types/versions.json`：记录实际解析版本、文件 sha256、配置 hash
 3. 生成是幂等的；`typecheck` / `build` 会先跑生成，`check:types` 用于 CI 比对（`versions.json` 不含时间戳，保证可复现）。
 
-`src/types.ts` 里没有手写契约：`SideChatRemote` 直接取生成的 `TypertRemoteNamespaceMap['sidechat']`，`SessionsService` 取生成的官方 `ISessions`，`RemoteResult` / request / value 也都是官方类型。
+`src/types.ts` 里没有手写契约：`SideChatRemote` 取生成的 `TypertRemoteNamespaceMap['sidechat']`，`SessionsService` 取官方 `ISessions`，`RemoteResult` / request / value / `Context` 也都来自生成类型。
 
 升级官方包时改 `types.config.json` 的 `version`，再跑 `pnpm run gen:types`（或直接 `typecheck` / `build`）即可；`types/` 与 `.cache/` 都已 gitignore。
