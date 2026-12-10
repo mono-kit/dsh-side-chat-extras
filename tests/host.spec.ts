@@ -1,0 +1,72 @@
+/** Host half: refresh default-titled side chats after their first user message. */
+import { describe, expect, it, vi } from 'vitest'
+import { apply } from '../src/index.ts'
+
+type HostContext = Parameters<typeof apply>[0]
+
+/** Build a fake Host context and return its registered session listener. */
+function fakeHost(title: { title: string; source: { kind: string } } | undefined): {
+  readonly ctx: HostContext
+  readonly refresh: ReturnType<typeof vi.fn>
+  readonly warn: ReturnType<typeof vi.fn>
+  readonly emit: (session: { id: string; header: { origin?: string } }, type: string) => void
+} {
+  const refresh = vi.fn(async () => undefined)
+  const warn = vi.fn()
+  const listeners: ((session: { id: string; header: { origin?: string } }, event: { type: string }) => void)[] = []
+  const ctx = {
+    sessionTitle: { get: () => title, refresh },
+    logger: { warn },
+    on: (_event: string, listener: (session: { id: string; header: { origin?: string } }, event: { type: string }) => void) => {
+      listeners.push(listener)
+      return () => {}
+    },
+    effect: (callback: () => (() => void) | void) => { callback() },
+  } as unknown as HostContext
+  return {
+    ctx,
+    refresh,
+    warn,
+    emit: (session, type) => { for (const listener of listeners) listener(session, { type }) },
+  }
+}
+
+describe('side chat auto title host half', () => {
+  it('refreshes a default-titled side chat once after its first user message', async () => {
+    const host = fakeHost({ title: 'Side chat 2', source: { kind: 'user' } })
+    apply(host.ctx)
+    const session = { id: 'child', header: { origin: 'side' } }
+    host.emit(session, 'user/message')
+    expect(host.refresh).toHaveBeenCalledExactlyOnceWith(session)
+    host.emit(session, 'user/message')
+    expect(host.refresh).toHaveBeenCalledOnce()
+  })
+
+  it('ignores main conversations, non-default titles and non-user sources', () => {
+    const host = fakeHost({ title: 'Side chat', source: { kind: 'user' } })
+    apply(host.ctx)
+    host.emit({ id: 'main', header: {} }, 'user/message')
+    expect(host.refresh).not.toHaveBeenCalled()
+    host.emit({ id: 'child', header: { origin: 'side' } }, 'assistant/message')
+    expect(host.refresh).not.toHaveBeenCalled()
+
+    const providerTitle = fakeHost({ title: 'Side chat', source: { kind: 'provider' } })
+    apply(providerTitle.ctx)
+    providerTitle.emit({ id: 'child', header: { origin: 'side' } }, 'user/message')
+    expect(providerTitle.refresh).not.toHaveBeenCalled()
+
+    const renamed = fakeHost({ title: 'My chat', source: { kind: 'user' } })
+    apply(renamed.ctx)
+    renamed.emit({ id: 'child', header: { origin: 'side' } }, 'user/message')
+    expect(renamed.refresh).not.toHaveBeenCalled()
+  })
+
+  it('logs a failed refresh without throwing', async () => {
+    const host = fakeHost({ title: 'Side chat', source: { kind: 'user' } })
+    host.refresh.mockRejectedValueOnce(new Error('provider unavailable'))
+    apply(host.ctx)
+    host.emit({ id: 'child', header: { origin: 'side' } }, 'user/message')
+    await vi.waitFor(() => { expect(host.warn).toHaveBeenCalledOnce() })
+    expect(host.warn.mock.calls[0]?.[0]).toContain('automatic title refresh failed')
+  })
+})

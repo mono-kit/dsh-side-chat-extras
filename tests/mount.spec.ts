@@ -1,4 +1,4 @@
-/** Mounting registers one guide declaration and one Start-page card that starts side conversations. */
+/** Mounting registers the guide card and the Command+; shortcut. */
 import { describe, expect, it, vi } from 'vitest'
 import { mountSideChatExtras } from '../src/client/mount.ts'
 import { PLUGIN_ID, PLUGIN_KIND } from '../src/types.ts'
@@ -9,19 +9,30 @@ function fakeClient(): {
   readonly tabDefinitions: Readonly<Record<string, unknown>>[]
   readonly slotOptions: Readonly<Record<string, unknown>>[]
   readonly fork: ReturnType<typeof vi.fn>
+  readonly rename: ReturnType<typeof vi.fn>
   readonly openResourceIn: ReturnType<typeof vi.fn>
+  readonly shortcutCommands: Readonly<Record<string, unknown>>[]
 } {
   const tabDefinitions: Record<string, unknown>[] = []
   const slotOptions: Record<string, unknown>[] = []
+  const shortcutCommands: Record<string, unknown>[] = []
   const effects: (() => void)[] = []
   const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' as never } }))
+  const rename = vi.fn(async () => ({ ok: true as const, value: { title: 'Side chat' } }))
   const openResourceIn = vi.fn()
   const ctx = {
-    remote: { sidechat: { fork } },
+    remote: { sidechat: { fork }, session: { rename } },
     sessions: {
       list: {
-        getSnapshot: () => ({ byId: { 'session-child': {} } }),
+        getSnapshot: () => ({ byId: { 'session-child': {}, 'session-source': {} } }),
         subscribe: () => () => {},
+      },
+    },
+    shortcuts: {
+      catalog: { getSnapshot: () => [], subscribe: () => () => {} },
+      register: (command: Record<string, unknown>) => {
+        shortcutCommands.push(command)
+        return () => {}
       },
     },
     slots: {
@@ -36,7 +47,10 @@ function fakeClient(): {
       },
     },
     locale: { bind: () => (key: string) => key },
-    sidebarRight: { openResourceIn },
+    sidebarRight: {
+      openResourceIn,
+      mounted: { getSnapshot: () => 'session-source' },
+    },
     sidebarRightTabs: {
       register: (definition: Record<string, unknown>) => {
         tabDefinitions.push(definition)
@@ -48,22 +62,27 @@ function fakeClient(): {
       if (typeof dispose === 'function') effects.push(dispose)
     },
   } as unknown as Parameters<typeof mountSideChatExtras>[0]
-  return { ctx, tabDefinitions, slotOptions, fork, openResourceIn }
+  return { ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, shortcutCommands }
 }
 
 describe('mountSideChatExtras', () => {
-  it('declares one guide card after New terminal', () => {
-    const { ctx, tabDefinitions } = fakeClient()
+  it('declares one guide card after New terminal and one Command+; shortcut', () => {
+    const { ctx, tabDefinitions, shortcutCommands } = fakeClient()
     mountSideChatExtras(ctx)
     expect(tabDefinitions).toHaveLength(1)
     expect(tabDefinitions[0]).toMatchObject({ id: PLUGIN_ID, kind: PLUGIN_KIND })
     const guide = (tabDefinitions[0] as { guide: readonly { id: string; order: number }[] }).guide
     expect(guide).toHaveLength(1)
     expect(guide[0]).toMatchObject({ id: 'new', order: 30 })
+
+    expect(shortcutCommands).toHaveLength(1)
+    expect(shortcutCommands[0]).toMatchObject({ id: 'sidechat.new', regions: ['page', 'editable'] })
+    const defaults = shortcutCommands[0]!.defaults as Record<string, { code: string; modifiers: readonly string[] }>
+    expect(defaults['web:macos']).toEqual({ code: 'Semicolon', modifiers: ['primary'] })
   })
 
-  it('registers the card under the holder type id and starts a side chat on open', async () => {
-    const { ctx, slotOptions, fork, openResourceIn } = fakeClient()
+  it('starts a side chat from the card, including its default title', async () => {
+    const { ctx, slotOptions, fork, rename, openResourceIn } = fakeClient()
     mountSideChatExtras(ctx)
     expect(slotOptions).toHaveLength(1)
     expect(slotOptions[0]).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
@@ -72,10 +91,19 @@ describe('mountSideChatExtras', () => {
     inject('session-source').open()
     await vi.waitFor(() => { expect(openResourceIn).toHaveBeenCalledTimes(1) })
     expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })
+    expect(rename).toHaveBeenCalledWith({ sessionId: 'session-child', title: 'Side chat' })
     expect(openResourceIn).toHaveBeenCalledWith(
       'session-source',
       'dsh-resource://sidechat/session/session-child',
       { kind: 'sidechat' },
     )
+  })
+
+  it('resolves the shortcut to the mounted source Session and passes when a modal is open', () => {
+    const { ctx, shortcutCommands } = fakeClient()
+    mountSideChatExtras(ctx)
+    const resolve = shortcutCommands[0]!.resolve as (context: { modal: string | null }) => { status: string }
+    expect(resolve({ modal: 'settings' })).toEqual({ status: 'pass' })
+    expect(resolve({ modal: null })).toMatchObject({ status: 'handled' })
   })
 })

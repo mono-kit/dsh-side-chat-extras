@@ -1,4 +1,4 @@
-/** Host half: the bundle row needs a Node entry; this plugin contributes no Host behavior. */
+/** Host half: refreshes default-titled side chats after their first user message. */
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({

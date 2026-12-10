@@ -1,6 +1,6 @@
 /** The creation helper forks through the official Remote, waits for the child listing, and opens the official tab. */
 import { describe, expect, it, vi } from 'vitest'
-import { openNewSideChat } from '../src/client/sidechat.ts'
+import { openNewSideChat, type NewSideChatHost } from '../src/client/sidechat.ts'
 import {
   OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress,
   type RemoteResult, type SessionsService, type SidechatForkValue,
@@ -46,6 +46,48 @@ describe('sidechatAddress', () => {
   })
 })
 
+
+/** A Session list whose rows the test can mutate, as the real service does. */
+function mutableSessions(initial: Record<string, unknown> = {}): {
+  readonly service: SessionsService
+  readonly rows: Record<string, unknown>
+} {
+  const rows = { ...initial }
+  return {
+    service: {
+      list: {
+        getSnapshot: () => ({ byId: rows }),
+        subscribe: () => () => {},
+      },
+    } as unknown as SessionsService,
+    rows,
+  }
+}
+
+/** A host whose session Remote records renames and updates the fake list. */
+function renamingHost(): {
+  readonly host: NewSideChatHost
+  readonly titles: string[]
+  readonly openResourceIn: ReturnType<typeof vi.fn>
+} {
+  const { service, rows } = mutableSessions()
+  const titles: string[] = []
+  let child = 0
+  const fork = vi.fn(async () => { const sessionId = `child-${++child}`; rows[sessionId] = {}; return { ok: true as const, value: { sessionId } } })
+  const rename = vi.fn(async ({ sessionId, title }: { sessionId: string; title: string }) => {
+    titles.push(title)
+    rows[sessionId] = { parentId: 'source', origin: 'side', title }
+    return { ok: true as const, value: { title, sessionId } }
+  })
+  const openResourceIn = vi.fn()
+  return {
+    host: { remote: { sidechat: { fork }, session: { rename } }, sessions: service, sidebarRight: { openResourceIn } } as unknown as NewSideChatHost,
+    titles,
+    openResourceIn,
+  }
+}
+
+
 describe('openNewSideChat', () => {
   it('forks from the source, then reveals the tab in that sidebar', async () => {
     const sessions = fakeSessions(['session-child'])
@@ -84,6 +126,25 @@ describe('openNewSideChat', () => {
 
     await expect(openNewSideChat(host, 'session-source')).rejects.toThrow(/fork was refused \(session\/fork-unavailable\)/u)
     expect(openResourceIn).not.toHaveBeenCalled()
+  })
+
+  it('numbers consecutive side chats under one source', async () => {
+    const { host, titles } = renamingHost()
+    await openNewSideChat(host, 'source')
+    await openNewSideChat(host, 'source')
+    expect(titles).toEqual(['Side chat', 'Side chat 2'])
+  })
+
+  it('does not block opening when the default title rename fails', async () => {
+    const host = {
+      remote: { sidechat: { fork: vi.fn(async () => ({ ok: true as const, value: { sessionId: 'child-1' as never } })) }, session: { rename: vi.fn(async () => ({ ok: false as const, error: { code: 'gateway/internal' } })) } },
+      sessions: mutableSessions({ 'child-1': {} }).service,
+      sidebarRight: { openResourceIn: vi.fn() },
+      logger: { warn: vi.fn() },
+    } as unknown as NewSideChatHost
+    await expect(openNewSideChat(host, 'source')).resolves.toBe('child-1')
+    expect(host.sidebarRight.openResourceIn).toHaveBeenCalledOnce()
+    expect(host.logger?.warn).toHaveBeenCalledOnce()
   })
 
   it('refuses when the official plugin is not active', async () => {

@@ -1,11 +1,11 @@
 /** Browser plugin: adds a Side chat card to the right Sidebar Start page. */
 
-import type { ClientContext, Disposer, ScopedActivation } from './context.ts'
+import type { ClientContext, Disposer } from './context.ts'
 import { NS, dictionaries } from './locales.ts'
 import { mountSideChatExtras } from './mount.ts'
 
 /** Services required before this bundle's UI can mount. */
-export const inject = ['remote', 'slots', 'locale', 'sessions', 'sidebarRight', 'sidebarRightTabs']
+export const inject = ['remote', 'slots', 'locale', 'sessions', 'shortcuts', 'sidebarRight', 'sidebarRightTabs']
 
 /**
  * Register the bundle's copy, then mount its UI once the official side
@@ -18,7 +18,7 @@ export async function apply(ctx: ClientContext): Promise<Disposer> {
   for (const [locale, dictionary] of Object.entries(dictionaries)) {
     ctx.effect(() => ctx.locale.register(NS, locale, dictionary), `side-chat: ${locale} copy`)
   }
-  const ui: ScopedActivation = ctx.inject(['remote.sidechat'], mountSideChatExtras)
+  const ui = ctx.inject(['remote.sidechat', 'remote.session'], mountSideChatExtras)
   try {
     await ui
   } catch (error) {

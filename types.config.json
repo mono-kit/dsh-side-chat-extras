@@ -12,6 +12,56 @@
       "package": "@deepseek-ai/dsh-api-session-controller",
       "version": "0.2.3-alpha.4",
       "files": [
+        "lib/types/client/index.d.ts",
+        "lib/typert.remote-client.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-api-remotes",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-locale",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-slots",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-sidebar-right",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-shortcuts",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/cordis",
+      "version": "4.2.0-alpha.3",
+      "files": [
+        "lib/types/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-renderer",
+      "version": "0.2.3-alpha.4",
+      "files": [
         "lib/types/client/index.d.ts"
       ]
     }

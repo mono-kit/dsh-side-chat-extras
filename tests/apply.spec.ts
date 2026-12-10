@@ -1,7 +1,7 @@
 /** apply registers copy and mounts the UI only after the official Remote activates. */
 import { describe, expect, it, vi } from 'vitest'
 import { apply } from '../src/client/index.ts'
-import type { ClientContext, ScopedActivation } from '../src/client/context.ts'
+import type { ClientContext } from '../src/client/context.ts'
 
 /** Build a fake root whose scoped injection runs immediately. */
 function fakeRoot(): {
@@ -11,39 +11,43 @@ function fakeRoot(): {
 } {
   const registeredLocales: string[] = []
   const tabDefinitions: Record<string, unknown>[] = []
-  const ctx: ClientContext = {
-    remote: { sidechat: { fork: vi.fn() } },
+  const ctx = {
+    remote: { sidechat: { fork: vi.fn() }, session: { rename: vi.fn() } },
     slots: {
       inject: () => () => {},
       register: () => () => {},
     },
     locale: {
-      register: (_namespace, locale) => {
+      register: (_namespace: string, locale: string) => {
         registeredLocales.push(locale)
         return () => {}
       },
       bind: () => (key: string) => key,
     },
-    sidebarRight: { openResource: vi.fn(), openResourceIn: vi.fn() },
+    sidebarRightTabs: {
+      register: (definition: Record<string, unknown>) => {
+        tabDefinitions.push(definition)
+        return () => {}
+      },
+    },
     sessions: {
       list: {
         getSnapshot: () => ({ byId: {} }),
         subscribe: () => () => {},
       },
-    } as never,
-    sidebarRightTabs: {
-      register: (definition) => {
-        tabDefinitions.push(definition)
-        return () => {}
-      },
     },
-    effect: (callback) => { callback() },
-    inject: (dependencies, callback): ScopedActivation => {
-      expect(dependencies).toEqual(['remote.sidechat'])
+    shortcuts: {
+      catalog: { getSnapshot: () => [], subscribe: () => () => {} },
+      register: () => () => {},
+    },
+    sidebarRight: { openResource: vi.fn(), openResourceIn: vi.fn(), mounted: { getSnapshot: () => undefined } },
+    effect: (callback: () => (() => void) | void) => { callback() },
+    inject: (dependencies: readonly string[], callback: (scope: ClientContext) => void) => {
+      expect(dependencies).toEqual(['remote.sidechat', 'remote.session'])
       callback(ctx)
       return Object.assign(Promise.resolve(), { dispose: async () => {} })
     },
-  }
+  } as unknown as ClientContext
   return { ctx, registeredLocales, tabDefinitions }
 }
 
