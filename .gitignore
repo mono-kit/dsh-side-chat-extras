@@ -4,3 +4,5 @@ node_modules/
 .auth/
 .home/
 .pnpm-store/
+types/
+.cache/

@@ -1,6 +1,6 @@
 /** Side-conversation creation through the official experimental plugin. */
 
-import { OFFICIAL_TAB_KIND, sidechatAddress, type SessionsService, type SideChatRemote } from '../types.ts'
+import { OFFICIAL_TAB_KIND, sidechatAddress, type SessionsService, type SideChatRemote, type SidechatForkRequest } from '../types.ts'
 
 /** The context surfaces used to start one side conversation. */
 export interface NewSideChatHost {
@@ -47,7 +47,7 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
   if (remote === undefined) {
     throw new Error('side chat: the official side conversation plugin is not active')
   }
-  const result = await remote.fork({ sessionId })
+  const result = await remote.fork({ sessionId: sessionId as SidechatForkRequest['sessionId'] })
   if (!result.ok) {
     throw new Error(`side chat: the fork was refused (${result.error.code})`)
   }

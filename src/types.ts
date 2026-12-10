@@ -7,6 +7,8 @@
  * they live here so a version bump touches one place.
  */
 
+import type { RemoteResult, SidechatForkRequest, SidechatForkValue } from '../types/contracts'
+
 /** Package identity: Client bundle id and the guide card's slot key. */
 export const PLUGIN_ID = '@local/dsh-side-chat-extras'
 
@@ -29,19 +31,12 @@ export function sidechatAddress(sessionId: string): string {
 }
 
 
-/**
- * Official Client Remote contract, vendored from
- * `@deepseek-ai/dsh-client-ui-sidechat` (see types/README.md).
- */
-export type {
-  RemoteResult,
-  SideChatRemote,
-} from '../types/@deepseek-ai/dsh-client-ui-sidechat/typert.remote-client'
-export type {
-  SessionId,
-  SidechatForkRequest,
-  SidechatForkValue,
-} from '../types/@deepseek-ai/dsh-client-ui-sidechat/types'
+export type { RemoteResult, SidechatForkRequest, SidechatForkValue } from '../types/contracts'
+
+/** Official Client Remote namespace, typed against the generated official types. */
+export interface SideChatRemote {
+  fork(request: SidechatForkRequest): Promise<RemoteResult<SidechatForkValue>>
+}
 
 /** The client Session list service surface this bundle reads. */
 export interface SessionsService {

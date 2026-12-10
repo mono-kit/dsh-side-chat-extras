@@ -46,7 +46,9 @@
 │       ├── icon.tsx        # 自绘图标
 │       ├── locales.ts      # 客户端文案
 │       └── context.ts      # 使用的 Client 上下文结构类型
-├── types/                  # 官方 Client 契约快照（按包名分目录，版本见 versions.json）
+├── types.config.json       # 官方类型来源配置（包名 / 版本 / 类型文件）
+├── scripts/gen-types.mjs   # 生成 types/（npm install 闭包 → d.ts + node_modules 布局）
+├── types/                  # 生成产物（gitignored，顶部目录不提交）
 ├── tests/                  # vitest 单测
 └── lib/                    # 构建产物（随仓库提交，便于直接从 git 安装）
 ```
@@ -54,17 +56,19 @@
 ## 开发
 
 ```sh
-pnpm install           # 仅开发依赖：tsdown / typescript / vitest / react types
-pnpm run build         # lib/index.js + lib/client.js
-pnpm run typecheck     # tsc -p tsconfig.client.json && tsc -p tsconfig.host.json
-pnpm run check:contracts # 对比 vendor 契约与本地 DSH checkout（DSH_CHECKOUT）
-pnpm test              # vitest
-pnpm run watch         # 监听 Client 构建
+pnpm install            # 仅开发依赖：tsdown / typescript / vitest / react types
+pnpm run gen:types      # 由 types.config.json 生成 types/（首次会 npm install 拉依赖类型）
+pnpm run check:types    # 重新生成到临时目录并 diff types/（CI 用）
+pnpm run build          # 先生成 types/，再构建 lib/index.js + lib/client.js
+pnpm run typecheck      # 先生成 types/，再 tsc client + host
+pnpm test               # vitest（类型只在编译期使用，测试无需先生成）
+pnpm run watch          # 监听 Client 构建
 ```
 
 Client 产物是 Harness 的 closure-factory 格式：
-`window.__ModuleLoader__.load({ id, factory })`；`react` / `react/jsx-runtime` 从浏览器
-模块表解析，其余都打进 bundle。Host 半边只有占位 `apply`，让包可以作为 bundle row 挂载。
+`window.__ModuleLoader__.load({ id, factory, meta })`；`react` / `react/jsx-runtime` 从浏览器
+模块表解析，其余都打进 bundle；`meta().stylesheets` 携带 CSS Modules 产物，由 renderer 安装。
+Host 半边只有占位 `apply`，让包可以作为 bundle row 挂载。
 
 ## 安装与验证
 
@@ -84,19 +88,30 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 - Ask 时通过 `ctx.conversation.input.for(binding.ctx).insertQuote(text)` 把引用写入
   新侧聊输入框（与 Quote text 相同的原子引用样式）。
 
-## 官方契约快照
+## 官方类型生成
 
-`types/` 存的是官方 `@deepseek-ai/dsh-client-ui-sidechat` 的 Client
-契约（`sidechat.fork` 的 `RemoteResult` 信封、request/value 字段）。版本记录在
-[`types/versions.json`](./types/versions.json) 的 `sources[]`
-里（`target` 指向当前使用的版本；每个 source 自带 `files[]` 和 `sha256`），
-**不**写进 `package.json`：本插件不依赖任何 `@deepseek-ai` 包。
+`types/` 不提交到仓库，由 [`types.config.json`](./types.config.json) 生成。配置只需要写包名、版本号和要用的类型文件，**版本必填**：
 
-`sources[]` 同时是已支持版本白名单；当前只列最新发布版本。DSH 或官方插件升级后：
-
-```sh
-DSH_CHECKOUT=/Users/mono/code/deepseek-harness pnpm run check:contracts
+```json
+{
+  "packages": [
+    {
+      "package": "@deepseek-ai/dsh-client-ui-sidechat",
+      "version": "0.2.3-alpha.4",
+      "files": ["lib/typert.remote-client.d.ts", "lib/types/types.d.ts"]
+    }
+  ]
+}
 ```
 
-按输出的 drift 更新 `types/@deepseek-ai/dsh-client-ui-sidechat/` 下的文件和 `versions.json`（必要时追加 source 条目 / 版本化文件，并用 `node scripts/check-contracts.mjs --write-shas` 刷新 hash），再跑
-`typecheck` / `test` / `build`。详细步骤见 `types/README.md`。
+`pnpm run gen:types` 会：
+
+1. 在一个临时工程里 `npm install` 配置的包（npm 会按依赖/peerDependencies 解析整棵依赖树，和 node_modules 一致）；
+2. 把 `types/` 生成为：
+   - `types/<package>/<file>`：配置里列出的类型文件
+   - `types/node_modules/**`：依赖闭包里所有 `.d.ts` 与 `package.json`，保留原始包布局；TypeScript 按 node_modules 规则解析，因此不需要手写 shim
+   - `types/contracts.d.ts`：给 `src/types.ts` 用的 facade（re-export 配置文件和 `RemoteResult`）
+   - `types/versions.json`：记录实际解析版本、文件 sha256、配置 hash
+3. 生成是幂等的；`typecheck` / `build` 会先跑生成，`check:types` 用于 CI 比对（`versions.json` 不含时间戳，保证可复现）。
+
+升级官方包时改 `types.config.json` 的 `version`，再跑 `pnpm run gen:types`（或直接 `typecheck` / `build`）即可；`types/` 与 `.cache/` 都已 gitignore。

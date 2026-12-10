@@ -1,0 +1,12 @@
+{
+  "packages": [
+    {
+      "package": "@deepseek-ai/dsh-client-ui-sidechat",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/typert.remote-client.d.ts",
+        "lib/types/types.d.ts"
+      ]
+    }
+  ]
+}

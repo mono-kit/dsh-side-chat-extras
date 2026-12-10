@@ -14,7 +14,7 @@ function fakeClient(): {
   const tabDefinitions: Record<string, unknown>[] = []
   const slotOptions: Record<string, unknown>[] = []
   const effects: (() => void)[] = []
-  const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' } }))
+  const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' as never } }))
   const openResourceIn = vi.fn()
   const ctx = {
     remote: { sidechat: { fork } },
