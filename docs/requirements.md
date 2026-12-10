@@ -92,27 +92,26 @@ Host 半边（`src/index.ts`，当前为空）：
 ### F2.2 行为定义
 
 1. **不新增命令**：`/side` 等命令已由官方插件注册，本批不重复注册命令菜单项。
-2. **快捷键**
-   - 默认绑定 `Mod+;`：macOS Web/Desktop 为 `Command+;`，Windows/Linux 为 `Ctrl+;`（`primary` 修饰键在对应平台的含义）；
-   - 在页面和输入框区域可用（`regions: ['page', 'editable']`），模态对话框打开时 pass；
-   - 触发对象是当前屏幕上主会话的 sidebar session（`sidebarRight.mounted`），不是侧聊自身；
-   - 只有该主会话**已有内容（`blank === false`，存在已开始的 turn）**时才生效；空白新会话与不存在的会话都 pass，交给 Host 拒绝而不是制造失败；
-   - 快捷键出现在 DSH 的键盘参考/设置里，可被用户改绑；
-   - 注册冲突（同键已有命令）时不得让插件启动失败：记录错误、跳过注册、其余功能继续。
+2. **快捷键（fixed input，只读）**
+   - DSH Web 的可编辑 shortcut 服务有浏览器安全白名单，`Command+;` 不在白名单内，直接 `shortcuts.register` 会抛错；因此改用 `ctx.shortcuts.registerFixed` + `ctx.shortcuts.observeFixedInput` 处理；
+   - binding 为 `{ code: 'Semicolon', modifiers: ['primary'] }`：macOS 显示 `⌘ ;`，其他平台显示 `Ctrl ;`；
+   - 在 page / editable 区域生效，terminal 与 modal 中不触发；
+   - 键盘参考里以只读 fixed action 出现（显示为 “New side chat”），用户不能改绑；
+   - 只有当前主会话**已有内容（`blank === false`）**时才执行，空白会话与不存在的会话都 pass；
+   - 匹配成功后 `consume()`，阻止浏览器默认行为。
 3. **Start 页卡片提示**
-   - Side chat 卡片的右侧展示当前快捷键，样式与 Workspace files / New terminal 卡片一致（相同的 keycap 尺寸、颜色、gap、12px/16px 字体）；
-   - 用户改绑快捷键后，卡片提示显示最新 bindings；
-   - 无绑定时不显示提示。
+   - Side chat 卡片右侧显示平台对应的静态 keycap（`⌘ ;` 或 `Ctrl ;`），样式与 Workspace files / New terminal 卡片一致（相同 keycap 尺寸、颜色、gap、12px/16px 字体）；
+   - 由于 fixed 快捷键只读，提示不随改绑变化；无 keycap 时不显示。
 4. **失败处理**
    - 没有 mounted session / 源会话无已开始轮次 / 官方插件未启用：不创建侧聊，记录本地化提示（toast/log），不产生幽灵会话。
 
 ### F2.3 实现方案
 
-- `mount.ts` 调 `ctx.shortcuts.register({ id:'sidechat.new', label, aliases, defaults, regions, modals, resolve })`；
-  - `defaults` 的六个 profile 都使用 `{ code:'Semicolon', modifiers:['primary'] }`；
-  - `resolve` 里用 `ctx.sidebarRight.mounted.getSnapshot()` 取当前主会话；有 modal 或无 session/源是 subagent/side → `pass`；否则 `{ status:'handled', run }`；
-  - register 用 try/catch，冲突只记录不影响插件其他部分。
-- 卡片通过 slot 注入 hooks：`inject: (sessionId) => ({ open, hooks: { shortcuts: ctx.shortcuts.catalog } })`，组件自动拿到 `useShortcuts`；渲染与官方 EntryBox 相同的 keycap 结构（本地 `ShortcutHint` + 复制自 `ShortcutKeys.module.css` 的样式）。
+- `mount.ts` 调 `ctx.shortcuts.registerFixed({ id:'sidechat.new', label, keys, bindings, group:'application' })`，并用 `observeFixedInput` 处理 keydown；
+  - 匹配 `Semicolon` + 平台 primary 修饰键、无 alt/shift/repeat/composing，`context.modal === null`、region 为 page/editable；
+  - 通过 `ctx.sidebarRight.mounted.getSnapshot()` 取主会话，blank/subagent/side 源不执行；成功后 `consume()` 再启动创建；
+  - registerFixed/observe 用 try/catch，冲突只记录不影响插件其他部分。
+- 卡片通过 slot 注入 `shortcutKeys: shortcutKeysForPlatform(ctx.shortcuts.platform)`，组件用与官方 EntryBox 相同的 keycap 结构渲染（本地 `ShortcutHint` + 复制自 `ShortcutKeys.module.css` 的样式）。
 - 文案新增 `shortcutNew`，非中英文先 fallback 英文。
 
 ## F3 清理 `src/client/context.ts` 手写类型

@@ -1,22 +1,40 @@
-/** Mounting registers the guide card and the Command+; shortcut. */
+/** Mounting registers the guide card and the Command+; fixed shortcut. */
 import { describe, expect, it, vi } from 'vitest'
 import { mountSideChatExtras } from '../src/client/mount.ts'
 import { PLUGIN_ID, PLUGIN_KIND } from '../src/types.ts'
 
+type FixedInput = {
+  readonly type: 'keydown'
+  readonly gesture: {
+    readonly code: string
+    readonly meta: boolean
+    readonly control: boolean
+    readonly alt: boolean
+    readonly shift: boolean
+    readonly repeat: boolean
+    readonly composing: boolean
+    readonly defaultPrevented: boolean
+  }
+  readonly context: { readonly modal: string | null; readonly region: 'page' | 'editable' | 'terminal' }
+  consume(): void
+}
+
 /** Collect the registrations one mount performs against a fake Client context. */
-function fakeClient(): {
+function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   readonly ctx: Parameters<typeof mountSideChatExtras>[0]
   readonly tabDefinitions: Readonly<Record<string, unknown>>[]
   readonly slotOptions: Readonly<Record<string, unknown>>[]
   readonly fork: ReturnType<typeof vi.fn>
   readonly rename: ReturnType<typeof vi.fn>
   readonly openResourceIn: ReturnType<typeof vi.fn>
-  readonly shortcutCommands: Readonly<Record<string, unknown>>[]
+  readonly fixedCommands: Readonly<Record<string, unknown>>[]
   readonly rows: Record<string, unknown>
+  readonly emitKey: (overrides?: Partial<FixedInput['gesture']> & { modal?: string | null; region?: FixedInput['context']['region'] }) => ReturnType<typeof vi.fn>
 } {
   const tabDefinitions: Record<string, unknown>[] = []
   const slotOptions: Record<string, unknown>[] = []
-  const shortcutCommands: Record<string, unknown>[] = []
+  const fixedCommands: Record<string, unknown>[] = []
+  const keyListeners: ((input: FixedInput) => void)[] = []
   const effects: (() => void)[] = []
   const rows: Record<string, unknown> = { 'session-child': {}, 'session-source': { blank: false } }
   const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' as never } }))
@@ -31,9 +49,13 @@ function fakeClient(): {
       },
     },
     shortcuts: {
-      catalog: { getSnapshot: () => [], subscribe: () => () => {} },
-      register: (command: Record<string, unknown>) => {
-        shortcutCommands.push(command)
+      platform,
+      registerFixed: (command: Record<string, unknown>) => {
+        fixedCommands.push(command)
+        return () => {}
+      },
+      observeFixedInput: (listener: (input: FixedInput) => void) => {
+        keyListeners.push(listener)
         return () => {}
       },
     },
@@ -64,12 +86,25 @@ function fakeClient(): {
       if (typeof dispose === 'function') effects.push(dispose)
     },
   } as unknown as Parameters<typeof mountSideChatExtras>[0]
-  return { ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, shortcutCommands, rows }
+  return {
+    ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, fixedCommands, rows,
+    emitKey: (overrides = {}) => {
+      const consume = vi.fn()
+      const { modal = null, region = 'page', ...gestureOverrides } = overrides
+      const gesture = {
+        code: 'Semicolon', meta: platform === 'macos', control: platform !== 'macos',
+        alt: false, shift: false, repeat: false, composing: false, defaultPrevented: false,
+        ...gestureOverrides,
+      }
+      for (const listener of keyListeners) listener({ type: 'keydown', gesture, context: { modal, region }, consume })
+      return consume
+    },
+  }
 }
 
 describe('mountSideChatExtras', () => {
-  it('declares one guide card after New terminal and one Command+; shortcut', () => {
-    const { ctx, tabDefinitions, shortcutCommands } = fakeClient()
+  it('declares one guide card after New terminal and one fixed Command+; action', () => {
+    const { ctx, tabDefinitions, fixedCommands } = fakeClient()
     mountSideChatExtras(ctx)
     expect(tabDefinitions).toHaveLength(1)
     expect(tabDefinitions[0]).toMatchObject({ id: PLUGIN_ID, kind: PLUGIN_KIND })
@@ -77,10 +112,13 @@ describe('mountSideChatExtras', () => {
     expect(guide).toHaveLength(1)
     expect(guide[0]).toMatchObject({ id: 'new', order: 30 })
 
-    expect(shortcutCommands).toHaveLength(1)
-    expect(shortcutCommands[0]).toMatchObject({ id: 'sidechat.new', regions: ['page', 'editable'] })
-    const defaults = shortcutCommands[0]!.defaults as Record<string, { code: string; modifiers: readonly string[] }>
-    expect(defaults['web:macos']).toEqual({ code: 'Semicolon', modifiers: ['primary'] })
+    expect(fixedCommands).toHaveLength(1)
+    expect(fixedCommands[0]).toMatchObject({
+      id: 'sidechat.new',
+      keys: ['⌘', ';'],
+      bindings: [{ code: 'Semicolon', modifiers: ['primary'] }],
+      group: 'application',
+    })
   })
 
   it('starts a side chat from the card, including its default title', async () => {
@@ -101,17 +139,36 @@ describe('mountSideChatExtras', () => {
     )
   })
 
-  it('resolves the shortcut only for an on-screen main Session with content', () => {
-    const { ctx, shortcutCommands } = fakeClient()
+  it('handles Command+; as a fixed input and consumes it', async () => {
+    const { ctx, fork, emitKey } = fakeClient()
     mountSideChatExtras(ctx)
-    const resolve = shortcutCommands[0]!.resolve as (context: { modal: string | null }) => { status: string }
-    expect(resolve({ modal: 'settings' })).toEqual({ status: 'pass' })
-    expect(resolve({ modal: null })).toMatchObject({ status: 'handled' })
+    const consume = emitKey()
+    await vi.waitFor(() => { expect(fork).toHaveBeenCalledOnce() })
+    expect(consume).toHaveBeenCalledOnce()
+  })
 
-    const blank = fakeClient()
-    blank.rows['session-source'] = { blank: true }
-    mountSideChatExtras(blank.ctx)
-    const blankResolve = blank.shortcutCommands[0]!.resolve as (context: { modal: string | null }) => { status: string }
-    expect(blankResolve({ modal: null })).toEqual({ status: 'pass' })
+  it('passes the fixed shortcut on blank sessions, modals, terminals and other keys', async () => {
+    for (const [setup, gesture] of [
+      ['blank', {}],
+      ['modal', { modal: 'settings' }],
+      ['terminal', { region: 'terminal' }],
+      ['other key', { code: 'KeyB' }],
+    ] as const) {
+      const { ctx, fork, emitKey, rows } = fakeClient()
+      if (setup === 'blank') rows['session-source'] = { blank: true }
+      mountSideChatExtras(ctx)
+      const consume = emitKey(gesture)
+      expect(fork).not.toHaveBeenCalled()
+      expect(consume).not.toHaveBeenCalled()
+    }
+  })
+
+  it('uses Ctrl on Windows and keeps the keycaps in sync', async () => {
+    const { ctx, fixedCommands, fork, emitKey } = fakeClient('windows')
+    mountSideChatExtras(ctx)
+    expect(fixedCommands[0]).toMatchObject({ keys: ['Ctrl', ';'] })
+    const consume = emitKey()
+    await vi.waitFor(() => { expect(fork).toHaveBeenCalledOnce() })
+    expect(consume).toHaveBeenCalledOnce()
   })
 })

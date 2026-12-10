@@ -36,6 +36,7 @@ export type {
   SessionSummary,
   ShortcutCatalogEntry,
   ShortcutCommandId,
+  ShortcutPlatform,
   SidechatForkRequest,
   SidechatForkValue,
   TypertRemoteNamespaceMap,

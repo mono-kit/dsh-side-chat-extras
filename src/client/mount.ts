@@ -9,20 +9,10 @@ import { SideChatGuide } from './guide.tsx';
 import { SideChatIcon } from './icon.tsx';
 import { NS } from './locales.ts';
 import { openNewSideChat } from './sidechat.ts';
-import { SIDE_CHAT_SHORTCUT_ID } from './shortcut.ts';
+import { SIDE_CHAT_SHORTCUT_ID, shortcutKeysForPlatform } from './shortcut.ts';
 
 /** Ascending Start-page position: after Workspace files (10) and New terminal (20). */
 const GUIDE_ORDER = 30;
-
-/** Default binding for every platform profile: the platform primary modifier plus `;`. */
-const SHORTCUT_DEFAULTS = {
-  'desktop:macos': { code: 'Semicolon', modifiers: ['primary'] },
-  'desktop:windows': { code: 'Semicolon', modifiers: ['primary'] },
-  'desktop:linux': { code: 'Semicolon', modifiers: ['primary'] },
-  'web:macos': { code: 'Semicolon', modifiers: ['primary'] },
-  'web:windows': { code: 'Semicolon', modifiers: ['primary'] },
-  'web:linux': { code: 'Semicolon', modifiers: ['primary'] },
-} as const;
 
 /**
  * Open one side conversation for a mounted Session and report local failures.
@@ -73,7 +63,7 @@ export function mountSideChatExtras(ctx: ClientContext): void {
             key: PLUGIN_ID,
             inject: (sessionId: string) => ({
               open: () => { startSideChat(ctx, sessionId, t); },
-              hooks: { shortcuts: ctx.shortcuts.catalog },
+              shortcutKeys: shortcutKeysForPlatform(ctx.shortcuts.platform),
             }),
           },
           SideChatGuide,
@@ -84,26 +74,33 @@ export function mountSideChatExtras(ctx: ClientContext): void {
 
   ctx.effect(() => {
     try {
-      return ctx.shortcuts.register({
+      const disposeFixed = ctx.shortcuts.registerFixed({
         id: SIDE_CHAT_SHORTCUT_ID,
         label: () => t('shortcutNew'),
-        aliases: ['side chat', 'new side chat'],
-        defaults: SHORTCUT_DEFAULTS,
-        regions: ['page', 'editable'],
-        modals: [],
-        resolve: ({ modal }) => {
-          if (modal !== null) return { status: 'pass' };
-          const source = ctx.sidebarRight.mounted.getSnapshot();
-          if (source === undefined) return { status: 'pass' };
-          const row = ctx.sessions.list.getSnapshot().byId[source];
-          // A blank Session has no started turn to fork from; the Host would refuse it.
-          if (row === undefined || row.blank || row.origin === 'subagent' || row.origin === 'side') return { status: 'pass' };
-          return { status: 'handled', run: () => { startSideChat(ctx, source, t); } };
-        },
+        keys: shortcutKeysForPlatform(ctx.shortcuts.platform),
+        bindings: [{ code: 'Semicolon', modifiers: ['primary'] }],
+        group: 'application',
       });
+      const disposeInput = ctx.shortcuts.observeFixedInput((input) => {
+        if (input.type !== 'keydown') return;
+        const gesture = input.gesture;
+        if (gesture.code !== 'Semicolon' || gesture.repeat || gesture.composing || gesture.defaultPrevented) return;
+        const primary = ctx.shortcuts.platform === 'macos' ? gesture.meta : gesture.control;
+        if (!primary || gesture.alt || gesture.shift) return;
+        if (input.context.modal !== null) return;
+        if (input.context.region !== 'page' && input.context.region !== 'editable') return;
+        const source = ctx.sidebarRight.mounted.getSnapshot();
+        if (source === undefined) return;
+        const row = ctx.sessions.list.getSnapshot().byId[source];
+        // A blank Session has no started turn to fork from; the Host would refuse it.
+        if (row === undefined || row.blank || row.origin === 'subagent' || row.origin === 'side') return;
+        input.consume();
+        startSideChat(ctx, source, t);
+      });
+      return () => { disposeInput(); disposeFixed(); };
     } catch (error) {
       ctx.logger?.warn(`side-chat: shortcut registration failed (${String(error)})`);
       return () => {};
     }
-  }, 'side-chat: Command+; shortcut');
+  }, 'side-chat: Command+; fixed shortcut');
 }

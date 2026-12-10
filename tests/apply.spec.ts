@@ -37,8 +37,9 @@ function fakeRoot(): {
       },
     },
     shortcuts: {
-      catalog: { getSnapshot: () => [], subscribe: () => () => {} },
-      register: () => () => {},
+      platform: 'macos',
+      registerFixed: () => () => {},
+      observeFixedInput: () => () => {},
     },
     sidebarRight: { openResource: vi.fn(), openResourceIn: vi.fn(), mounted: { getSnapshot: () => undefined } },
     effect: (callback: () => (() => void) | void) => { callback() },

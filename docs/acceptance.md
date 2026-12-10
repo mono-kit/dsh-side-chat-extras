@@ -43,10 +43,10 @@
 | P-F2-01 | macOS Web/Desktop 主会话按 `Command+;` | 从当前主会话创建侧聊；不产生输入字符/不丢草稿 | 键盘操作 |
 | P-F2-02 | 焦点在输入框内按 `Command+;` | 仍创建侧聊；草稿保留，不插入 `;` | 先输入草稿再按 |
 | P-F2-03 | 打开 Start 页观察 Side chat 卡片 | 卡片右侧显示快捷键 keycap；样式与 Workspace files / New terminal 一致（尺寸/颜色/gap/字体） | 视觉对比、DOM 检查 |
-| P-F2-04 | 在键盘参考/设置里改绑该快捷键 | 卡片提示显示新的有效按键；按新键可创建侧聊 | 设置页操作 |
+| P-F2-04 | 打开键盘参考 | 出现只读的 “New side chat” fixed action，显示 `⌘ ;` / `Ctrl ;`，不可编辑 | 键盘参考页 |
 | P-F2-05 | 打开模态对话框/焦点在终端中按快捷键 | 不被误触发；遵循 regions/modals | 打开 dialog 后按 |
 | P-F2-06 | 官方 sidechat 插件未启用 | 卡片不出现/快捷键不崩溃；不产生幽灵侧聊 | 禁用官方插件后验证 |
-| P-F2-07 | Windows/Linux Web 按 `Ctrl+;` | 创建侧聊（默认绑定同样为 primary+Semicolon） | 平台验证 |
+| P-F2-07 | Windows/Linux Web 按 `Ctrl+;` | 创建侧聊；卡片与键盘参考显示 `Ctrl ;` | 平台验证 |
 | P-F2-08 | 新开一个空白会话（无已开始 turn）按 `Command+;` | 不创建侧聊、不弹错误；快捷键为 pass；发送第一条消息后再按可创建 | 空白会话验证 |
 
 ### P-F3 类型清理
@@ -80,7 +80,7 @@
 | **N-S2-03** | fork 成功但 `session.rename` 失败 | 侧聊仍可打开；标题不出现 `undefined`；记录 warning；编号不破坏后续创建 | 模拟 rename 失败 |
 | **N-S2-04** | 命令菜单执行时没有 mounted session | 不崩溃、不创建侧聊；明确不可用/提示 | 无会话页 |
 | **N-S2-05** | 快捷键在无会话/空白会话触发 | 不创建、不报错到全局；blank Session 为 pass；有内容后才 handled | 空白会话 |
-| **N-S2-06** | 快捷键与已有命令默认键冲突 | 注册失败被捕获并记录；插件不崩溃；卡片提示回退为无快捷键；其余功能可用 | 模拟冲突 |
+| **N-S2-06** | fixed 快捷键与已注册 fixed/editable binding 冲突 | 注册失败被捕获并记录；插件不崩溃；快捷键不误触发；其余功能可用 | 模拟冲突 |
 
 ### S3 边界级
 
@@ -90,7 +90,7 @@
 | N-S3-02 | 已有侧聊被用户改名为自定义标题后创建新侧聊 | 新侧聊仍取当前默认标题最大值 +1；不把用户标题当默认标题 | 手工改名后创建 |
 | N-S3-03 | 默认标题被用户改成 `Side chat` 后发消息 | 按 F1 规则不覆盖用户标题（user pin 优先） | 改名后发消息 |
 | N-S3-04 | 快捷键注册被冲突捕获后卡片仍渲染 | 卡片正常渲染且不显示错误 keycap；后续改绑/重启可恢复 | 制造冲突 |
-| N-S3-05 | 用户清空快捷键绑定 | 卡片不显示 keycap；键盘参考显示未绑定；不误触发 | 清空绑定 |
+| N-S3-05 | fixed action 注册失败（重复 id/保留键冲突） | 注册被捕获；卡片仍正常渲染；快捷键不误触发；插件其他功能可用 | 模拟冲突 |
 | N-S3-06 | 两个客户端/两个 tab 同时创建侧聊 | 不崩溃；编号可能重复但不产生错误标题；后续创建可用 | 双窗口 |
 | N-S3-07 | 自动标题 provider 未配置/模型不可用 | fallback/默认标题；不阻塞侧聊使用 | 禁用 provider |
 | N-S3-08 | 消息在 rename 完成前到达（极快输入） | 最终标题为用户消息后的自动标题，不被默认标题反向覆盖 | 限速/模拟 |
@@ -113,7 +113,7 @@
 | P-F1-01~04、N-S2-01/06 | `tests/title.spec.ts`（编号、并发、冲突） |
 | P-F1-05~08、N-S1-02/03/06、N-S3-07/08 | `tests/host.spec.ts`（fake sessionTitle：refresh 调用次数、过滤条件、用户 pin 跳过） |
 | P-F2-01~07 | `tests/mount.spec.ts`（shortcut 注册/defaults/resolve）+ 手工 UI 验证 |
-| N-S1-04、N-S2-06、N-S3-04/05 | `tests/mount.spec.ts`（resolve/modal 分支、注册冲突捕获、hint 数据） |
+| N-S1-04、N-S2-06、N-S3-04/05 | `tests/mount.spec.ts`（fixed keydown 匹配、modal/region/blank 分支、注册冲突捕获、keycaps） |
 | P-F3-01~04 | 静态检查脚本/CI（grep + `check:types`）；`types/index.d.ts` 由生成器产出 |
 
 手工验收需在 Web + Desktop（macOS 优先）各跑一遍 P-F1/P-F2 主路径与 S1 用例。
