@@ -88,14 +88,15 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 `types/official/` 存的是官方 `@deepseek-ai/dsh-client-ui-sidechat` 的 Client
 契约（`sidechat.fork` 的 `RemoteResult` 信封、request/value 字段）。版本记录在
-[`types/official/versions.json`](./types/official/versions.json)，**不**写进
-`package.json`：本插件不依赖任何 `@deepseek-ai` 包。
+[`types/official/versions.json`](./types/official/versions.json) 的 `sources[]`
+里（`target` 指向当前使用的版本；每个 source 自带 `files[]` 和 `sha256`），
+**不**写进 `package.json`：本插件不依赖任何 `@deepseek-ai` 包。
 
-只支持最新发布的版本；DSH 或官方插件升级后：
+`sources[]` 同时是已支持版本白名单；当前只列最新发布版本。DSH 或官方插件升级后：
 
 ```sh
 DSH_CHECKOUT=/Users/mono/code/deepseek-harness pnpm run check:contracts
 ```
 
-按输出的 drift 更新 `types/official/sidechat-client.d.ts` 和 `versions.json`，再跑
+按输出的 drift 更新 `types/official/sidechat-client.d.ts` 和 `versions.json`（必要时追加 source 条目 / 版本化文件，并用 `node scripts/check-contracts.mjs --write-shas` 刷新 hash），再跑
 `typecheck` / `test` / `build`。详细步骤见 `types/official/README.md`。
