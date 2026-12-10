@@ -1,0 +1,19 @@
+{
+  "source": {
+    "package": "@deepseek-ai/dsh-client-ui-sidechat",
+    "version": "0.2.3-alpha.4",
+    "distTag": "alpha",
+    "dshVersion": "0.2.3-alpha.4"
+  },
+  "files": [
+    {
+      "vendored": "types/official/sidechat-client.d.ts",
+      "sources": [
+        "lib/typert.remote-client.d.ts",
+        "lib/types/types.d.ts"
+      ]
+    }
+  ],
+  "vendoredAt": "2026-12-10",
+  "policy": "Targets the newest published DSH client package (alpha channel); no backward compatibility."
+}

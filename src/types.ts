@@ -28,30 +28,18 @@ export function sidechatAddress(sessionId: string): string {
   return `${OFFICIAL_ADDRESS_PREFIX}${encodeURIComponent(sessionId)}`
 }
 
-/** The official plugin's `sidechat.fork` Remote request. */
-export interface SideChatForkRequest {
-  readonly sessionId: string
-}
 
-/** The official plugin's `sidechat.fork` Remote value. */
-export interface SideChatForkValue {
-  readonly sessionId: string
-}
-
-/** The official plugin's `sidechat` Remote namespace, as this bundle consumes it. */
-export interface SideChatRemote {
-  fork(request: SideChatForkRequest): Promise<RemoteResult<SideChatForkValue>>
-}
-
-/** One Remote call's failure branch, as far as this bundle reports it. */
-export interface RemoteFailureLike {
-  readonly code: string
-}
-
-/** What generated Remote methods resolve to: a result envelope, never the value alone. */
-export type RemoteResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: RemoteFailureLike }
+/**
+ * Official Client Remote contract, vendored from
+ * `@deepseek-ai/dsh-client-ui-sidechat` (see types/official/README.md).
+ */
+export type {
+  RemoteResult,
+  SessionId,
+  SidechatForkRequest,
+  SidechatForkValue,
+  SideChatRemote,
+} from '../types/official/sidechat-client'
 
 /** The client Session list service surface this bundle reads. */
 export interface SessionsService {

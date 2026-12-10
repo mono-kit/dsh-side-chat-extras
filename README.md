@@ -46,6 +46,7 @@
 │       ├── icon.tsx        # 自绘图标
 │       ├── locales.ts      # 客户端文案
 │       └── context.ts      # 使用的 Client 上下文结构类型
+├── types/official/         # 官方 sidechat Client 契约快照（版本见 versions.json）
 ├── tests/                  # vitest 单测
 └── lib/                    # 构建产物（随仓库提交，便于直接从 git 安装）
 ```
@@ -56,6 +57,7 @@
 pnpm install           # 仅开发依赖：tsdown / typescript / vitest / react types
 pnpm run build         # lib/index.js + lib/client.js
 pnpm run typecheck     # tsc -p tsconfig.client.json && tsc -p tsconfig.host.json
+pnpm run check:contracts # 对比 vendor 契约与本地 DSH checkout（DSH_CHECKOUT）
 pnpm test              # vitest
 pnpm run watch         # 监听 Client 构建
 ```
@@ -81,3 +83,19 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
   `quote` 槽位，渲染「Quote text + Ask sidechat」两个按钮；
 - Ask 时通过 `ctx.conversation.input.for(binding.ctx).insertQuote(text)` 把引用写入
   新侧聊输入框（与 Quote text 相同的原子引用样式）。
+
+## 官方契约快照
+
+`types/official/` 存的是官方 `@deepseek-ai/dsh-client-ui-sidechat` 的 Client
+契约（`sidechat.fork` 的 `RemoteResult` 信封、request/value 字段）。版本记录在
+[`types/official/versions.json`](./types/official/versions.json)，**不**写进
+`package.json`：本插件不依赖任何 `@deepseek-ai` 包。
+
+只支持最新发布的版本；DSH 或官方插件升级后：
+
+```sh
+DSH_CHECKOUT=/Users/mono/code/deepseek-harness pnpm run check:contracts
+```
+
+按输出的 drift 更新 `types/official/sidechat-client.d.ts` 和 `versions.json`，再跑
+`typecheck` / `test` / `build`。详细步骤见 `types/official/README.md`。
