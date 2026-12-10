@@ -73,7 +73,7 @@ Host 半边只有占位 `apply`，让包可以作为 bundle row 挂载。
 ## 当前能力
 
 - 右侧栏 Start 页的 **Side chat** 卡片（含当前快捷键提示）；
-- `Command+;`（macOS；其他平台为 primary + `;`）从当前主会话新开侧聊；
+- `Command+;`（macOS；其他平台为 primary + `;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；
 - 新侧聊默认标题 `Side chat` / `Side chat 2`…，首条用户消息后按官方 session title 自动命名；
 - 每次点击/快捷键都从当时的最新事件 fork 一个独立分支。
 

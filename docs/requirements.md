@@ -96,6 +96,7 @@ Host 半边（`src/index.ts`，当前为空）：
    - 默认绑定 `Mod+;`：macOS Web/Desktop 为 `Command+;`，Windows/Linux 为 `Ctrl+;`（`primary` 修饰键在对应平台的含义）；
    - 在页面和输入框区域可用（`regions: ['page', 'editable']`），模态对话框打开时 pass；
    - 触发对象是当前屏幕上主会话的 sidebar session（`sidebarRight.mounted`），不是侧聊自身；
+   - 只有该主会话**已有内容（`blank === false`，存在已开始的 turn）**时才生效；空白新会话与不存在的会话都 pass，交给 Host 拒绝而不是制造失败；
    - 快捷键出现在 DSH 的键盘参考/设置里，可被用户改绑；
    - 注册冲突（同键已有命令）时不得让插件启动失败：记录错误、跳过注册、其余功能继续。
 3. **Start 页卡片提示**
