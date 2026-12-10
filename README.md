@@ -46,7 +46,7 @@
 │       ├── icon.tsx        # 自绘图标
 │       ├── locales.ts      # 客户端文案
 │       └── context.ts      # 使用的 Client 上下文结构类型
-├── types/official/         # 官方 sidechat Client 契约快照（版本见 versions.json）
+├── types/                  # 官方 Client 契约快照（按包名分目录，版本见 versions.json）
 ├── tests/                  # vitest 单测
 └── lib/                    # 构建产物（随仓库提交，便于直接从 git 安装）
 ```
@@ -86,9 +86,9 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 ## 官方契约快照
 
-`types/official/` 存的是官方 `@deepseek-ai/dsh-client-ui-sidechat` 的 Client
+`types/` 存的是官方 `@deepseek-ai/dsh-client-ui-sidechat` 的 Client
 契约（`sidechat.fork` 的 `RemoteResult` 信封、request/value 字段）。版本记录在
-[`types/official/versions.json`](./types/official/versions.json) 的 `sources[]`
+[`types/versions.json`](./types/versions.json) 的 `sources[]`
 里（`target` 指向当前使用的版本；每个 source 自带 `files[]` 和 `sha256`），
 **不**写进 `package.json`：本插件不依赖任何 `@deepseek-ai` 包。
 
@@ -98,5 +98,5 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 DSH_CHECKOUT=/Users/mono/code/deepseek-harness pnpm run check:contracts
 ```
 
-按输出的 drift 更新 `types/official/sidechat-client.d.ts` 和 `versions.json`（必要时追加 source 条目 / 版本化文件，并用 `node scripts/check-contracts.mjs --write-shas` 刷新 hash），再跑
-`typecheck` / `test` / `build`。详细步骤见 `types/official/README.md`。
+按输出的 drift 更新 `types/@deepseek-ai/dsh-client-ui-sidechat/` 下的文件和 `versions.json`（必要时追加 source 条目 / 版本化文件，并用 `node scripts/check-contracts.mjs --write-shas` 刷新 hash），再跑
+`typecheck` / `test` / `build`。详细步骤见 `types/README.md`。

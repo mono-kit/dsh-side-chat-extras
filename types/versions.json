@@ -1,0 +1,30 @@
+{
+  "target": "dsh-0.2.3-alpha.4",
+  "sources": [
+    {
+      "id": "dsh-0.2.3-alpha.4",
+      "package": "@deepseek-ai/dsh-client-ui-sidechat",
+      "version": "0.2.3-alpha.4",
+      "distTag": "alpha",
+      "dshVersion": "0.2.3-alpha.4",
+      "files": [
+        {
+          "vendored": "types/@deepseek-ai/dsh-client-ui-sidechat/typert.remote-client.d.ts",
+          "sources": [
+            "lib/typert.remote-client.d.ts"
+          ],
+          "sha256": "971107cd277a4e023d5b1043373d28649abca0bf024df9d0000798870c64c494"
+        },
+        {
+          "vendored": "types/@deepseek-ai/dsh-client-ui-sidechat/types.d.ts",
+          "sources": [
+            "lib/types/types.d.ts"
+          ],
+          "sha256": "12de6fd06f71aea9072f62b047332c08f4531807befc9325e281e1d750511fb3"
+        }
+      ]
+    }
+  ],
+  "vendoredAt": "2026-12-10",
+  "policy": "Only the newest published DSH client package is supported; add a source entry when a newer release stays compatible, and versioned vendored files when it does not."
+}

@@ -31,15 +31,17 @@ export function sidechatAddress(sessionId: string): string {
 
 /**
  * Official Client Remote contract, vendored from
- * `@deepseek-ai/dsh-client-ui-sidechat` (see types/official/README.md).
+ * `@deepseek-ai/dsh-client-ui-sidechat` (see types/README.md).
  */
 export type {
   RemoteResult,
+  SideChatRemote,
+} from '../types/@deepseek-ai/dsh-client-ui-sidechat/typert.remote-client'
+export type {
   SessionId,
   SidechatForkRequest,
   SidechatForkValue,
-  SideChatRemote,
-} from '../types/official/sidechat-client'
+} from '../types/@deepseek-ai/dsh-client-ui-sidechat/types'
 
 /** The client Session list service surface this bundle reads. */
 export interface SessionsService {

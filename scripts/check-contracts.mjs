@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path'
 
 const REPO_ROOT = resolve(import.meta.dirname, '..')
 const PACKAGE_DIR = 'packages/experimental/client-ui-sidechat'
-const MANIFEST = join(REPO_ROOT, 'types/official/versions.json')
+const MANIFEST = join(REPO_ROOT, 'types/versions.json')
 
 /** Locate the DSH checkout to compare against. */
 function resolveSource() {
@@ -147,7 +147,7 @@ if (installed.id !== manifest.target) {
 if (failures.length > 0) {
   console.error(`check-contracts: drift in ${installed.package}@${installed.version}`)
   for (const failure of failures) console.error(`- ${failure}`)
-  console.error('Refresh types/official/sidechat-client.d.ts and versions.json (see types/official/README.md).')
+  console.error('Refresh the vendored files under types/ and versions.json (see types/README.md).')
   process.exit(1)
 }
 console.log(`check-contracts: ${installed.package}@${installed.version} matches ${sourceRoot}`)
