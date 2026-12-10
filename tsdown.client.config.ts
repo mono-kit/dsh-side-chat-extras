@@ -2,13 +2,15 @@
  * Client half: bundle the browser plugin into the Harness closure-factory artifact.
  *
  * The Web runtime loads `lib/client.js`, a script that registers a lazy factory
- * with `window.__ModuleLoader__.load({ id, factory })`; `factory(require)`
- * resolves every external from the browser module table. The banner/footer
- * below reproduce that handoff around tsdown's CommonJS output.
+ * with `window.__ModuleLoader__.load({ id, factory, meta })`; `factory(require)`
+ * resolves every external from the browser module table. CSS Modules are
+ * compiled by `tsdown.css-modules.ts` into hashed classes plus the registration's
+ * stylesheet metadata, which the renderer installs once per package and path.
  */
-import { defineConfig } from 'tsdown';
+import { defineConfig } from 'tsdown'
+import { cssModules } from './tsdown.css-modules.ts'
 
-const ID = '@local/dsh-side-chat-extras';
+const ID = '@local/dsh-side-chat-extras'
 
 export default defineConfig({
   entry: { client: 'src/client/index.ts' },
@@ -20,6 +22,5 @@ export default defineConfig({
   sourcemap: false,
   outExtensions: () => ({ js: '.js' }),
   deps: { neverBundle: [/^react(\/|$)/, /^react-dom(\/|$)/] },
-  banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(ID)}, factory: (require) => { var module = { exports: {} }; var exports = module.exports;`,
-  footer: 'return module.exports; } });',
-});
+  plugins: [cssModules({ id: ID })],
+})

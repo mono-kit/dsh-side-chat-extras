@@ -41,7 +41,7 @@
 │       ├── index.ts        # apply / inject 入口
 │       ├── mount.ts        # guide 卡片与 tab 类型注册
 │       ├── guide.tsx       # Start 页卡片组件
-│       ├── guide.styles.ts # 卡片样式（宿主主题 token）
+│       ├── guide.module.css # 卡片样式（CSS Modules，由 loader 注入）
 │       ├── sidechat.ts     # fork + 打开官方 tab
 │       ├── icon.tsx        # 自绘图标
 │       ├── locales.ts      # 客户端文案

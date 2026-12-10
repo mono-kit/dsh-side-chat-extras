@@ -1,6 +1,6 @@
 /** Start-page card that starts one side conversation. */
 import type { ReactElement } from 'react'
-import { GUIDE_CSS } from './guide.styles.ts'
+import css from './guide.module.css'
 import { SideChatIcon } from './icon.tsx'
 
 /** Guide-card face injected by the registering plugin. */
@@ -24,20 +24,17 @@ export interface SideChatGuideProps extends SideChatGuideInjected {
  */
 export function SideChatGuide({ title, description, kind, open }: SideChatGuideProps): ReactElement {
   return (
-    <>
-      <style>{GUIDE_CSS}</style>
-      <button type="button" className="localDshSideChatGuide"
-        data-sidebar-right-guide-entry={kind}
-        aria-label={description === undefined ? title : `${title} ${description}`}
-        onClick={open}>
-        <span className="localDshSideChatGuideIcon" aria-hidden="true"><SideChatIcon size={22} /></span>
-        <span className="localDshSideChatGuideText">
-          <span className="localDshSideChatGuideTitle">{title}</span>
-          {description === undefined
-            ? null
-            : <span className="localDshSideChatGuideDescription">{description}</span>}
-        </span>
-      </button>
-    </>
+    <button type="button" className={css.entry}
+      data-sidebar-right-guide-entry={kind}
+      aria-label={description === undefined ? title : `${title} ${description}`}
+      onClick={open}>
+      <span className={css.icon} aria-hidden="true"><SideChatIcon size={description === undefined ? 22 : 26} /></span>
+      <span className={css.text}>
+        <span className={css.title}>{title}</span>
+        {description === undefined
+          ? null
+          : <span className={css.description}>{description}</span>}
+      </span>
+    </button>
   )
 }

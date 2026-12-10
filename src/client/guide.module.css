@@ -1,11 +1,7 @@
-/**
- * Guide-card stylesheet, injected by the card itself so unmount removes it.
- *
- * Geometry and theme tokens follow the shipped guide cards (files, terminal):
- * host theme tokens only, one 56px row, secondary label for the description.
- */
-export const GUIDE_CSS = `
-.localDshSideChatGuide {
+/* Guide-card stylesheet, compiled to hashed classes and installed through the
+   client module loader's stylesheet metadata (the mechanism official Client
+   packages use), instead of a <style> element rendered by the card. */
+.entry {
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -16,21 +12,26 @@ export const GUIDE_CSS = `
   padding: 14px 20px;
   overflow: hidden;
   border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsl-guide-entry-radius, 10px);
+  border-radius: var(--dsl-guide-entry-radius);
   background: var(--dsw-alias-bg-layer-1);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.localDshSideChatGuide:hover {
-  background: var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-layer-1));
+
+@media (hover: hover) {
+  .entry:hover {
+    background: var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-layer-1));
+  }
 }
-.localDshSideChatGuide:focus-visible {
+
+.entry:focus-visible {
   outline: 2px solid var(--dsw-alias-brand-primary, currentColor);
   outline-offset: -2px;
 }
-.localDshSideChatGuideIcon {
+
+.icon {
   position: relative;
   display: flex;
   align-items: center;
@@ -40,7 +41,8 @@ export const GUIDE_CSS = `
   height: 26px;
   color: var(--dsw-alias-label-secondary);
 }
-.localDshSideChatGuideText {
+
+.text {
   position: relative;
   flex: 1;
   display: flex;
@@ -48,7 +50,8 @@ export const GUIDE_CSS = `
   gap: 3px;
   min-width: 0;
 }
-.localDshSideChatGuideTitle {
+
+.title {
   overflow: hidden;
   color: var(--dsw-alias-label-primary);
   font-size: 14px;
@@ -56,7 +59,8 @@ export const GUIDE_CSS = `
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.localDshSideChatGuideDescription {
+
+.description {
   overflow: hidden;
   color: var(--dsw-alias-label-tertiary);
   font-size: 11px;
@@ -64,4 +68,3 @@ export const GUIDE_CSS = `
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-`
