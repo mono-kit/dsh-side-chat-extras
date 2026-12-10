@@ -81,6 +81,11 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 验证：右侧栏 Start 页出现 **Side chat** 卡片（在 Workspace files、New terminal 之后）；
 点击后官方侧聊 tab 打开，连续点击会创建多个独立侧聊；主会话记录不受影响。
 
+## 需求与验收文档
+
+- [需求拆解](docs/requirements.md)
+- [验收测试](docs/acceptance.md)
+
 ## 后续（M2）
 
 - 选中文字弹窗增加「Ask sidechat」：替换 `conversation.chat.text-interaction` 的

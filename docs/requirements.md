@@ -1,0 +1,198 @@
+# 需求拆解：Side chat extras 下一批功能
+
+- 状态：Draft（待实现）
+- 适用仓库：`mono-kit/dsh-side-chat-extras`
+- 关联文档：[验收测试](./acceptance.md)
+
+## 1. 背景与目标
+
+当前插件只提供两种能力：
+
+- Start 页的 **Side chat** 卡片：每次点击从当前会话 fork 一个侧聊并打开官方 tab；
+- 侧聊本身依赖官方 `@deepseek-ai/dsh-client-ui-sidechat` 的 `sidechat.fork`，是独立 Session 分支。
+
+本批要补三件事：**侧聊标题可读且能自动命名**、**不止一个入口（命令 + 快捷键）**、**清掉 `context.ts` 里手写但已无必要的类型**。
+
+## 2. 范围
+
+| ID | 功能 | 优先级 |
+|---|---|---|
+| F1 | 侧聊默认标题 `Side chat` / `Side chat 2`…；首条用户消息后自动生成标题 | P0 |
+| F2 | 命令菜单入口 + `Command+;` 快捷键 | P0 |
+| F3 | 清理 `src/client/context.ts` 的手写类型 | P0 |
+
+非目标（本批不做）：选中文字 Ask sidechat、自定义 fork 切点、侧聊结果回流、设置页、发布/市场流程。
+
+---
+
+## F1 侧聊默认标题与首条消息自动标题
+
+### F1.1 用户故事
+
+作为用户，我连续开多个侧聊时，希望它们先有可读的默认名字（Side chat、Side chat 2…），等我在某个侧聊里发出第一句话之后，它像主会话一样根据对话内容自动得到标题。
+
+### F1.2 行为定义
+
+1. **默认标题**
+   - 在同一个源会话（fork 的 parent session）下，本插件创建的第 1 个侧聊标题为 `Side chat`；
+   - 第 2 个为 `Side chat 2`，第 3 个为 `Side chat 3`，依此类推；
+   - 不同源会话各自独立编号；
+   - 官方 `/side` 创建的侧聊继续沿用官方命名（`源标题 (1)` 等），不参与本插件的默认编号。
+2. **首条消息后的自动标题**
+   - 某个侧聊产生**第一条用户消息**后，复用 DSH 的 `sessionTitle` 能力，按主会话同样的 provider/fallback 规则生成标题；
+   - 自动标题成功后替换默认标题；生成期间/失败时保留默认标题，不显示 session id；
+   - 自动标题只在第一条用户消息后触发一次，不随每条消息重复调用 LLM。
+3. **手动重命名优先级**
+   - 用户手动重命名过的侧聊，自动标题不得覆盖（`sessionTitle.rename` 的 user pin 语义）；
+   - 本功能只对「标题仍是本插件默认标题」的侧聊执行自动刷新。
+
+### F1.3 实现方案
+
+现状约束：`ctx.sessionTitle.rename()` 写入的标题 `source.kind === 'user'`，会 **pin 住标题**，后续自动 provider 不再生效。因此不能只做一次 rename。
+
+客户端（`src/client/sidechat.ts`、`src/client/title.ts`）：
+
+1. fork 成功并等 child 出现在 `sessions.list` 后，按源会话下的 side children 计算下一个默认标题编号；
+2. 通过 `remote.session.rename({ sessionId, title })` 写入默认标题（name 必须在调用前完成，避免和用户首条消息竞态）；
+3. rename 失败时仍打开侧聊，记录 warning，标题保持 session id/官方 fallback，不阻塞主流程；
+4. 编号计算以 `sessions.list` 的 `byId` 中 `parentId === sourceId && origin === 'side'` 且标题匹配 `^Side chat(?: (\d+))?$` 的行做最大值 + 1；
+5. 并发点击的竞态在客户端串行化（同一时刻只允许一个创建流程，或 rename 后重读列表校验，冲突时 +1 重试）。
+
+Host 半边（`src/index.ts`，当前为空）：
+
+1. `apply(ctx)` 注入 `sessionTitle`（以及 `sessions` 作为需要）；
+2. 监听 `session/event`：当某侧聊收到 `user/message`，且该会话 `header.origin === 'side'`、当前标题 source 为 `user` 且标题匹配 `^Side chat(?: (\d+))?$` 时，调用 `ctx.sessionTitle.refresh(session)`；
+3. `refresh()` 显式 unpin，并按注册的 provider 生成标题；无 provider/无模型时回落到 deterministic fallback；
+4. 每个 session 只触发一次（内存 Set），失败记录 warning，不重试循环；用户已手动改标题（不匹配默认 pattern）时跳过；
+5. 如果 provider 生成与用户后续手动改名并发，以 user rename 为准（服务本身会 supersede）。
+
+### F1.4 边界
+
+- 源会话是 subagent / 已经是 side：Host 会拒绝 fork；客户端应提示失败，不创建默认标题；
+- 页面重载：编号从当前 `sessions.list` 重新计算；分页/更早的 child 不在列表时的处理见验收；
+- 官方插件未启用：F1 不工作，卡片保持 inert；
+- 多客户端并发创建：接受最终编号可能重复，但不能产生错误标题/崩溃（验收覆盖）。
+
+### F1.5 改动文件（预计）
+
+- `src/client/sidechat.ts`：抽 `createSideChat`，fork → 等 listing → 计算编号 → rename → open；
+- 新增 `src/client/title.ts`（编号/标题模式/isDefaultTitle）；
+- `src/client/context.ts`：补 `remote.session`、`sidebarRight.mounted` 等类型；
+- `src/index.ts`：Host 插件实现 auto-title refresh；
+- `src/client/locales.ts`：命令/快捷键/错误提示文案；
+- 测试：扩展 `tests/sidechat.spec.ts`、新增 `tests/title.spec.ts`、Host 测试 `tests/host.spec.ts`。
+
+---
+
+## F2 命令菜单与快捷键
+
+### F2.1 用户故事
+
+我不一定在 Start 页；希望从命令菜单或快捷键直接开侧聊。
+
+### F2.2 行为定义
+
+1. **命令菜单（命令面板）**
+   - 在 DSH 的输入框 `/` 命令菜单增加一个客户端命令（拟名 `sidechat`，待确认），出现在命令候选中；
+   - 命令等价于从当前会话点击 Start 页卡片：fork 一个侧聊并打开官方 tab；
+   - official sidechat 插件未启用时不显示或明确不可用；
+2. **快捷键**
+   - 默认绑定 `Mod+;`：macOS Web/Desktop 为 `Command+;`，Windows/Linux 为 `Ctrl+;`（若与浏览器冲突，仅 macOS 绑定，其他平台在键盘参考中显示未绑定）；
+   - 在页面和输入框区域可用（`regions: ['page', 'editable']`），模态对话框打开时 pass；
+   - 触发对象是当前屏幕上主会话的 sidebar session（`sidebarRight.mounted`），不是侧聊自身；
+   - 快捷键出现在 DSH 的键盘参考/设置里，可被用户改绑；
+   - 注册冲突（同键已有命令）时不得让插件启动失败：记录错误、跳过注册、其余功能继续。
+3. **失败处理**
+   - 没有 mounted session / 源会话无已开始轮次 / 官方插件未启用：不创建侧聊，记录本地化提示（toast/log），不产生幽灵会话。
+
+### F2.3 实现方案
+
+- 命令：`ctx.commandUi.register({ name:'sidechat', label, description, icon, available, ui:{kind:'action', run(session) { void createSideChat(ctx, session.sessionId) } } })`；需要注入 `commandUi`。
+- 快捷键：`ctx.shortcuts.register({ id:'sidechat.new', label, aliases, defaults, regions, modals, resolve })`；
+  - `defaults` 覆盖 `desktop:macos` / `web:macos` 的 `{ code:'Semicolon', modifiers:['primary'] }`；Windows/Linux 按冲突策略。
+  - `resolve({ modal })`：有 modal → `{status:'pass'}`；无 mounted session → `{status:'pass'}` 或 `blocked`；否则 `{status:'handled', run: () => void createSideChat(...)}`。
+- 创建逻辑与 Start 卡片共用同一个 helper；`src/client/mount.ts` 只负责注册命令/快捷键/槽位。
+- 新增 `src/client/locales.ts`：命令 label/description、快捷键 label、失败提示；`ja/es/fr/de/ru/pt` 先 fallback 英文（与现有策略一致）。
+
+---
+
+## F3 清理 `src/client/context.ts` 手写类型
+
+### F3.1 目标
+
+`context.ts` 不再手写官方服务形状；服务类型来自生成的官方类型，只有真正的本地组合类型可以保留。删除没有任何使用者的类型别名/接口。
+
+### F3.2 当前问题
+
+`context.ts` 手写了 `LocaleService`、`SlotsService`、`SidebarRightService`、`SidebarRightTabsService`、`RemoteService`、`Logger`、`Translate`、`SlotRegistrationOptions` 等，和官方类型重复，且此前已经出现过契约漂移（`RemoteResult` 信封、`ISessions` 品牌类型）。
+
+### F3.3 方案
+
+1. 在 `types.config.json` 增加需要引用的官方 client 包（同版本 `0.2.3-alpha.4`）：
+   - `@deepseek-ai/dsh-api-remotes`（`remote` 服务 + Remote 命名空间）
+   - `@deepseek-ai/dsh-client-locale`
+   - `@deepseek-ai/dsh-client-ui-slots`
+   - `@deepseek-ai/dsh-client-ui-sidebar-right`
+   - `@deepseek-ai/dsh-client-ui-commands`
+   - `@deepseek-ai/dsh-client-shortcuts`
+   - `@deepseek-ai/cordis`（`Context` / `Disposer`）
+2. `scripts/gen-types.mjs` 的 facade 增加导出 `Context` 及所需服务类型；模块 augmentation 通过配置文件的 `export type *` 加载。
+3. `context.ts` 改为：
+   ```ts
+   import type { Context, Disposer } from '../types/contracts'
+   export type ClientContext = Context
+   export type Disposer = ... // 若不能直接从 facade 导出，保留一行本地别名
+   ```
+   删除全部手写的 `*Service` / `*Options` / `Translate` / `Logger`。
+4. 测试里的 fake context 统一 `as unknown as ClientContext`；不再维护与官方类型同步的 fake 形状。
+5. 若「完整 Context」类型迁移风险过高（服务 augmentation 未生效、测试成本过大），降级为：保留一个仅组合官方服务类型的 `ClientContext`，同样删除所有重复的 `*Service` 形状；验收按降级方案放宽。
+
+### F3.4 验收标准
+
+- `src/client/context.ts` 中不存在手写的服务接口（`*Service`）或重复类型别名；
+- `pnpm run typecheck` / `test` / `build` 通过；
+- 删除 `types/` 后 `pnpm run typecheck` 能自动生成并通过；
+- 官方包版本升级后，类型漂移由生成器/编译期暴露。
+
+---
+
+## 3. 依赖与风险
+
+| 风险 | 影响 | 缓解 |
+|---|---|---|
+| `sessionTitle.rename` pin 标题导致不自动命名 | F1 失效 | Host 半边 `refresh()` 显式 unpin；首条消息触发一次 |
+| Host 半边需要监听所有会话事件 | 误伤主会话/官方侧聊标题 | 只匹配 `origin==='side'` + 默认标题 pattern + user source |
+| 自动刷新重复触发 | LLM 调用浪费/标题抖动 | 每 session 内存 Set，只触发一次 |
+| 命令/快捷键注册冲突 | 插件启动失败 | 注册包 try/catch，冲突记录并跳过 |
+| 快捷键在输入框误拦截 | 用户输入丢失 | 只处理精确 `primary+Semicolon`，不 preventDefault 非目标事件；acceptance 覆盖 |
+| 完整 Context 类型迁移风险 | 编译/测试成本 | 保留降级方案（组合官方服务类型） |
+| 生成器增加多个包 | 生成时间/闭包变大 | 记录在 versions.json；CI 缓存 `.cache` |
+
+## 4. 实现顺序与任务拆解
+
+| 任务 | 内容 | 依赖 |
+|---|---|---|
+| T1 | 本需求文档 + 验收文档 | — |
+| T2 | `types.config.json` 加包；生成器 facade 导出 `Context`/服务类型 | — |
+| T3 | F3：`context.ts` 迁移 + 测试 fake 改 cast | T2 |
+| T4 | F1 客户端：默认标题编号 + rename；抽 `createSideChat` | T3 |
+| T5 | F1 Host：首条消息后 `sessionTitle.refresh` + 防重复 | T2 |
+| T6 | F2：命令贡献 + 快捷键注册 + locales | T3 |
+| T7 | 单测（客户端编号/命令/快捷键/Host refresh）+ 手工验收 | T4–T6 |
+| T8 | README/文档更新、构建与发布检查 | T7 |
+
+## 5. Definition of Done
+
+- F1/F2/F3 全部通过 `docs/acceptance.md` 的 P0 正向用例和 S1/S2 反向用例；
+- `typecheck` / `test` / `build` / `check:types` 通过；
+- 新行为有单测或明确的手工验收记录；
+- `context.ts` 不再包含手写官方服务形状；
+- 工作区干净，提交按 `feat:` / `refactor:` / `docs:` 原子拆分。
+
+## 6. 待确认问题
+
+1. 默认标题是否严格英文 `Side chat`（中文界面也一样），还是按 locale 本地化？
+2. 编号范围按「同一父会话」还是全局？本方案默认同一父会话。
+3. 命令菜单命令名用 `sidechat`、`side-chat` 还是其他？
+4. Windows/Linux Web 的 `Ctrl+;` 是否也要默认绑定（有浏览器冲突风险），还是只默认 macOS `Command+;`？
+5. F3 是否接受「完整官方 `Context`」迁移；若风险高，是否接受降级为组合官方服务类型？
