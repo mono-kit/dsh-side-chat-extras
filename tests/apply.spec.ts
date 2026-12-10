@@ -30,7 +30,7 @@ function fakeRoot(): {
         getSnapshot: () => ({ byId: {} }),
         subscribe: () => () => {},
       },
-    },
+    } as never,
     sidebarRightTabs: {
       register: (definition) => {
         tabDefinitions.push(definition)

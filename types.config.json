@@ -7,6 +7,13 @@
         "lib/typert.remote-client.d.ts",
         "lib/types/types.d.ts"
       ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-api-session-controller",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
     }
   ]
 }

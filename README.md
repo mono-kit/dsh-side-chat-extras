@@ -90,7 +90,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 ## 官方类型生成
 
-`types/` 不提交到仓库，由 [`types.config.json`](./types.config.json) 生成。配置只需要写包名、版本号和要用的类型文件，**版本必填**：
+`types/` 不提交到仓库，由 [`types.config.json`](./types.config.json) 生成。配置只需要写包名、版本号和要用的类型文件（可列多个包），**版本必填**：
 
 ```json
 {
@@ -98,7 +98,17 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
     {
       "package": "@deepseek-ai/dsh-client-ui-sidechat",
       "version": "0.2.3-alpha.4",
-      "files": ["lib/typert.remote-client.d.ts", "lib/types/types.d.ts"]
+      "files": [
+        "lib/typert.remote-client.d.ts",
+        "lib/types/types.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-api-session-controller",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
     }
   ]
 }
@@ -114,6 +124,6 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
    - `types/versions.json`：记录实际解析版本、文件 sha256、配置 hash
 3. 生成是幂等的；`typecheck` / `build` 会先跑生成，`check:types` 用于 CI 比对（`versions.json` 不含时间戳，保证可复现）。
 
-`src/types.ts` 里没有手写契约：`SideChatRemote` 直接取生成的 `TypertRemoteNamespaceMap['sidechat']`，`RemoteResult` / request / value 也都是官方类型。
+`src/types.ts` 里没有手写契约：`SideChatRemote` 直接取生成的 `TypertRemoteNamespaceMap['sidechat']`，`SessionsService` 取生成的官方 `ISessions`，`RemoteResult` / request / value 也都是官方类型。
 
 升级官方包时改 `types.config.json` 的 `version`，再跑 `pnpm run gen:types`（或直接 `typecheck` / `build`）即可；`types/` 与 `.cache/` 都已 gitignore。

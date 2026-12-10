@@ -27,12 +27,12 @@ function fakeSessions(initialIds: readonly string[] = []): {
     service: {
       list: {
         getSnapshot: () => state,
-        subscribe: (listener) => {
+        subscribe: (listener: () => void) => {
           listeners.add(listener)
           return () => { listeners.delete(listener) }
         },
       },
-    },
+    } as unknown as SessionsService,
     add: (id) => {
       state.byId[id] = {}
       for (const listener of [...listeners]) listener()

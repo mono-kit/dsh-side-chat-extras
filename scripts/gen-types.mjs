@@ -28,7 +28,7 @@ const WORK_DIR = join(CACHE_DIR, 'types-work')
 const NPM_CACHE = join(CACHE_DIR, 'npm')
 const STAGING = join(CACHE_DIR, 'types-staging')
 const MANIFEST = join(TYPES_DIR, 'versions.json')
-const GENERATOR_VERSION = 2
+const GENERATOR_VERSION = 3
 const CHECK = process.argv.includes('--check')
 const FORCE = process.argv.includes('--force')
 
@@ -203,7 +203,15 @@ async function generate(config) {
       seenBasenames.add(basename)
       const vendored = join(STAGING, entry.package, basename)
       await mkdir(dirname(vendored), { recursive: true })
-      await cp(source, vendored)
+      const content = await readFile(source, 'utf8')
+      if (/\bfrom\s+['"]\.\.?\//u.test(content)) {
+        // A file with relative imports cannot be copied in isolation; point it
+        // at the same declaration inside the vendored node_modules closure.
+        const original = join(STAGING, 'node_modules', ...entry.package.split('/'), ...file.split('/'))
+        await writeFile(vendored, `/** Generated facade for ${entry.package}/${file}. */\nexport type * from '${specifier(vendored, original)}'\n`)
+      } else {
+        await cp(source, vendored)
+      }
       configured.push({ source: file, vendored: `${entry.package}/${basename}`, sha256: sha256(await readFile(vendored)) })
     }
     const manifest = JSON.parse(await readFile(join(WORK_DIR, 'node_modules', ...entry.package.split('/'), 'package.json'), 'utf8'))
