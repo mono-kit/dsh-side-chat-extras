@@ -40,5 +40,23 @@ export interface SideChatForkValue {
 
 /** The official plugin's `sidechat` Remote namespace, as this bundle consumes it. */
 export interface SideChatRemote {
-  fork(request: SideChatForkRequest): Promise<SideChatForkValue>
+  fork(request: SideChatForkRequest): Promise<RemoteResult<SideChatForkValue>>
+}
+
+/** One Remote call's failure branch, as far as this bundle reports it. */
+export interface RemoteFailureLike {
+  readonly code: string
+}
+
+/** What generated Remote methods resolve to: a result envelope, never the value alone. */
+export type RemoteResult<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: RemoteFailureLike }
+
+/** The client Session list service surface this bundle reads. */
+export interface SessionsService {
+  readonly list: {
+    getSnapshot(): { readonly byId: Readonly<Record<string, unknown>> }
+    subscribe(listener: () => void): () => void
+  }
 }

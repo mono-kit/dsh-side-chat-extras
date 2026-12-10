@@ -40,9 +40,15 @@ export interface SlotsService {
   register(options: SlotRegistrationOptions, component: unknown): Disposer
 }
 
+/** Right Sidebar resource placement options this bundle passes. */
+export interface OpenResourceOptions {
+  readonly kind?: string
+}
+
 /** Right Sidebar navigation face. */
 export interface SidebarRightService {
-  openResource(address: string, options?: { readonly kind?: string }): void
+  openResource(address: string, options?: OpenResourceOptions): void
+  openResourceIn(sessionId: string, address: string, options?: OpenResourceOptions): void
 }
 
 /** Right Sidebar tab-type registry face. */
@@ -67,6 +73,7 @@ export interface ClientContext {
   readonly locale: LocaleService
   readonly sidebarRight: SidebarRightService
   readonly sidebarRightTabs: SidebarRightTabsService
+  readonly sessions: import('../types.ts').SessionsService
   readonly logger?: Logger
   effect(callback: () => Disposer | void, label?: string): void
   inject(dependencies: readonly string[], callback: (scope: ClientContext) => void): ScopedActivation

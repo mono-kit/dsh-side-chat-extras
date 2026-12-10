@@ -1,7 +1,31 @@
-/** The creation helper forks through the official Remote and opens the official tab address. */
+/** The creation helper forks through the official Remote, waits for the child listing, and opens the official tab. */
 import { describe, expect, it, vi } from 'vitest'
 import { openNewSideChat } from '../src/client/sidechat.ts'
-import { OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress } from '../src/types.ts'
+import { OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress, type SessionsService } from '../src/types.ts'
+
+/** Build a fake Session list whose listing the test controls. */
+function fakeSessions(initialIds: readonly string[] = []): {
+  readonly service: SessionsService
+  readonly add: (id: string) => void
+} {
+  const state = { byId: Object.fromEntries(initialIds.map(id => [id, {}])) as Record<string, unknown> }
+  const listeners = new Set<() => void>()
+  return {
+    service: {
+      list: {
+        getSnapshot: () => state,
+        subscribe: (listener) => {
+          listeners.add(listener)
+          return () => { listeners.delete(listener) }
+        },
+      },
+    },
+    add: (id) => {
+      state.byId[id] = {}
+      for (const listener of [...listeners]) listener()
+    },
+  }
+}
 
 describe('sidechatAddress', () => {
   it('encodes the child Session identity into the official resource address', () => {
@@ -10,21 +34,48 @@ describe('sidechatAddress', () => {
 })
 
 describe('openNewSideChat', () => {
-  it('forks from the source Session, then reveals the official side chat tab', async () => {
-    const fork = vi.fn(async (_request: { sessionId: string }) => ({ sessionId: 'session-child' }))
-    const openResource = vi.fn()
-    const host = { remote: { sidechat: { fork } }, sidebarRight: { openResource } }
+  it('forks from the source, then reveals the tab in that sidebar', async () => {
+    const sessions = fakeSessions(['session-child'])
+    const fork = vi.fn(async () => ({ ok: true as const, value: { sessionId: 'session-child' } }))
+    const openResourceIn = vi.fn()
+    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn } }
 
     await expect(openNewSideChat(host, 'session-source')).resolves.toBe('session-child')
     expect(fork).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session-source' })
-    expect(openResource).toHaveBeenCalledExactlyOnceWith(
+    expect(openResourceIn).toHaveBeenCalledExactlyOnceWith(
+      'session-source',
       sidechatAddress('session-child'),
       { kind: OFFICIAL_TAB_KIND },
     )
   })
 
+  it('does not reveal the tab before the child reaches the Session list', async () => {
+    const sessions = fakeSessions()
+    const fork = vi.fn(async () => ({ ok: true as const, value: { sessionId: 'session-child' } }))
+    const openResourceIn = vi.fn()
+    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn } }
+
+    const opening = openNewSideChat(host, 'session-source')
+    await vi.waitFor(() => { expect(fork).toHaveBeenCalledTimes(1) })
+    expect(openResourceIn).not.toHaveBeenCalled()
+    sessions.add('session-child')
+    await expect(opening).resolves.toBe('session-child')
+    expect(openResourceIn).toHaveBeenCalledOnce()
+  })
+
+  it('reports a refused fork without opening a tab', async () => {
+    const sessions = fakeSessions()
+    const fork = vi.fn(async () => ({ ok: false as const, error: { code: 'session/fork-unavailable' } }))
+    const openResourceIn = vi.fn()
+    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn } }
+
+    await expect(openNewSideChat(host, 'session-source')).rejects.toThrow(/fork was refused \(session\/fork-unavailable\)/u)
+    expect(openResourceIn).not.toHaveBeenCalled()
+  })
+
   it('refuses when the official plugin is not active', async () => {
-    const host = { remote: {}, sidebarRight: { openResource: vi.fn() } }
+    const sessions = fakeSessions()
+    const host = { remote: {}, sessions: sessions.service, sidebarRight: { openResourceIn: vi.fn() } }
     await expect(openNewSideChat(host, 'session-source')).rejects.toThrow(/official side conversation plugin/u)
   })
 })

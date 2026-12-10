@@ -9,15 +9,21 @@ function fakeClient(): {
   readonly tabDefinitions: Readonly<Record<string, unknown>>[]
   readonly slotOptions: Readonly<Record<string, unknown>>[]
   readonly fork: ReturnType<typeof vi.fn>
-  readonly openResource: ReturnType<typeof vi.fn>
+  readonly openResourceIn: ReturnType<typeof vi.fn>
 } {
   const tabDefinitions: Record<string, unknown>[] = []
   const slotOptions: Record<string, unknown>[] = []
   const effects: (() => void)[] = []
-  const fork = vi.fn(async (_request: { sessionId: string }) => ({ sessionId: 'session-child' }))
-  const openResource = vi.fn()
+  const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' } }))
+  const openResourceIn = vi.fn()
   const ctx = {
     remote: { sidechat: { fork } },
+    sessions: {
+      list: {
+        getSnapshot: () => ({ byId: { 'session-child': {} } }),
+        subscribe: () => () => {},
+      },
+    },
     slots: {
       inject: (_key: string, callback: () => () => void) => {
         const dispose = callback()
@@ -30,7 +36,7 @@ function fakeClient(): {
       },
     },
     locale: { bind: () => (key: string) => key },
-    sidebarRight: { openResource },
+    sidebarRight: { openResourceIn },
     sidebarRightTabs: {
       register: (definition: Record<string, unknown>) => {
         tabDefinitions.push(definition)
@@ -42,7 +48,7 @@ function fakeClient(): {
       if (typeof dispose === 'function') effects.push(dispose)
     },
   } as unknown as Parameters<typeof mountSideChatExtras>[0]
-  return { ctx, tabDefinitions, slotOptions, fork, openResource }
+  return { ctx, tabDefinitions, slotOptions, fork, openResourceIn }
 }
 
 describe('mountSideChatExtras', () => {
@@ -57,16 +63,17 @@ describe('mountSideChatExtras', () => {
   })
 
   it('registers the card under the holder type id and starts a side chat on open', async () => {
-    const { ctx, slotOptions, fork, openResource } = fakeClient()
+    const { ctx, slotOptions, fork, openResourceIn } = fakeClient()
     mountSideChatExtras(ctx)
     expect(slotOptions).toHaveLength(1)
     expect(slotOptions[0]).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
 
     const inject = slotOptions[0]!.inject as (sessionId: string) => { open: () => void }
     inject('session-source').open()
-    await vi.waitFor(() => { expect(openResource).toHaveBeenCalledTimes(1) })
+    await vi.waitFor(() => { expect(openResourceIn).toHaveBeenCalledTimes(1) })
     expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })
-    expect(openResource).toHaveBeenCalledWith(
+    expect(openResourceIn).toHaveBeenCalledWith(
+      'session-source',
       'dsh-resource://sidechat/session/session-child',
       { kind: 'sidechat' },
     )

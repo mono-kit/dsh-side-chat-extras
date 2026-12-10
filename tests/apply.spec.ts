@@ -24,7 +24,13 @@ function fakeRoot(): {
       },
       bind: () => (key: string) => key,
     },
-    sidebarRight: { openResource: vi.fn() },
+    sidebarRight: { openResource: vi.fn(), openResourceIn: vi.fn() },
+    sessions: {
+      list: {
+        getSnapshot: () => ({ byId: {} }),
+        subscribe: () => () => {},
+      },
+    },
     sidebarRightTabs: {
       register: (definition) => {
         tabDefinitions.push(definition)
