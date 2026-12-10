@@ -30,6 +30,22 @@ export function sidechatAddress(sessionId: string): string {
   return `${OFFICIAL_ADDRESS_PREFIX}${encodeURIComponent(sessionId)}`
 }
 
+/**
+ * Read the child Session identity out of one side conversation tab address.
+ * @param address - tab content address.
+ * @returns the child Session identity, or undefined for another resource.
+ */
+export function sidechatSessionOf(address: string): string | undefined {
+  if (!address.startsWith(OFFICIAL_ADDRESS_PREFIX)) return undefined
+  const encoded = address.slice(OFFICIAL_ADDRESS_PREFIX.length)
+  if (encoded === '' || /[/?#]/u.test(encoded)) return undefined
+  try {
+    return decodeURIComponent(encoded)
+  } catch {
+    return undefined
+  }
+}
+
 
 export type {
   RemoteResult,

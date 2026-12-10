@@ -1,10 +1,10 @@
 /** Side-conversation creation through the official experimental plugin. */
 
 import {
-  OFFICIAL_TAB_KIND, sidechatAddress,
+  OFFICIAL_TAB_KIND, sidechatAddress, sidechatSessionOf,
   type SessionRemote, type SessionsService, type SideChatRemote, type SidechatForkRequest,
 } from '../types.ts'
-import { nextSideChatIndex } from './title.ts'
+import { nextOpenSideChatIndex } from './title.ts'
 import { sideChatTitleForIndex } from '../title.ts'
 
 /** The context surfaces used to start one side conversation. */
@@ -13,6 +13,7 @@ export interface NewSideChatHost {
   readonly sessions: SessionsService
   readonly sidebarRight: {
     openResourceIn(sessionId: string, address: string, options?: { readonly kind?: string }): void
+    tabsIn(sessionId: string): readonly { readonly kind: string; readonly contentId: string }[]
   }
   readonly logger?: { warn(message: string): void }
 }
@@ -20,8 +21,26 @@ export interface NewSideChatHost {
 /** Creation queues per source Session, so rapid clicks cannot reuse one default title. */
 const queues = new Map<string, Promise<unknown>>()
 
-/** Last default index assigned by this client, ahead of the Session list propagating the rename. */
-const assignedIndexes = new Map<string, number>()
+/** Default titles assigned by this client, ahead of the Session list propagating the rename. */
+const assignedTitles = new Map<string, string>()
+
+/**
+ * Read the open side chat child Sessions of one source and drop assignment
+ * entries for tabs the user has closed.
+ * @param host - host context with the right-Sidebar navigation.
+ * @param sourceId - source Session identity.
+ * @returns open child Session ids in tab order.
+ */
+function openSideChatIds(host: NewSideChatHost, sourceId: string): string[] {
+  const ids: string[] = []
+  for (const tab of host.sidebarRight.tabsIn(sourceId)) {
+    if (tab.kind !== OFFICIAL_TAB_KIND) continue
+    const id = sidechatSessionOf(tab.contentId)
+    if (id !== undefined) ids.push(id)
+  }
+  for (const id of assignedTitles.keys()) if (!ids.includes(id)) assignedTitles.delete(id)
+  return ids
+}
 
 /**
  * Run one creation after the previous creation for the same source settles.
@@ -69,11 +88,11 @@ function listed(sessions: SessionsService, childId: string): Promise<void> {
 async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string): Promise<void> {
   const session = host.remote.session
   if (session === undefined) return
-  const index = Math.max(nextSideChatIndex(host.sessions, sourceId), assignedIndexes.get(sourceId) ?? 0) + 1
+  const index = nextOpenSideChatIndex(host.sessions, openSideChatIds(host, sourceId), assignedTitles)
   const title = sideChatTitleForIndex(index)
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })
-    if (result.ok) assignedIndexes.set(sourceId, index)
+    if (result.ok) assignedTitles.set(childId, title)
     else host.logger?.warn(`side-chat-extras: default title rename failed (${result.error.code})`)
   } catch (error) {
     host.logger?.warn(`side-chat-extras: default title rename failed (${String(error)})`)
@@ -104,8 +123,10 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
     }
     const childId = result.value.sessionId
     await listed(host.sessions, childId)
-    await renameDefault(host, sessionId, childId)
+    // Reveal the tab as soon as the listing allows retain, then rename. The
+    // rename round trip must not sit on the perceived opening path.
     host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
+    await renameDefault(host, sessionId, childId)
     return childId
   })
 }

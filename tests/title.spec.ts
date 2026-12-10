@@ -1,6 +1,6 @@
-/** Default side chat title derivation. */
+/** Default side chat title derivation from open tabs. */
 import { describe, expect, it } from 'vitest'
-import { nextSideChatTitle } from '../src/client/title.ts'
+import { nextOpenSideChatIndex } from '../src/client/title.ts'
 import { defaultSideChatIndex, sideChatTitleForIndex } from '../src/title.ts'
 import type { SessionsService } from '../src/types.ts'
 
@@ -24,18 +24,30 @@ describe('defaultSideChatIndex', () => {
   })
 })
 
-describe('nextSideChatTitle', () => {
-  it('continuously counts default-titled side children of one source', () => {
+describe('nextOpenSideChatIndex', () => {
+  it('uses the smallest free index among open default-titled tabs', () => {
     const sessions = sessionsWith({
-      a: { parentId: 'source', origin: 'side', title: 'Side chat' },
-      b: { parentId: 'source', origin: 'side', title: 'Side chat 2' },
-      c: { parentId: 'source', origin: 'side', title: 'Root (1)' },
-      d: { parentId: 'other', origin: 'side', title: 'Side chat 9' },
+      a: { title: 'Side chat' },
+      b: { title: 'Side chat 3' },
+      c: { title: 'Side chat 2' },
     })
-    expect(nextSideChatTitle(sessions, 'source')).toBe('Side chat 3')
+    expect(nextOpenSideChatIndex(sessions, ['a', 'b', 'c'])).toBe(4)
+    expect(nextOpenSideChatIndex(sessions, ['a', 'b'])).toBe(2)
   })
 
-  it('starts at Side chat without prior default-titled children', () => {
-    expect(nextSideChatTitle(sessionsWith({}), 'source')).toBe('Side chat')
+  it('ignores closed tabs and non-default titles', () => {
+    const sessions = sessionsWith({
+      open: { title: 'Side chat' },
+      closed: { title: 'Side chat 2' },
+      auto: { title: 'Generated title' },
+    })
+    expect(nextOpenSideChatIndex(sessions, ['open', 'auto'])).toBe(2)
+    expect(nextOpenSideChatIndex(sessions, [])).toBe(1)
+  })
+
+  it('counts client-assigned titles before the Session list catches up', () => {
+    const assigned = new Map([['child', 'Side chat 2']])
+    expect(nextOpenSideChatIndex(sessionsWith({}), ['child'], assigned)).toBe(1)
+    expect(nextOpenSideChatIndex(sessionsWith({ child1: { title: 'Side chat' } }), ['child1', 'child'], assigned)).toBe(3)
   })
 })

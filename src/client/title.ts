@@ -3,30 +3,27 @@ import type { SessionsService, SessionSummary } from '../types.ts'
 import { defaultSideChatIndex, sideChatTitleForIndex } from '../title.ts'
 
 /**
- * Read the highest default-title index among one source Session's side
- * conversations. Children created by the official `/side` command carry a
- * different naming scheme and are ignored.
+ * Pick the smallest free default-title index among the currently open side
+ * chat tabs of one source Session. Closed tabs do not consume an index, and a
+ * renamed/auto-titled tab stops counting as a default.
  * @param sessions - client Session list service.
- * @param sourceId - source Session identity.
- * @returns the highest index, or 0 when none has a default title.
+ * @param openIds - child Session ids of the source's open side chat tabs.
+ * @param assigned - default titles assigned by this client but not yet visible in the list.
+ * @returns the next free one-based index.
  */
-export function nextSideChatIndex(sessions: SessionsService, sourceId: string): number {
-  let highest = 0
-  for (const summary of Object.values(sessions.list.getSnapshot().byId) as SessionSummary[]) {
-    if (String(summary.parentId ?? '') !== sourceId) continue
-    if (summary.origin !== 'side') continue
-    const index = defaultSideChatIndex(summary.title ?? summary.displayTitle)
-    if (index !== undefined && index > highest) highest = index
+export function nextOpenSideChatIndex(
+  sessions: SessionsService,
+  openIds: readonly string[],
+  assigned: ReadonlyMap<string, string> = new Map(),
+): number {
+  const used = new Set<number>()
+  const byId = sessions.list.getSnapshot().byId
+  for (const id of openIds) {
+    const summary = byId[id] as SessionSummary | undefined
+    const index = defaultSideChatIndex(summary?.title ?? summary?.displayTitle ?? assigned.get(id))
+    if (index !== undefined) used.add(index)
   }
-  return highest
-}
-
-/**
- * Derive the next default title for one source Session.
- * @param sessions - client Session list service.
- * @param sourceId - source Session identity.
- * @returns the next default title.
- */
-export function nextSideChatTitle(sessions: SessionsService, sourceId: string): string {
-  return sideChatTitleForIndex(nextSideChatIndex(sessions, sourceId) + 1)
+  let index = 1
+  while (used.has(index)) index += 1
+  return index
 }

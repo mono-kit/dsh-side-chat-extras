@@ -69,6 +69,7 @@ function renamingHost(): {
   readonly host: NewSideChatHost
   readonly titles: string[]
   readonly openResourceIn: ReturnType<typeof vi.fn>
+  readonly tabs: { kind: string; contentId: string }[]
 } {
   const { service, rows } = mutableSessions()
   const titles: string[] = []
@@ -79,11 +80,17 @@ function renamingHost(): {
     rows[sessionId] = { parentId: 'source', origin: 'side', title }
     return { ok: true as const, value: { title, sessionId } }
   })
-  const openResourceIn = vi.fn()
+  const tabs: { kind: string; contentId: string }[] = []
+  const openResourceIn = vi.fn((_sessionId: string, address: string) => { tabs.push({ kind: 'sidechat', contentId: address }) })
   return {
-    host: { remote: { sidechat: { fork }, session: { rename } }, sessions: service, sidebarRight: { openResourceIn } } as unknown as NewSideChatHost,
+    host: {
+      remote: { sidechat: { fork }, session: { rename } },
+      sessions: service,
+      sidebarRight: { openResourceIn, tabsIn: () => tabs },
+    } as unknown as NewSideChatHost,
     titles,
     openResourceIn,
+    tabs,
   }
 }
 
@@ -93,7 +100,7 @@ describe('openNewSideChat', () => {
     const sessions = fakeSessions(['session-child'])
     const fork = vi.fn(async (): Promise<RemoteResult<SidechatForkValue>> => success('session-child'))
     const openResourceIn = vi.fn()
-    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn } }
+    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn, tabsIn: () => [] } }
 
     await expect(openNewSideChat(host, 'session-source')).resolves.toBe('session-child')
     expect(fork).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session-source' })
@@ -108,7 +115,7 @@ describe('openNewSideChat', () => {
     const sessions = fakeSessions()
     const fork = vi.fn(async (): Promise<RemoteResult<SidechatForkValue>> => success('session-child'))
     const openResourceIn = vi.fn()
-    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn } }
+    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn, tabsIn: () => [] } }
 
     const opening = openNewSideChat(host, 'session-source')
     await vi.waitFor(() => { expect(fork).toHaveBeenCalledTimes(1) })
@@ -122,7 +129,7 @@ describe('openNewSideChat', () => {
     const sessions = fakeSessions()
     const fork = vi.fn(async (): Promise<RemoteResult<SidechatForkValue>> => failure('session/fork-unavailable'))
     const openResourceIn = vi.fn()
-    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn } }
+    const host = { remote: { sidechat: { fork } }, sessions: sessions.service, sidebarRight: { openResourceIn, tabsIn: () => [] } }
 
     await expect(openNewSideChat(host, 'session-source')).rejects.toThrow(/fork was refused \(session\/fork-unavailable\)/u)
     expect(openResourceIn).not.toHaveBeenCalled()
@@ -151,18 +158,30 @@ describe('openNewSideChat', () => {
     const host = {
       remote: { sidechat: { fork }, session: { rename } },
       sessions: { list: { getSnapshot: () => ({ byId: rows }), subscribe: () => () => {} } } as unknown as SessionsService,
-      sidebarRight: { openResourceIn: vi.fn() },
+      sidebarRight: {
+        openResourceIn: vi.fn(),
+        tabsIn: () => [{ kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/lag-1' }, { kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/lag-2' }],
+      },
     } as unknown as NewSideChatHost
     await openNewSideChat(host, 'lag-source')
     await openNewSideChat(host, 'lag-source')
     expect(titles).toEqual(['Side chat', 'Side chat 2'])
   })
 
+  it('reuses the number of a closed side chat tab', async () => {
+    const { host, titles, tabs } = renamingHost()
+    await openNewSideChat(host, 'source')
+    await openNewSideChat(host, 'source')
+    tabs.pop()
+    await openNewSideChat(host, 'source')
+    expect(titles).toEqual(['Side chat', 'Side chat 2', 'Side chat 2'])
+  })
+
   it('does not block opening when the default title rename fails', async () => {
     const host = {
       remote: { sidechat: { fork: vi.fn(async () => ({ ok: true as const, value: { sessionId: 'child-1' as never } })) }, session: { rename: vi.fn(async () => ({ ok: false as const, error: { code: 'gateway/internal' } })) } },
       sessions: mutableSessions({ 'child-1': {} }).service,
-      sidebarRight: { openResourceIn: vi.fn() },
+      sidebarRight: { openResourceIn: vi.fn(), tabsIn: () => [] },
       logger: { warn: vi.fn() },
     } as unknown as NewSideChatHost
     await expect(openNewSideChat(host, 'source')).resolves.toBe('child-1')
@@ -172,7 +191,7 @@ describe('openNewSideChat', () => {
 
   it('refuses when the official plugin is not active', async () => {
     const sessions = fakeSessions()
-    const host = { remote: {}, sessions: sessions.service, sidebarRight: { openResourceIn: vi.fn() } }
+    const host = { remote: {}, sessions: sessions.service, sidebarRight: { openResourceIn: vi.fn(), tabsIn: () => [] } }
     await expect(openNewSideChat(host, 'session-source')).rejects.toThrow(/official side conversation plugin/u)
   })
 })

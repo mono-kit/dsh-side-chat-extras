@@ -73,6 +73,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
     locale: { bind: () => (key: string) => key },
     sidebarRight: {
       openResourceIn,
+      tabsIn: () => [],
       mounted: { getSnapshot: () => 'session-source' },
     },
     sidebarRightTabs: {
@@ -129,9 +130,11 @@ describe('mountSideChatExtras', () => {
 
     const inject = slotOptions[0]!.inject as (sessionId: string) => { open: () => void }
     inject('session-source').open()
-    await vi.waitFor(() => { expect(openResourceIn).toHaveBeenCalledTimes(1) })
+    await vi.waitFor(() => { expect(rename).toHaveBeenCalledTimes(1) })
     expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })
     expect(rename).toHaveBeenCalledWith({ sessionId: 'session-child', title: 'Side chat' })
+    // The tab is revealed before the rename round trip settles.
+    expect(openResourceIn.mock.invocationCallOrder[0]).toBeLessThan(rename.mock.invocationCallOrder[0]!)
     expect(openResourceIn).toHaveBeenCalledWith(
       'session-source',
       'dsh-resource://sidechat/session/session-child',
