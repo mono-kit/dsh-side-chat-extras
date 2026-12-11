@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { openNewSideChat, type NewSideChatHost } from '../src/client/sidechat.ts'
 import {
-  OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress,
+  OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, PENDING_TAB_KIND, sidechatAddress,
   type RemoteResult, type SessionsService, type SidechatForkValue,
 } from '../src/types.ts'
 
@@ -187,6 +187,29 @@ describe('openNewSideChat', () => {
     tabs.pop()
     await openNewSideChat(host, 'source')
     expect(titles).toEqual(['Side chat', 'Side chat 2', 'Side chat 2'])
+  })
+
+  it('opens a loading tab immediately and closes it once the real tab opens', async () => {
+    const sessions = fakeSessions(['session-child'])
+    const pending: { id?: string; kind: string; contentId: string }[] = []
+    const openContent = vi.fn((kind: string, _content: object, options: { key: string }) => {
+      pending.push({ id: 'tab-pending', kind, contentId: `sidebar://${kind}/content/${encodeURIComponent(options.key)}` })
+    })
+    const close = vi.fn()
+    const fork = vi.fn(async (): Promise<RemoteResult<SidechatForkValue>> => success('session-child'))
+    const host = {
+      remote: { sidechat: { fork } },
+      sessions: sessions.service,
+      sidebarRight: { openResourceIn: vi.fn(), openContent, close, tabsIn: () => pending },
+    } as unknown as NewSideChatHost
+
+    const opening = openNewSideChat(host, 'source')
+    await vi.waitFor(() => { expect(openContent).toHaveBeenCalledOnce() })
+    expect(openContent).toHaveBeenCalledWith(PENDING_TAB_KIND, {}, { key: expect.any(String) })
+    expect(openContent.mock.invocationCallOrder[0]!).toBeLessThan(fork.mock.invocationCallOrder[0]!)
+
+    await expect(opening).resolves.toBe('session-child')
+    expect(close).toHaveBeenCalledWith('tab-pending')
   })
 
   it('counts an open side chat that already has content', async () => {

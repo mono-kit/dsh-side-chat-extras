@@ -107,7 +107,7 @@ describe('mountSideChatExtras', () => {
   it('declares one guide card after New terminal and one fixed Command+; action', () => {
     const { ctx, tabDefinitions, fixedCommands } = fakeClient()
     mountSideChatExtras(ctx)
-    expect(tabDefinitions).toHaveLength(1)
+    expect(tabDefinitions).toHaveLength(2)
     expect(tabDefinitions[0]).toMatchObject({ id: PLUGIN_ID, kind: PLUGIN_KIND })
     const guide = (tabDefinitions[0] as { guide: readonly { id: string; order: number }[] }).guide
     expect(guide).toHaveLength(1)
@@ -125,10 +125,10 @@ describe('mountSideChatExtras', () => {
   it('starts a side chat from the card, including its default title', async () => {
     const { ctx, slotOptions, fork, rename, openResourceIn } = fakeClient()
     mountSideChatExtras(ctx)
-    expect(slotOptions).toHaveLength(1)
-    expect(slotOptions[0]).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
+    const guideSlot = slotOptions.find(slot => slot.name === 'sidebar.right.tab.guide.entry')
+    expect(guideSlot).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
 
-    const inject = slotOptions[0]!.inject as (sessionId: string) => { open: () => void }
+    const inject = guideSlot!.inject as (sessionId: string) => { open: () => void }
     inject('session-source').open()
     await vi.waitFor(() => { expect(rename).toHaveBeenCalledTimes(1) })
     expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })

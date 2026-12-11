@@ -15,6 +15,12 @@ export const PLUGIN_ID = '@local/dsh-side-chat-extras'
 /** Tab kind of this bundle's guide holder type; the Start-page card performs its own action instead. */
 export const PLUGIN_KIND = 'local-side-chat'
 
+/** Tab kind of the loading placeholder shown while the Host creates a side chat. */
+export const PENDING_TAB_KIND = 'local-side-chat-pending'
+
+/** Tab registration id of the loading placeholder (its title and body slots use the same key). */
+export const PENDING_TAB_ID = `${PLUGIN_ID}.pending`
+
 /** Tab kind of the official side conversation plugin (`SidechatTab` type). */
 export const OFFICIAL_TAB_KIND = 'sidechat'
 

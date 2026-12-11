@@ -45,7 +45,12 @@
    - 某个侧聊产生**第一条用户消息**后，复用 DSH 的 `sessionTitle` 能力，按主会话同样的 provider/fallback 规则生成标题；
    - 自动标题成功后替换默认标题；生成期间/失败时保留默认标题，不显示 session id；
    - 自动标题只在第一条用户消息后触发一次，不随每条消息重复调用 LLM。
-3. **手动重命名优先级**
+3. **创建中的占位 tab**
+   - 点击卡片/快捷键后，客户端立刻打开一个 loading 占位 tab，title 显示「侧聊创建中…」+ spinner，body 显示创建状态；
+   - Host `sidechat.fork` 返回并打开真正的 sidechat tab 后，关闭该占位 tab；fork 失败也会关闭占位 tab；
+   - 占位 tab 使用独立 tab kind，不参与 side chat 序号和标题；
+   - 这样感知延迟从 Host fork 的约 0.8s 降到接近 0，实际创建仍等待 Host。
+4. **手动重命名优先级**
    - 用户手动重命名过的侧聊，自动标题不得覆盖（`sessionTitle.rename` 的 user pin 语义）；
    - 本功能只对「标题仍是本插件默认标题」的侧聊执行自动刷新。
 
@@ -53,26 +58,28 @@
 
 现状约束：`ctx.sessionTitle.rename()` 写入的标题 `source.kind === 'user'`，会 **pin 住标题**，后续自动 provider 不再生效。因此不能只做一次 rename。
 
-客户端（`src/client/sidechat.ts`、`src/client/title.ts`）：
+客户端（`src/client/sidechat.ts`、`src/client/title.ts`、`src/client/pending.tsx`）：
 
-1. fork 成功并等 child 出现在 `sessions.list` 后，按源会话下的 side children 计算下一个默认标题编号；
-2. 通过 `remote.session.rename({ sessionId, title })` 写入默认标题（name 必须在调用前完成，避免和用户首条消息竞态）；
-3. rename 失败时仍打开侧聊，记录 warning，标题保持 session id/官方 fallback，不阻塞主流程；
-4. 编号计算以 `sessions.list` 的 `byId` 中 `parentId === sourceId && origin === 'side'` 且标题匹配 `^Side chat(?: (\d+))?$` 的行做最大值 + 1；
-5. 并发点击的竞态在客户端串行化（同一时刻只允许一个创建流程）；列表标题传播延迟时用本地已分配标题兜底。
+1. 点击后立即打开 loading 占位 tab（独立 kind，title/body 都有 spinner），然后发起 `remote.sidechat.fork`；
+2. fork 成功并等 child 出现在 `sessions.list` 后，从「当前打开 tab 的 child id + 序号账本」取最小空号；
+3. 打开真正的官方 sidechat tab，关闭 loading 占位 tab，再异步 `remote.session.rename` 写默认标题（rename 不阻塞 tab 出现）；
+4. 序号账本按「挂载 + 源 Session」维护 child id → 序号：关闭的 tab 释放序号，自动改名/已有内容都不改变占号；同一源会话的创建串行化；
+5. rename 失败仍保留已打开的 tab，只记录 warning。
 
-Host 半边（`src/index.ts`，当前为空）：
+Host 半边（`src/index.ts`）：
 
-1. `apply(ctx)` 注入 `sessionTitle`（以及 `sessions` 作为需要）；
-2. 监听 `session/event`：当某侧聊收到 `user/message`，且该会话 `header.origin === 'side'`、当前标题 source 为 `user` 且标题匹配 `^Side chat(?: (\d+))?$` 时，调用 `ctx.sessionTitle.refresh(session)`；
-3. `refresh()` 显式 unpin，并按注册的 provider 生成标题；无 provider/无模型时回落到 deterministic fallback；
-4. 每个 session 只触发一次（内存 Set），失败记录 warning，不重试循环；用户已手动改标题（不匹配默认 pattern）时跳过；
-5. 如果 provider 生成与用户后续手动改名并发，以 user rename 为准（服务本身会 supersede）。
+1. `apply(ctx)` 注入 `sessionTitle`，监听 `session/event` 的 `user/message` 与 `session/title`；
+2. 当 side Session 收到自己的 `user/message` 后，如果当前标题是 user source 且匹配 `^Side chat(?: (\d+))?$`，调用 `ctx.sessionTitle.refresh(session)` 解除 pin；
+3. 如果默认标题在首条消息之后才由客户端 rename 落库，后续 `session/title` 事件仍会触发一次 refresh；
+4. 每个 session 只 refresh 一次（内存 Set），失败记录 warning，不重试循环；用户已手动改标题（不匹配默认 pattern）时跳过；
+5. 自动标题成功后 provider 标题取代默认标题；用户后续手动改名仍优先。
 
 ### F1.4 边界
 
-- 源会话是 subagent / 已经是 side：Host 会拒绝 fork；客户端应提示失败，不创建默认标题；
-- 页面重载：编号从当前 `sessions.list` 重新计算；分页/更早的 child 不在列表时的处理见验收；
+- 源会话是 subagent / 已经是 side / 没有已开始 turn：Host 会拒绝 fork；客户端关闭 loading 占位 tab 并记录失败；
+- 页面重载：序号账本丢失，按当前打开 tab 的默认标题重建；无法从标题得知序号的 content tab 补最小空号；
+- 用户手动关闭 loading 占位 tab 后，fork 仍可能完成并打开真实 tab；
+- 多个源会话各自维护独立序号；
 - 官方插件未启用：F1 不工作，卡片保持 inert；
 - 多客户端并发创建：接受最终编号可能重复，但不能产生错误标题/崩溃（验收覆盖）。
 
