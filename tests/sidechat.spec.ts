@@ -155,12 +155,13 @@ describe('openNewSideChat', () => {
       titles.push(title)
       return { ok: true as const, value: { title, sessionId: 'lag' } }
     })
+    const tabs: { kind: string; contentId: string }[] = []
     const host = {
       remote: { sidechat: { fork }, session: { rename } },
       sessions: { list: { getSnapshot: () => ({ byId: rows }), subscribe: () => () => {} } } as unknown as SessionsService,
       sidebarRight: {
-        openResourceIn: vi.fn(),
-        tabsIn: () => [{ kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/lag-1' }, { kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/lag-2' }],
+        openResourceIn: vi.fn((_sessionId: string, address: string) => { tabs.push({ kind: 'sidechat', contentId: address }) }),
+        tabsIn: () => tabs,
       },
     } as unknown as NewSideChatHost
     await openNewSideChat(host, 'lag-source')
@@ -177,8 +178,8 @@ describe('openNewSideChat', () => {
     expect(titles).toEqual(['Side chat', 'Side chat 2', 'Side chat 2'])
   })
 
-  it('counts a fresh side chat even when inherited history clears awaitingFirstTurn', async () => {
-    const rows: Record<string, unknown> = { 'child-a': { title: 'Side chat' } }
+  it('counts an open side chat that already has content', async () => {
+    const rows: Record<string, unknown> = { 'child-a': { title: 'Generated title' } }
     const tabs = [{ kind: 'sidechat', contentId: sidechatAddress('child-a') }]
     const titles: string[] = []
     const fork = vi.fn(async () => { rows['child-b'] = {}; return { ok: true as const, value: { sessionId: 'child-b' as never } } })
@@ -187,13 +188,7 @@ describe('openNewSideChat', () => {
       rows[sessionId] = { title }
       return { ok: true as const, value: { title, sessionId } }
     })
-    const sessions = {
-      list: { getSnapshot: () => ({ byId: rows }), subscribe: () => () => {} },
-      binding: () => ({
-        session: { getSnapshot: () => ({ promptAttempted: false, awaitingFirstTurn: false, blank: false }) },
-        eventSource: { getSnapshot: () => ({ entries: [] }) },
-      }),
-    } as unknown as SessionsService
+    const sessions = { list: { getSnapshot: () => ({ byId: rows }), subscribe: () => () => {} } } as unknown as SessionsService
     const host = {
       remote: { sidechat: { fork }, session: { rename } },
       sessions,

@@ -34,13 +34,12 @@
 ### F1.2 行为定义
 
 1. **默认标题**
-   - 在同一个源会话（fork 的 parent session）下，按**当前打开的 side chat tab** 编号：取最小可用序号；
+   - 在同一个源会话（fork 的 parent session）下，按**当前打开的 side chat tab 数量**编号：下一个序号 = 打开数 + 1，跳过仍被现有 tab 占用的默认标题；
    - 第 1 个侧聊标题为 `Side chat`；再开一个为 `Side chat 2`，依此类推；
-   - 关闭某个 side chat tab 后，它不再占用序号，下一次创建可以复用该序号；
-   - **已经有会话内容**（本客户端发过 prompt，或 fork seed 之后有自己的用户消息）的 side chat 不占序号，即使它的标题暂时仍是默认 pattern；inherited history 里的 turn 不算内容；
-   - 已手动重命名/已自动标题的 tab 不再匹配默认 pattern，也不占序号；
+   - **已经有会话内容的 side chat 仍然计入**（不管标题是默认 pattern 还是已自动生成），不按内容做剔除；
+   - 关闭某个 side chat tab 后，它不再计数，下一次创建按当前打开数继续；
    - 不同源会话各自独立编号；
-   - 官方 `/side` 创建的侧聊继续沿用官方命名（`源标题 (1)` 等），不参与本插件的默认编号。
+   - 官方 `/side` 打开的 tab 也是打开中的 side chat tab，会按数量计入；它们的标题仍由官方插件维护。
 2. **首条消息后的自动标题**
    - 某个侧聊产生**第一条用户消息**后，复用 DSH 的 `sessionTitle` 能力，按主会话同样的 provider/fallback 规则生成标题；
    - 自动标题成功后替换默认标题；生成期间/失败时保留默认标题，不显示 session id；
@@ -78,7 +77,7 @@ Host 半边（`src/index.ts`，当前为空）：
 
 ### F1.5 改动文件
 
-- `src/client/sidechat.ts`：fork → 等 listing → 串行计算编号 → `remote.session.rename` → open；
+- `src/client/sidechat.ts`：fork → 等 listing → 打开 tab → 串行计算编号并 `remote.session.rename`；
 - `src/client/title.ts`：按源会话统计 `Side chat` / `Side chat N` 并计算下一个标题；
 - `src/title.ts`：Client/Host 共用的默认标题常量、正则与索引换算；
 - `src/index.ts`：Host 插件监听 `user/message`，对默认标题的 side 会话调用 `sessionTitle.refresh`（每会话一次）；

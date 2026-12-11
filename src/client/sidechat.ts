@@ -24,24 +24,6 @@ const queues = new Map<string, Promise<unknown>>()
 /** Default titles assigned by this client, ahead of the Session list propagating the rename. */
 const assignedTitles = new Map<string, string>()
 
-function sideChatHasContent(host: NewSideChatHost, id: string): boolean {
-  const binding = host.sessions.binding?.(id as never)
-  if (binding === undefined) return false
-  // A prompt call in this client is direct evidence of user content.
-  if (binding.session.getSnapshot().promptAttempted) return true
-  // After a reload, read the durable log instead: events after the fork seed's
-  // inherited marker are this side chat's own conversation. The inherited
-  // prefix (including the source's turn starts) must not count.
-  let afterSeed = false
-  for (const entry of binding.eventSource.getSnapshot().entries) {
-    if (entry.type !== 'event') continue
-    const event = entry.event
-    if (event.type === 'session/end-seed') { afterSeed = true; continue }
-    if (afterSeed && event.type === 'user/message' && event.data.source.kind === 'user') return true
-  }
-  return false
-}
-
 /**
  * Read the open side chat child Sessions of one source and drop assignment
  * entries for tabs the user has closed.
@@ -107,7 +89,9 @@ async function renameDefault(host: NewSideChatHost, sourceId: string, childId: s
   const session = host.remote.session
   if (session === undefined) return
   const ids = openSideChatIds(host, sourceId)
-  const index = nextOpenSideChatIndex(host.sessions, ids, assignedTitles, id => sideChatHasContent(host, id))
+  // The tab for this child is already open (we reveal before rename); it must
+  // not count itself in the sequence.
+  const index = nextOpenSideChatIndex(host.sessions, ids.filter(id => id !== childId), assignedTitles)
   const title = sideChatTitleForIndex(index)
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })

@@ -82,18 +82,27 @@ export function mountSideChatExtras(ctx: ClientContext): void {
         group: 'application',
       });
       const disposeInput = ctx.shortcuts.observeFixedInput((input) => {
+        // A sequence reset carries no key; only a key press can start a side chat.
         if (input.type !== 'keydown') return;
         const gesture = input.gesture;
+        // Physical semicolon only. Ignore key repeat, IME composition, and keys already claimed.
         if (gesture.code !== 'Semicolon' || gesture.repeat || gesture.composing || gesture.defaultPrevented) return;
+        // primary is Command on macOS and Control elsewhere; Alt or Shift is a different chord.
         const primary = ctx.shortcuts.platform === 'macos' ? gesture.meta : gesture.control;
         if (!primary || gesture.alt || gesture.shift) return;
+        // Leave the key to an open modal, and to the terminal, which owns its own input.
         if (input.context.modal !== null) return;
         if (input.context.region !== 'page' && input.context.region !== 'editable') return;
+        // This handler runs on the Client root, so it has no slot sessionId. sidebarRight.mounted
+        // is the main Session on screen: the selected one while the Conversation fills the main
+        // column, and undefined when none is selected or a global panel fills that column.
         const source = ctx.sidebarRight.mounted.getSnapshot();
         if (source === undefined) return;
         const row = ctx.sessions.list.getSnapshot().byId[source];
-        // A blank Session has no started turn to fork from; the Host would refuse it.
+        // A blank Session has no started turn to fork from, and a subagent or side
+        // conversation cannot be a source; the Host would refuse all of these.
         if (row === undefined || row.blank || row.origin === 'subagent' || row.origin === 'side') return;
+        // Claim the chord, then fork. consume() keeps it from reaching another command.
         input.consume();
         startSideChat(ctx, source, t);
       });
