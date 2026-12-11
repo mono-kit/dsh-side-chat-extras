@@ -45,6 +45,14 @@ describe('nextOpenSideChatIndex', () => {
     expect(nextOpenSideChatIndex(sessions, [])).toBe(1)
   })
 
+  it('ignores side chats that already have conversation content', () => {
+    const sessions = sessionsWith({
+      a: { title: 'Side chat' },
+      b: { title: 'Side chat 2' },
+    })
+    expect(nextOpenSideChatIndex(sessions, ['a', 'b'], new Map(), id => id === 'a')).toBe(1)
+  })
+
   it('counts client-assigned titles before the Session list catches up', () => {
     const assigned = new Map([['child', 'Side chat 2']])
     expect(nextOpenSideChatIndex(sessionsWith({}), ['child'], assigned)).toBe(1)

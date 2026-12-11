@@ -37,6 +37,7 @@
    - 在同一个源会话（fork 的 parent session）下，按**当前打开的 side chat tab** 编号：取最小可用序号；
    - 第 1 个侧聊标题为 `Side chat`；再开一个为 `Side chat 2`，依此类推；
    - 关闭某个 side chat tab 后，它不再占用序号，下一次创建可以复用该序号；
+   - **已经有会话内容**（已有自己的 turn / 不再 awaitingFirstTurn）的 side chat 不占序号，即使它的标题暂时仍是默认 pattern；
    - 已手动重命名/已自动标题的 tab 不再匹配默认 pattern，也不占序号；
    - 不同源会话各自独立编号；
    - 官方 `/side` 创建的侧聊继续沿用官方命名（`源标题 (1)` 等），不参与本插件的默认编号。

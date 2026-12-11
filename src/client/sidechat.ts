@@ -24,6 +24,13 @@ const queues = new Map<string, Promise<unknown>>()
 /** Default titles assigned by this client, ahead of the Session list propagating the rename. */
 const assignedTitles = new Map<string, string>()
 
+function sideChatHasContent(host: NewSideChatHost, id: string): boolean {
+  const binding = host.sessions.binding?.(id as never)
+  if (binding === undefined) return false
+  const snapshot = binding.session.getSnapshot()
+  return !snapshot.blank && !snapshot.awaitingFirstTurn
+}
+
 /**
  * Read the open side chat child Sessions of one source and drop assignment
  * entries for tabs the user has closed.
@@ -88,7 +95,8 @@ function listed(sessions: SessionsService, childId: string): Promise<void> {
 async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string): Promise<void> {
   const session = host.remote.session
   if (session === undefined) return
-  const index = nextOpenSideChatIndex(host.sessions, openSideChatIds(host, sourceId), assignedTitles)
+  const ids = openSideChatIds(host, sourceId)
+  const index = nextOpenSideChatIndex(host.sessions, ids, assignedTitles, id => sideChatHasContent(host, id))
   const title = sideChatTitleForIndex(index)
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })

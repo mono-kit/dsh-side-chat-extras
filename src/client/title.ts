@@ -15,10 +15,12 @@ export function nextOpenSideChatIndex(
   sessions: SessionsService,
   openIds: readonly string[],
   assigned: ReadonlyMap<string, string> = new Map(),
+  hasContent: (id: string) => boolean = () => false,
 ): number {
   const used = new Set<number>()
   const byId = sessions.list.getSnapshot().byId
   for (const id of openIds) {
+    if (hasContent(id)) continue
     const summary = byId[id] as SessionSummary | undefined
     const index = defaultSideChatIndex(summary?.title ?? summary?.displayTitle ?? assigned.get(id))
     if (index !== undefined) used.add(index)

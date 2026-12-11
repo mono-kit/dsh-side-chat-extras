@@ -63,4 +63,4 @@ export type SideChatRemote = TypertRemoteNamespaceMap['sidechat']
 export type SessionRemote = TypertRemoteNamespaceMap['session']
 
 /** Official client Session service surface used by this bundle. */
-export type SessionsService = Pick<ISessions, 'list'>
+export type SessionsService = Pick<ISessions, 'list' | 'binding'>
