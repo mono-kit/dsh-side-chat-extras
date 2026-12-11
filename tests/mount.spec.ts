@@ -107,7 +107,7 @@ describe('mountSideChatExtras', () => {
   it('declares one guide card after New terminal and one fixed Command+; action', () => {
     const { ctx, tabDefinitions, fixedCommands } = fakeClient()
     mountSideChatExtras(ctx)
-    expect(tabDefinitions).toHaveLength(2)
+    expect(tabDefinitions).toHaveLength(1)
     expect(tabDefinitions[0]).toMatchObject({ id: PLUGIN_ID, kind: PLUGIN_KIND })
     const guide = (tabDefinitions[0] as { guide: readonly { id: string; order: number }[] }).guide
     expect(guide).toHaveLength(1)

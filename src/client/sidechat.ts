@@ -1,7 +1,7 @@
 /** Side-conversation creation through the official experimental plugin. */
 
 import {
-  OFFICIAL_TAB_KIND, PENDING_TAB_KIND, sidechatAddress, sidechatSessionOf,
+  OFFICIAL_TAB_KIND, sidechatAddress, sidechatSessionOf,
   type SessionRemote, type SessionsService, type SideChatRemote, type SidechatForkRequest,
 } from '../types.ts'
 import { nextSideChatOrdinal, reconcileSideChatOrdinals } from './title.ts'
@@ -13,7 +13,7 @@ export interface NewSideChatHost {
   readonly sessions: SessionsService
   readonly sidebarRight: {
     openResourceIn(sessionId: string, address: string, options?: { readonly kind?: string }): void
-    tabsIn(sessionId: string): readonly { readonly id?: string; readonly kind: string; readonly contentId: string }[]
+    tabsIn(sessionId: string): readonly { readonly kind: string; readonly contentId: string }[]
   }
   readonly logger?: { warn(message: string): void }
 }
@@ -45,57 +45,6 @@ function ordinalLedger(host: NewSideChatHost, sourceId: string): Map<string, num
     bySource.set(sourceId, ledger)
   }
   return ledger
-}
-
-/** The Sidebar services used only for the loading placeholder. */
-type PendingSidebar = {
-  readonly openContent?: (kind: string, content: object, options: { readonly key: string }) => void
-  readonly close?: (tabId: string) => void
-}
-
-/** Unique placeholder content key. */
-function pendingKey(): string {
-  const crypto = globalThis.crypto
-  return `pending-${crypto.randomUUID()}`
-}
-
-/**
- * Open the loading tab synchronously, before the fork round trip starts.
- * @param host - host context with the right-Sidebar navigation.
- * @param sourceId - source Session identity.
- * @returns the placeholder key, or undefined when the Sidebar cannot open one.
- */
-function openPendingTab(host: NewSideChatHost, sourceId: string): string | undefined {
-  const sidebar = host.sidebarRight as unknown as PendingSidebar
-  if (typeof sidebar.openContent !== 'function') return undefined
-  const key = pendingKey()
-  try {
-    sidebar.openContent(PENDING_TAB_KIND, {}, { key })
-    return key
-  } catch (error) {
-    host.logger?.warn(`side-chat-extras: could not open the loading tab (${String(error)})`)
-    return undefined
-  }
-}
-
-/**
- * Close this creation's loading tab, leaving the real sidechat tab alone.
- * @param host - host context with the right-Sidebar navigation.
- * @param sourceId - source Session identity.
- * @param key - placeholder content key.
- */
-function closePendingTab(host: NewSideChatHost, sourceId: string, key: string | undefined): void {
-  if (key === undefined) return
-  const sidebar = host.sidebarRight as unknown as PendingSidebar
-  if (typeof sidebar.close !== 'function') return
-  const suffix = encodeURIComponent(key)
-  const tab = host.sidebarRight.tabsIn(sourceId).find(entry => entry.kind === PENDING_TAB_KIND && entry.contentId.endsWith(suffix))
-  if (tab?.id === undefined) return
-  try {
-    sidebar.close(tab.id)
-  } catch (error) {
-    host.logger?.warn(`side-chat-extras: could not close the loading tab (${String(error)})`)
-  }
 }
 
 /**
@@ -192,22 +141,6 @@ async function renameDefault(host: NewSideChatHost, sourceId: string, childId: s
   }
 }
 
-/** First-mount readiness of the shared conversation inside a sidechat tab. */
-function observeSideChatContent(startedAt: number): void {
-  if (typeof window === 'undefined') return
-  const deadline = performance.now() + 8000
-  const tick = (): void => {
-    const ready = document.querySelector('[data-sidechat] [data-composer-input], [data-sidechat] [data-conversation-scroll]') !== null
-    if (ready || performance.now() > deadline) {
-      const timing = (globalThis as unknown as Record<string, unknown>).__sideChatTiming as Record<string, number> | undefined
-      if (timing !== undefined) timing.contentMs = Math.round(performance.now() - startedAt)
-      return
-    }
-    requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
-}
-
 /**
  * Fork a fresh side conversation from `sessionId` through the official plugin's
  * Remote, name it with the next default title, then reveal its right-Sidebar
@@ -226,33 +159,19 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
     if (remote === undefined) {
       throw new Error('side chat: the official side conversation plugin is not active')
     }
-    const pending = openPendingTab(host, sessionId)
-    const startedAt = performance.now()
-    try {
-      const result = await remote.fork({ sessionId: sessionId as SidechatForkRequest['sessionId'] })
-      if (!result.ok) {
-        throw new Error(`side chat: the fork was refused (${result.error.code})`)
-      }
-      const childId = result.value.sessionId
-      await listed(host.sessions, childId)
-      // Reserve the lowest free ordinal from the tabs open now; the new tab
-      // itself is not opened yet, so it cannot count itself.
-      const { ordinal, title } = planDefaultTitle(host, sessionId)
-      // Close the loading tab first so the real tab opens as the active one,
-      // then reveal it. The rename must not sit on the perceived open path.
-      closePendingTab(host, sessionId, pending)
-      observeSideChatContent(startedAt)
-      host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
-      const openedAt = performance.now()
-      if (typeof window !== 'undefined') {
-        ;(globalThis as unknown as Record<string, unknown>).__sideChatTiming = {
-          openMs: Math.round(openedAt - startedAt),
-        }
-      }
-      await renameDefault(host, sessionId, childId, ordinal, title)
-      return childId
-    } finally {
-      closePendingTab(host, sessionId, pending)
+    const result = await remote.fork({ sessionId: sessionId as SidechatForkRequest['sessionId'] })
+    if (!result.ok) {
+      throw new Error(`side chat: the fork was refused (${result.error.code})`)
     }
+    const childId = result.value.sessionId
+    await listed(host.sessions, childId)
+    // Reserve the lowest free ordinal from the tabs open now; the new tab
+    // itself is not opened yet, so it cannot count itself.
+    const { ordinal, title } = planDefaultTitle(host, sessionId)
+    // Reveal the tab as soon as the listing allows retain, then rename. The
+    // rename round trip must not sit on the perceived opening path.
+    host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
+    await renameDefault(host, sessionId, childId, ordinal, title)
+    return childId
   })
 }

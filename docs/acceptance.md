@@ -37,8 +37,6 @@
 | P-F1-09 | 页面刷新后创建下一个侧聊 | 默认标题 tab 保留原编号；无法从标题得知序号的 content tab 补最小空号 | 刷新后观察 |
 | P-F1-10 | 关闭 `Side chat 2` 的 tab 后再创建 | 新侧聊复用 `Side chat 2`，不跳号 | 关闭 tab 后创建 |
 | P-F1-15 | 打开 1、2、3、4 后关闭 2 再创建 | 新侧聊取最小空号 `Side chat 2` | 关闭中间 tab 后创建 |
-| P-F1-16 | 点击 Start 卡片或按 `Command+;` | 立即出现 loading 占位 tab，title 显示「侧聊创建中…」+ spinner；Host 返回后替换为真实 sidechat tab | 点击后立即观察 |
-| P-F1-17 | fork 被拒绝 | 占位 tab 被关闭，不残留 loading tab | 在无开始 turn 的源触发 |
 | P-F1-11 | 两个数字侧聊 tab 可见 | tab 宽度足够完整显示 `Side chat 10` 这类两位序号，不被 close 控件截断 | 视觉检查 |
 | P-F1-12 | 先创建 `Side chat`、`Side chat 2`；第 1 个发消息产生内容并自动改名 | 再创建时已有内容的 side chat 仍占号，新侧聊为 `Side chat 3` | 发消息后创建 |
 | P-F1-13 | 打开侧聊后立刻输入首条消息（早于默认标题 rename） | 自动标题仍生效，标题从 `Side chat` 变为生成标题 | 打开后立即发消息 |

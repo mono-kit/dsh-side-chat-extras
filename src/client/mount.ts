@@ -3,12 +3,11 @@
  * card in the right Sidebar Start page, and contribute the keyboard command.
  */
 
-import { PENDING_TAB_ID, PENDING_TAB_KIND, PLUGIN_ID, PLUGIN_KIND } from '../types.ts';
+import { PLUGIN_ID, PLUGIN_KIND } from '../types.ts';
 import type { ClientContext } from './context.ts';
 import { SideChatGuide } from './guide.tsx';
 import { SideChatIcon } from './icon.tsx';
 import { NS } from './locales.ts';
-import { SideChatPendingBody, SideChatPendingTitle } from './pending.tsx';
 import { openNewSideChat } from './sidechat.ts';
 import { SIDE_CHAT_SHORTCUT_ID, shortcutKeysForPlatform } from './shortcut.ts';
 
@@ -53,36 +52,6 @@ export function mountSideChatExtras(ctx: ClientContext): void {
         ],
       }),
     'side-chat: Start-page guide declaration',
-  );
-
-  ctx.effect(
-    () =>
-      ctx.sidebarRightTabs.register({
-        id: PENDING_TAB_ID,
-        kind: PENDING_TAB_KIND,
-        title: () => t('pendingTitle'),
-      }),
-    'side-chat: pending tab type',
-  );
-
-  ctx.effect(
-    () =>
-      ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
-        name: 'sidebar.right.pane.tab',
-        key: PENDING_TAB_ID,
-        inject: () => ({ label: t('pendingBody') }),
-      }, SideChatPendingBody)),
-    'side-chat: pending tab body',
-  );
-
-  ctx.effect(
-    () =>
-      ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
-        name: 'sidebar.right.pane.tab.title',
-        key: PENDING_TAB_ID,
-        inject: () => ({ label: t('pendingTitle') }),
-      }, SideChatPendingTitle)),
-    'side-chat: pending tab title',
   );
 
   ctx.effect(

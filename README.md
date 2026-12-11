@@ -68,13 +68,12 @@ pnpm run watch          # 监听 Client 构建
 Client 产物是 Harness 的 closure-factory 格式：
 `window.__ModuleLoader__.load({ id, factory, meta })`；`react` / `react/jsx-runtime` 从浏览器
 模块表解析，其余都打进 bundle；`meta().stylesheets` 携带 CSS Modules 产物，由 renderer 安装。
-Host 半边只有占位 `apply`，让包可以作为 bundle row 挂载。
+Host 半边监听 `session/event`，在 side chat 的首条用户消息后解除默认标题 pin，交给官方 session title provider 自动命名。
 
 ## 当前能力
 
 - 右侧栏 Start 页的 **Side chat** 卡片（含当前快捷键提示）；
 - `Command+;`（macOS；其他平台为 `Ctrl+;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；属于只读 fixed 快捷键；
-- 创建中的侧聊会先显示 loading 占位 tab（title/body 都有 spinner），Host fork 返回后替换为真实 tab；
 - 新侧聊默认标题 `Side chat` / `Side chat 2`…（每个打开的 side chat tab 占一个序号，新 tab 补最小空号；关闭后释放，有内容也占号），首条用户消息后按官方 session title 自动命名；
 - 每次点击/快捷键都从当时的最新事件 fork 一个独立分支。
 

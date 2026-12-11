@@ -57,7 +57,7 @@ describe('apply', () => {
     const { ctx, registeredLocales, tabDefinitions } = fakeRoot()
     const dispose = await apply(ctx)
     expect(registeredLocales).toEqual(['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'])
-    expect(tabDefinitions).toHaveLength(2)
+    expect(tabDefinitions).toHaveLength(1)
     await dispose()
   })
 })
