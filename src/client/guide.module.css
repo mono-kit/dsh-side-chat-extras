@@ -94,6 +94,6 @@
 
 /* The dockkit chip shrinks to 80px; the side chat titles need room for a
    two-digit index plus the icon and the active chip's close control. */
-:global([data-sidebar-right] [data-dockkit-tab]) {
+:global([data-sidebar-right-session] [data-dockkit-tab]) {
   min-width: 136px;
 }
