@@ -47,11 +47,17 @@ export const inject = ['sessionTitle']
  */
 export function apply(ctx: HostContext): void {
   const refreshed = new Set<string>()
+  const withUserMessage = new Set<string>()
   ctx.effect(() => ctx.on('session/event', (session, event) => {
-    if (event.type !== 'user/message') return
     if (session.header.origin !== 'side') return
+    if (event.type === 'user/message') withUserMessage.add(session.id)
+    else if (event.type !== 'session/title') return
     const title = ctx.sessionTitle.get(session)
     if (title === undefined || title.source.kind !== 'user' || !SIDE_CHAT_TITLE_PATTERN.test(title.title)) return
+    // The client may rename after the tab opens, so the first user message can
+    // land before the default title does. A later title event still refreshes
+    // when this Session already has its own user message.
+    if (event.type === 'session/title' && !withUserMessage.has(session.id)) return
     if (refreshed.has(session.id)) return
     refreshed.add(session.id)
     void ctx.sessionTitle.refresh(session).catch((error: unknown) => {

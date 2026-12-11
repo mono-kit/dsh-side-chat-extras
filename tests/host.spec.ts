@@ -10,12 +10,14 @@ function fakeHost(title: { title: string; source: { kind: string } } | undefined
   readonly refresh: ReturnType<typeof vi.fn>
   readonly warn: ReturnType<typeof vi.fn>
   readonly emit: (session: { id: string; header: { origin?: string } }, type: string) => void
+  readonly setTitle: (next: { title: string; source: { kind: string } } | undefined) => void
 } {
   const refresh = vi.fn(async () => undefined)
   const warn = vi.fn()
   const listeners: ((session: { id: string; header: { origin?: string } }, event: { type: string }) => void)[] = []
+  let current = title
   const ctx = {
-    sessionTitle: { get: () => title, refresh },
+    sessionTitle: { get: () => current, refresh },
     logger: { warn },
     on: (_event: string, listener: (session: { id: string; header: { origin?: string } }, event: { type: string }) => void) => {
       listeners.push(listener)
@@ -28,6 +30,7 @@ function fakeHost(title: { title: string; source: { kind: string } } | undefined
     refresh,
     warn,
     emit: (session, type) => { for (const listener of listeners) listener(session, { type }) },
+    setTitle: (next) => { current = next },
   }
 }
 
@@ -59,6 +62,29 @@ describe('side chat auto title host half', () => {
     apply(renamed.ctx)
     renamed.emit({ id: 'child', header: { origin: 'side' } }, 'user/message')
     expect(renamed.refresh).not.toHaveBeenCalled()
+  })
+
+  it('refreshes when the client rename lands after the first user message', () => {
+    const host = fakeHost(undefined)
+    apply(host.ctx)
+    const session = { id: 'child', header: { origin: 'side' } }
+    host.emit(session, 'user/message')
+    expect(host.refresh).not.toHaveBeenCalled()
+    host.setTitle({ title: 'Side chat 2', source: { kind: 'user' } })
+    host.emit(session, 'session/title')
+    expect(host.refresh).toHaveBeenCalledExactlyOnceWith(session)
+    host.emit(session, 'user/message')
+    expect(host.refresh).toHaveBeenCalledOnce()
+  })
+
+  it('waits for the first user message when the default title already exists', () => {
+    const host = fakeHost({ title: 'Side chat', source: { kind: 'user' } })
+    apply(host.ctx)
+    const session = { id: 'child', header: { origin: 'side' } }
+    host.emit(session, 'session/title')
+    expect(host.refresh).not.toHaveBeenCalled()
+    host.emit(session, 'user/message')
+    expect(host.refresh).toHaveBeenCalledOnce()
   })
 
   it('logs a failed refresh without throwing', async () => {

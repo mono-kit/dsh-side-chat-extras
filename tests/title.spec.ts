@@ -45,12 +45,14 @@ describe('nextOpenSideChatIndex', () => {
     expect(nextOpenSideChatIndex(sessions, [])).toBe(1)
   })
 
-  it('ignores side chats that already have conversation content', () => {
-    const sessions = sessionsWith({
-      a: { title: 'Side chat' },
-      b: { title: 'Side chat 2' },
-    })
-    expect(nextOpenSideChatIndex(sessions, ['a', 'b'], new Map(), id => id === 'a')).toBe(1)
+  it('does not let content side chats consume a sequence number', () => {
+    const sessions = sessionsWith({ a: { title: 'Generated title' }, b: { title: 'Side chat' } })
+    expect(nextOpenSideChatIndex(sessions, ['a', 'b'], new Map(), id => id === 'a')).toBe(2)
+  })
+
+  it('avoids reusing a default-looking title that another open tab still shows', () => {
+    const sessions = sessionsWith({ a: { title: 'Side chat' }, b: { title: 'Side chat 2' } })
+    expect(nextOpenSideChatIndex(sessions, ['a', 'b'], new Map(), id => id === 'a')).toBe(3)
   })
 
   it('counts client-assigned titles before the Session list catches up', () => {
