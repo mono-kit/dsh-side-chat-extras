@@ -45,7 +45,7 @@
 │       ├── sidechat.ts     # fork + 打开官方 tab
 │       ├── icon.tsx        # 自绘图标
 │       ├── locales.ts      # 客户端文案
-│       └── context.ts      # 使用的 Client 上下文结构类型
+│       └── context.ts      # Client Context 类型别名与 Disposer
 ├── types.config.json       # 官方类型来源配置（包名 / 版本 / 类型文件）
 ├── scripts/gen-types.mjs   # 生成 types/（npm install 闭包 → d.ts + node_modules 布局）
 ├── types/                  # 生成产物（gitignored，顶部目录不提交）

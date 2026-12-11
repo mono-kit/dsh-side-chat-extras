@@ -64,6 +64,20 @@
       "files": [
         "lib/types/client/index.d.ts"
       ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-session",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-session-title",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/index.d.ts"
+      ]
     }
   ]
 }
