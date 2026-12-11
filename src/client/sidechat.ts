@@ -27,8 +27,19 @@ const assignedTitles = new Map<string, string>()
 function sideChatHasContent(host: NewSideChatHost, id: string): boolean {
   const binding = host.sessions.binding?.(id as never)
   if (binding === undefined) return false
-  const snapshot = binding.session.getSnapshot()
-  return !snapshot.blank && !snapshot.awaitingFirstTurn
+  // A prompt call in this client is direct evidence of user content.
+  if (binding.session.getSnapshot().promptAttempted) return true
+  // After a reload, read the durable log instead: events after the fork seed's
+  // inherited marker are this side chat's own conversation. The inherited
+  // prefix (including the source's turn starts) must not count.
+  let afterSeed = false
+  for (const entry of binding.eventSource.getSnapshot().entries) {
+    if (entry.type !== 'event') continue
+    const event = entry.event
+    if (event.type === 'session/end-seed') { afterSeed = true; continue }
+    if (afterSeed && event.type === 'user/message' && event.data.source.kind === 'user') return true
+  }
+  return false
 }
 
 /**

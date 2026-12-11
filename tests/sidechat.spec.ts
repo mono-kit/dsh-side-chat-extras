@@ -177,6 +177,35 @@ describe('openNewSideChat', () => {
     expect(titles).toEqual(['Side chat', 'Side chat 2', 'Side chat 2'])
   })
 
+  it('counts a fresh side chat even when inherited history clears awaitingFirstTurn', async () => {
+    const rows: Record<string, unknown> = { 'child-a': { title: 'Side chat' } }
+    const tabs = [{ kind: 'sidechat', contentId: sidechatAddress('child-a') }]
+    const titles: string[] = []
+    const fork = vi.fn(async () => { rows['child-b'] = {}; return { ok: true as const, value: { sessionId: 'child-b' as never } } })
+    const rename = vi.fn(async ({ sessionId, title }: { sessionId: string; title: string }) => {
+      titles.push(title)
+      rows[sessionId] = { title }
+      return { ok: true as const, value: { title, sessionId } }
+    })
+    const sessions = {
+      list: { getSnapshot: () => ({ byId: rows }), subscribe: () => () => {} },
+      binding: () => ({
+        session: { getSnapshot: () => ({ promptAttempted: false, awaitingFirstTurn: false, blank: false }) },
+        eventSource: { getSnapshot: () => ({ entries: [] }) },
+      }),
+    } as unknown as SessionsService
+    const host = {
+      remote: { sidechat: { fork }, session: { rename } },
+      sessions,
+      sidebarRight: {
+        openResourceIn: vi.fn((_sessionId: string, address: string) => { tabs.push({ kind: 'sidechat', contentId: address }) }),
+        tabsIn: () => tabs,
+      },
+    } as unknown as NewSideChatHost
+    await openNewSideChat(host, 'source')
+    expect(titles).toEqual(['Side chat 2'])
+  })
+
   it('does not block opening when the default title rename fails', async () => {
     const host = {
       remote: { sidechat: { fork: vi.fn(async () => ({ ok: true as const, value: { sessionId: 'child-1' as never } })) }, session: { rename: vi.fn(async () => ({ ok: false as const, error: { code: 'gateway/internal' } })) } },
