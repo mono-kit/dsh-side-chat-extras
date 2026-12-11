@@ -192,6 +192,22 @@ async function renameDefault(host: NewSideChatHost, sourceId: string, childId: s
   }
 }
 
+/** First-mount readiness of the shared conversation inside a sidechat tab. */
+function observeSideChatContent(startedAt: number): void {
+  if (typeof window === 'undefined') return
+  const deadline = performance.now() + 8000
+  const tick = (): void => {
+    const ready = document.querySelector('[data-sidechat] [data-composer-input], [data-sidechat] [data-conversation-scroll]') !== null
+    if (ready || performance.now() > deadline) {
+      const timing = (globalThis as unknown as Record<string, unknown>).__sideChatTiming as Record<string, number> | undefined
+      if (timing !== undefined) timing.contentMs = Math.round(performance.now() - startedAt)
+      return
+    }
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
 /**
  * Fork a fresh side conversation from `sessionId` through the official plugin's
  * Remote, name it with the next default title, then reveal its right-Sidebar
@@ -225,6 +241,7 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
       // Close the loading tab first so the real tab opens as the active one,
       // then reveal it. The rename must not sit on the perceived open path.
       closePendingTab(host, sessionId, pending)
+      observeSideChatContent(startedAt)
       host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
       const openedAt = performance.now()
       if (typeof window !== 'undefined') {
