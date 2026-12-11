@@ -211,6 +211,7 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
       throw new Error('side chat: the official side conversation plugin is not active')
     }
     const pending = openPendingTab(host, sessionId)
+    const startedAt = performance.now()
     try {
       const result = await remote.fork({ sessionId: sessionId as SidechatForkRequest['sessionId'] })
       if (!result.ok) {
@@ -221,10 +222,16 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
       // Reserve the lowest free ordinal from the tabs open now; the new tab
       // itself is not opened yet, so it cannot count itself.
       const { ordinal, title } = planDefaultTitle(host, sessionId)
-      // Reveal the tab as soon as the listing allows retain, then rename. The
-      // rename round trip must not sit on the perceived opening path.
-      host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
+      // Close the loading tab first so the real tab opens as the active one,
+      // then reveal it. The rename must not sit on the perceived open path.
       closePendingTab(host, sessionId, pending)
+      host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
+      const openedAt = performance.now()
+      if (typeof window !== 'undefined') {
+        ;(globalThis as unknown as Record<string, unknown>).__sideChatTiming = {
+          openMs: Math.round(openedAt - startedAt),
+        }
+      }
       await renameDefault(host, sessionId, childId, ordinal, title)
       return childId
     } finally {
