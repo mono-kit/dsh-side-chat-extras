@@ -1,33 +1,56 @@
-/** Pick the next default title for one source Session. */
-import type { SessionsService, SessionSummary } from '../types.ts'
-import { defaultSideChatIndex, sideChatTitleForIndex } from '../title.ts'
+/** Ordinal ledger and next free number for default side chat titles. */
+import { defaultSideChatIndex } from '../title.ts'
 
 /**
- * Pick the next default-title index for one source Session. Every open side
- * chat counts, whether or not it already has conversation content; closed tabs
- * do not count. Existing default titles are skipped so a close/rename cannot
- * produce two tabs with the same name.
- * @param sessions - client Session list service.
- * @param openIds - child Session ids of the source's open side chat tabs.
- * @param assigned - default titles assigned by this client but not yet visible in the list.
- * @returns the next one-based index.
+ * Reconcile one source's open side chat ordinals against the tracked map.
+ *
+ * Stored ordinals survive auto-renames while their tab stays open. Closed
+ * tabs drop out of `openIds` and release their number. An open tab without a
+ * stored ordinal is seeded from its default-looking title, then given the
+ * smallest remaining number so content tabs still occupy a sequence slot.
+ * @param openIds - child Session ids of currently open side chat tabs.
+ * @param stored - last known ordinal per child Session id.
+ * @param titleOf - current display title reader for one child Session.
+ * @returns unique ordinals for the open tabs.
  */
-export function nextOpenSideChatIndex(
-  sessions: SessionsService,
+export function reconcileSideChatOrdinals(
   openIds: readonly string[],
-  assigned: ReadonlyMap<string, string> = new Map(),
-): number {
+  stored: ReadonlyMap<string, number>,
+  titleOf: (id: string) => string | undefined,
+): Map<string, number> {
+  const ordinals = new Map<string, number>()
   const used = new Set<number>()
-  const claimed = new Set<string>()
-  const byId = sessions.list.getSnapshot().byId
   for (const id of openIds) {
-    const summary = byId[id] as SessionSummary | undefined
-    const title = summary?.title ?? summary?.displayTitle ?? assigned.get(id)
-    if (title !== undefined) claimed.add(title)
-    const index = defaultSideChatIndex(title)
-    if (index !== undefined) used.add(index)
+    const value = stored.get(id)
+    if (value === undefined || !Number.isInteger(value) || value < 1 || used.has(value)) continue
+    ordinals.set(id, value)
+    used.add(value)
   }
-  let index = openIds.length + 1
-  while (used.has(index) || claimed.has(sideChatTitleForIndex(index))) index += 1
+  for (const id of openIds) {
+    if (ordinals.has(id)) continue
+    const value = defaultSideChatIndex(titleOf(id))
+    if (value === undefined || used.has(value)) continue
+    ordinals.set(id, value)
+    used.add(value)
+  }
+  for (const id of openIds) {
+    if (ordinals.has(id)) continue
+    let value = 1
+    while (used.has(value)) value += 1
+    ordinals.set(id, value)
+    used.add(value)
+  }
+  return ordinals
+}
+
+/**
+ * Find the smallest free one-based ordinal.
+ * @param ordinals - ordinals currently occupied by open tabs.
+ * @returns the first unoccupied number.
+ */
+export function nextSideChatOrdinal(ordinals: ReadonlyMap<string, number>): number {
+  const used = new Set(ordinals.values())
+  let index = 1
+  while (used.has(index)) index += 1
   return index
 }

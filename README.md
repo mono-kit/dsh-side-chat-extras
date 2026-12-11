@@ -74,7 +74,7 @@ Host 半边只有占位 `apply`，让包可以作为 bundle row 挂载。
 
 - 右侧栏 Start 页的 **Side chat** 卡片（含当前快捷键提示）；
 - `Command+;`（macOS；其他平台为 `Ctrl+;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；属于只读 fixed 快捷键；
-- 新侧聊默认标题 `Side chat` / `Side chat 2`…（按当前打开的 side chat tab 数量编号，有内容和无内容都计入，关闭的 tab 不计数），首条用户消息后按官方 session title 自动命名；
+- 新侧聊默认标题 `Side chat` / `Side chat 2`…（每个打开的 side chat tab 占一个序号，新 tab 补最小空号；关闭后释放，有内容也占号），首条用户消息后按官方 session title 自动命名；
 - 每次点击/快捷键都从当时的最新事件 fork 一个独立分支。
 
 ## 安装与验证

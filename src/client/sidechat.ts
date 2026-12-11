@@ -4,7 +4,7 @@ import {
   OFFICIAL_TAB_KIND, sidechatAddress, sidechatSessionOf,
   type SessionRemote, type SessionsService, type SideChatRemote, type SidechatForkRequest,
 } from '../types.ts'
-import { nextOpenSideChatIndex } from './title.ts'
+import { nextSideChatOrdinal, reconcileSideChatOrdinals } from './title.ts'
 import { sideChatTitleForIndex } from '../title.ts'
 
 /** The context surfaces used to start one side conversation. */
@@ -23,6 +23,49 @@ const queues = new Map<string, Promise<unknown>>()
 
 /** Default titles assigned by this client, ahead of the Session list propagating the rename. */
 const assignedTitles = new Map<string, string>()
+
+/** Per mount, the ordinal assigned to each open side chat tab of one source. */
+const ordinalStates = new WeakMap<object, Map<string, Map<string, number>>>()
+
+/**
+ * Read this mount's ordinal ledger for one source.
+ * @param host - host context identity; one mount keeps one ledger.
+ * @param sourceId - source Session identity.
+ * @returns mutable ordinal map; callers reconcile it before assigning.
+ */
+function ordinalLedger(host: NewSideChatHost, sourceId: string): Map<string, number> {
+  let bySource = ordinalStates.get(host)
+  if (bySource === undefined) {
+    bySource = new Map()
+    ordinalStates.set(host, bySource)
+  }
+  let ledger = bySource.get(sourceId)
+  if (ledger === undefined) {
+    ledger = new Map()
+    bySource.set(sourceId, ledger)
+  }
+  return ledger
+}
+
+/**
+ * Reconcile open-tab ordinals and reserve the next free one.
+ * @param host - host context with the right-Sidebar navigation.
+ * @param sourceId - source Session identity.
+ * @returns the reserved ordinal and its default title.
+ */
+function planDefaultTitle(host: NewSideChatHost, sourceId: string): { ordinal: number; title: string } {
+  const ledger = ordinalLedger(host, sourceId)
+  const byId = host.sessions.list.getSnapshot().byId
+  const openIds = openSideChatIds(host, sourceId)
+  const ordinals = reconcileSideChatOrdinals(openIds, ledger, id => {
+    const summary = byId[id] as { title?: string; displayTitle?: string } | undefined
+    return summary?.title ?? summary?.displayTitle ?? assignedTitles.get(id)
+  })
+  ledger.clear()
+  for (const [id, value] of ordinals) ledger.set(id, value)
+  const ordinal = nextSideChatOrdinal(ordinals)
+  return { ordinal, title: sideChatTitleForIndex(ordinal) }
+}
 
 /**
  * Read the open side chat child Sessions of one source and drop assignment
@@ -85,14 +128,10 @@ function listed(sessions: SessionsService, childId: string): Promise<void> {
  * @param childId - forked child Session identity.
  * @returns resolves after the rename attempt.
  */
-async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string): Promise<void> {
+async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string, ordinal: number, title: string): Promise<void> {
+  ordinalLedger(host, sourceId).set(childId, ordinal)
   const session = host.remote.session
   if (session === undefined) return
-  const ids = openSideChatIds(host, sourceId)
-  // The tab for this child is already open (we reveal before rename); it must
-  // not count itself in the sequence.
-  const index = nextOpenSideChatIndex(host.sessions, ids.filter(id => id !== childId), assignedTitles)
-  const title = sideChatTitleForIndex(index)
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })
     if (result.ok) assignedTitles.set(childId, title)
@@ -126,10 +165,13 @@ export async function openNewSideChat(host: NewSideChatHost, sessionId: string):
     }
     const childId = result.value.sessionId
     await listed(host.sessions, childId)
+    // Reserve the lowest free ordinal from the tabs open now; the new tab
+    // itself is not opened yet, so it cannot count itself.
+    const { ordinal, title } = planDefaultTitle(host, sessionId)
     // Reveal the tab as soon as the listing allows retain, then rename. The
     // rename round trip must not sit on the perceived opening path.
     host.sidebarRight.openResourceIn(sessionId, sidechatAddress(childId), { kind: OFFICIAL_TAB_KIND })
-    await renameDefault(host, sessionId, childId)
+    await renameDefault(host, sessionId, childId, ordinal, title)
     return childId
   })
 }

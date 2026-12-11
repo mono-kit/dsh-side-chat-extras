@@ -169,6 +169,17 @@ describe('openNewSideChat', () => {
     expect(titles).toEqual(['Side chat', 'Side chat 2'])
   })
 
+  it('fills the lowest ordinal gap after closing a middle tab', async () => {
+    const { host, titles, tabs } = renamingHost()
+    await openNewSideChat(host, 'source')
+    await openNewSideChat(host, 'source')
+    await openNewSideChat(host, 'source')
+    await openNewSideChat(host, 'source')
+    tabs.splice(1, 1)
+    await openNewSideChat(host, 'source')
+    expect(titles).toEqual(['Side chat', 'Side chat 2', 'Side chat 3', 'Side chat 4', 'Side chat 2'])
+  })
+
   it('reuses the number of a closed side chat tab', async () => {
     const { host, titles, tabs } = renamingHost()
     await openNewSideChat(host, 'source')

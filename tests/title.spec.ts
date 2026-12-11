@@ -1,6 +1,6 @@
 /** Default side chat title derivation from open tabs. */
 import { describe, expect, it } from 'vitest'
-import { nextOpenSideChatIndex } from '../src/client/title.ts'
+import { nextSideChatOrdinal, reconcileSideChatOrdinals } from '../src/client/title.ts'
 import { defaultSideChatIndex, sideChatTitleForIndex } from '../src/title.ts'
 import type { SessionsService } from '../src/types.ts'
 
@@ -24,31 +24,33 @@ describe('defaultSideChatIndex', () => {
   })
 })
 
-describe('nextOpenSideChatIndex', () => {
-  it('counts every open side chat in creation order', () => {
-    const sessions = sessionsWith({ a: { title: 'Side chat' }, b: { title: 'Side chat 2' } })
-    expect(nextOpenSideChatIndex(sessions, ['a', 'b'])).toBe(3)
-    expect(nextOpenSideChatIndex(sessions, [])).toBe(1)
+describe('reconcileSideChatOrdinals', () => {
+  it('keeps stored ordinals and fills the lowest free number', () => {
+    const ordinals = reconcileSideChatOrdinals(['a', 'b'], new Map([['a', 1], ['b', 3]]), () => undefined)
+    expect([...ordinals]).toEqual([['a', 1], ['b', 3]])
+    expect(nextSideChatOrdinal(ordinals)).toBe(2)
   })
 
-  it('counts a content side chat whose title is already generated', () => {
-    const sessions = sessionsWith({ a: { title: 'Generated title' }, b: { title: 'Side chat 2' } })
-    expect(nextOpenSideChatIndex(sessions, ['a', 'b'])).toBe(3)
+  it('releases the ordinal of a closed tab', () => {
+    const ordinals = reconcileSideChatOrdinals(['a'], new Map([['a', 1], ['b', 2]]), () => undefined)
+    expect(nextSideChatOrdinal(ordinals)).toBe(2)
   })
 
-  it('does not count closed tabs', () => {
-    const sessions = sessionsWith({ open: { title: 'Side chat' }, closed: { title: 'Side chat 2' } })
-    expect(nextOpenSideChatIndex(sessions, ['open'])).toBe(2)
+  it('seeds an open tab from its default-looking title', () => {
+    const ordinals = reconcileSideChatOrdinals(['a'], new Map(), () => 'Side chat 3')
+    expect(ordinals.get('a')).toBe(3)
+    expect(nextSideChatOrdinal(ordinals)).toBe(1)
   })
 
-  it('skips default titles still shown by an open tab', () => {
-    const sessions = sessionsWith({ a: { title: 'Side chat' }, b: { title: 'Side chat 3' } })
-    expect(nextOpenSideChatIndex(sessions, ['a', 'b'])).toBe(4)
+  it('gives a content tab without an ordinal a sequence slot', () => {
+    const ordinals = reconcileSideChatOrdinals(['a'], new Map(), () => 'Generated title')
+    expect(ordinals.get('a')).toBe(1)
+    expect(nextSideChatOrdinal(ordinals)).toBe(2)
   })
 
-  it('counts client-assigned titles before the Session list catches up', () => {
-    const assigned = new Map([['child', 'Side chat 2']])
-    const sessions = sessionsWith({ child1: { title: 'Side chat' } })
-    expect(nextOpenSideChatIndex(sessions, ['child1', 'child'], assigned)).toBe(3)
+  it('keeps duplicate stored ordinals unique', () => {
+    const ordinals = reconcileSideChatOrdinals(['a', 'b'], new Map([['a', 2], ['b', 2]]), () => undefined)
+    expect(new Set(ordinals.values()).size).toBe(2)
+    expect(nextSideChatOrdinal(ordinals)).toBe(3)
   })
 })
