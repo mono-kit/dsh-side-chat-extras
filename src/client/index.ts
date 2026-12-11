@@ -5,7 +5,7 @@ import { NS, dictionaries } from './locales.ts'
 import { mountSideChatExtras } from './mount.ts'
 
 /** Services required before this bundle's UI can mount. */
-export const inject = ['remote', 'slots', 'locale', 'sessions', 'shortcuts', 'sidebarRight', 'sidebarRightTabs']
+export const inject = ['remote', 'slots', 'locale', 'sessions', 'shortcuts', 'sidebarRight', 'sidebarRightTabs', 'uiConversation', 'conversation']
 
 /**
  * Register the bundle's copy, then mount its UI once the official side

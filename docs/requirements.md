@@ -20,8 +20,9 @@
 | F1 | 侧聊默认标题 `Side chat` / `Side chat 2`…；首条用户消息后自动生成标题 | P0 |
 | F2 | `Command+;` 快捷键 + Start 页卡片快捷键提示 | P0 |
 | F3 | 清理 `src/client/context.ts` 的手写类型 | P0 |
+| F4 | 选中文字弹窗：Quote text + Ask sidechat，引用写入新侧聊输入框 | P1 |
 
-非目标（本批不做）：选中文字 Ask sidechat、自定义 fork 切点、侧聊结果回流、设置页、发布/市场流程。
+非目标（本批不做）：自定义 fork 切点、侧聊结果回流、设置页、发布/市场流程。
 
 ---
 
@@ -137,6 +138,8 @@ Host 半边（`src/index.ts`）：
    - `@deepseek-ai/dsh-client-ui-sidebar-right`
    - `@deepseek-ai/dsh-client-ui-commands`
    - `@deepseek-ai/dsh-client-shortcuts`
+   - `@deepseek-ai/dsh-client-ui-conversation`（M2 输入/选择面）
+   - `@deepseek-ai/dsh-client-ui-chat`（M2 text-interaction slot）
    - `@deepseek-ai/cordis`（`Context` / `Disposer`）
 2. `scripts/gen-types.mjs` 把 facade 生成到 `types/index.d.ts`（原来是 `types/contracts.d.ts`），导出 `Context` 及所需服务类型；模块 augmentation 通过配置文件的 `export type *` 加载；vendor 的官方 `.d.ts` 里 `./x.ts` 相对引用改写为无扩展名，确保 `Context` 的 re-export 链可解析。
 3. `context.ts` 改为：
@@ -156,6 +159,41 @@ Host 半边（`src/index.ts`）：
 - `pnpm run typecheck` / `test` / `build` 通过；
 - 删除 `types/` 后 `pnpm run typecheck` 能自动生成并通过；
 - 官方包版本升级后，类型漂移由生成器/编译期暴露。
+
+## F4 选中文字 Ask sidechat
+
+### F4.1 用户故事
+
+作为用户，我在主会话里选中一段文字时，希望除了「Quote text」外还能一键「Ask sidechat」，
+把这段文字带到一个新的侧边对话里继续追问，而不是在源会话里发出去。
+
+### F4.2 行为定义
+
+- 选中主会话文字后，浮层显示「Quote text」和「Ask sidechat」两个按钮；
+- Quote text 保持官方 message-quotes 的行为；
+- Ask sidechat：
+  1. 从源主会话 fork 一个 side chat；
+  2. 打开侧聊 tab；
+  3. 把选中文字作为引用写入**新侧聊输入框**，不自动发送；
+- 源会话是 blank、subagent、side，或没有可读取的选择文本时，不打开浮层；
+- fork/写入失败只记录 warning，不影响源会话和其他功能。
+
+### F4.3 实现方案
+
+1. 注册 `sidechat.ask` text interaction，用于 message-quotes 不在时的 fallback；
+2. 在 `conversation.chat.text-interaction` 的 `quote` key 注册 priority `-1` 的组件，
+   覆盖官方 quote 按钮，同时渲染两个按钮；另注册 `sidechat.ask` key 作为 fallback；
+3. Quote 按钮使用标准 props 的 `inputActions.insertQuote(text)`；
+4. Ask 按钮通过 `openNewSideChat` fork，等 `ctx.sessions.binding(childId)` 出现后
+   调用 `ctx.conversation.input.for(binding.ctx).insertQuote(text)`，并在 composer 进入
+   `plain` 前重试，避免首次尝试落在加载态。
+
+### F4.4 边界
+
+- message-quotes 未启用：我们的 `sidechat.ask` interaction 仍能打开 fallback 槽；
+- fork 被官方拒绝：不打开侧聊，记录 warning；
+- 子 Session 未在等待窗口内 retain：记录 warning，不阻塞源会话；
+- 新侧聊内容仍在加载：重试写入引用，最多等待 3s。
 
 ---
 

@@ -1,0 +1,65 @@
+/** Selection action offering the shipped Quote action plus Ask sidechat. */
+import { useState, type ReactElement } from 'react';
+import type { PropsRuntime } from '../../types';
+import css from './guide.module.css';
+
+/** Ask-specific copy and fork action injected into the selection surface. */
+export interface AskSideChatInjected {
+  /** Label of the shipped Quote text action. */
+  readonly quoteLabel: string;
+  /** Label of the new Ask sidechat action. */
+  readonly askLabel: string;
+  /**
+   * Fork a side chat from this selection's source and leave the text in its composer.
+   * @param text - selected text.
+   * @returns completion of the fork and quote insertion.
+   */
+  readonly ask: (text: string) => Promise<void>;
+}
+
+/** Props of the text-interaction surface registered under the quote slot. */
+export type AskSideChatProps = PropsRuntime<'conversation.chat.text-interaction'> & AskSideChatInjected;
+
+/**
+ * Render Quote text and Ask sidechat for one selection.
+ * @param props - selection surface, source input actions and injected copy.
+ * @returns the two action buttons.
+ */
+export function AskSideChatAction({
+  dismiss, readText, clearSelection, inputActions, quoteLabel, askLabel, ask,
+}: AskSideChatProps): ReactElement {
+  const [busy, setBusy] = useState(false);
+  const takeText = (): string | null => {
+    const text = readText();
+    if (text === null) dismiss();
+    return text;
+  };
+  const quote = (): void => {
+    const text = takeText();
+    if (text === null) return;
+    if (!inputActions.insertQuote(text)) {
+      dismiss();
+      return;
+    }
+    clearSelection();
+    dismiss();
+  };
+  const askSide = (): void => {
+    const text = takeText();
+    if (text === null) return;
+    setBusy(true);
+    clearSelection();
+    dismiss();
+    void ask(text).finally(() => { setBusy(false); });
+  };
+  return (
+    <div className={css.askActions}>
+      <button type='button' className={css.askAction} onPointerDown={event => { event.preventDefault(); }} onClick={quote}>
+        {quoteLabel}
+      </button>
+      <button type='button' className={css.askAction} disabled={busy} onPointerDown={event => { event.preventDefault(); }} onClick={askSide}>
+        {askLabel}
+      </button>
+    </div>
+  );
+}

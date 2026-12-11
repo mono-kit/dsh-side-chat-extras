@@ -78,6 +78,20 @@
       "files": [
         "lib/types/index.d.ts"
       ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-conversation",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-chat",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
     }
   ]
 }

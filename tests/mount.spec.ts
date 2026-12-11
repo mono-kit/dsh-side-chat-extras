@@ -29,6 +29,8 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   readonly openResourceIn: ReturnType<typeof vi.fn>
   readonly fixedCommands: Readonly<Record<string, unknown>>[]
   readonly rows: Record<string, unknown>
+  readonly interactions: Readonly<Record<string, unknown>>[]
+  readonly insertQuote: ReturnType<typeof vi.fn>
   readonly emitKey: (overrides?: Partial<FixedInput['gesture']> & { modal?: string | null; region?: FixedInput['context']['region'] }) => ReturnType<typeof vi.fn>
 } {
   const tabDefinitions: Record<string, unknown>[] = []
@@ -37,6 +39,8 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   const keyListeners: ((input: FixedInput) => void)[] = []
   const effects: (() => void)[] = []
   const rows: Record<string, unknown> = { 'session-child': {}, 'session-source': { blank: false } }
+  const interactions: Record<string, unknown>[] = []
+  const insertQuote = vi.fn(() => true)
   const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' as never } }))
   const rename = vi.fn(async () => ({ ok: true as const, value: { title: 'Side chat' } }))
   const openResourceIn = vi.fn()
@@ -46,6 +50,22 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
       list: {
         getSnapshot: () => ({ byId: rows }),
         subscribe: () => () => {},
+      },
+      binding: (id: string) => id === 'session-child'
+        ? { ctx: {}, session: { getSnapshot: () => ({ removed: false, blank: false, subagent: null }) } }
+        : undefined,
+    },
+    uiConversation: {
+      interactions: {
+        register: (definition: Record<string, unknown>) => {
+          interactions.push(definition)
+          return () => {}
+        },
+      },
+    },
+    conversation: {
+      input: {
+        for: () => ({ insertQuote, state: { getSnapshot: () => ({ phase: 'plain' }) } }),
       },
     },
     shortcuts: {
@@ -88,7 +108,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
     },
   } as unknown as Parameters<typeof mountSideChatExtras>[0]
   return {
-    ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, fixedCommands, rows,
+    ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, fixedCommands, rows, interactions, insertQuote,
     emitKey: (overrides = {}) => {
       const consume = vi.fn()
       const { modal = null, region = 'page', ...gestureOverrides } = overrides
@@ -164,6 +184,25 @@ describe('mountSideChatExtras', () => {
       expect(fork).not.toHaveBeenCalled()
       expect(consume).not.toHaveBeenCalled()
     }
+  })
+
+  it('registers the Ask sidechat interaction and both selection slots', () => {
+    const { ctx, interactions, slotOptions } = fakeClient()
+    mountSideChatExtras(ctx)
+    expect(interactions[0]).toMatchObject({ id: 'sidechat.ask' })
+    const askSlots = slotOptions.filter(slot => slot.name === 'conversation.chat.text-interaction')
+    expect(askSlots).toHaveLength(2)
+    expect(askSlots[0]).toMatchObject({ key: 'quote', priority: -1 })
+    expect(askSlots[1]).toMatchObject({ key: 'sidechat.ask' })
+  })
+
+  it('falls a selected quote into the new side chat composer', async () => {
+    const { ctx, slotOptions, insertQuote } = fakeClient()
+    mountSideChatExtras(ctx)
+    const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
+    const inject = slot!.inject as (sessionId: string) => { ask: (text: string) => Promise<void> }
+    await inject('session-source').ask('quoted text')
+    expect(insertQuote).toHaveBeenCalledWith('quoted text')
   })
 
   it('uses Ctrl on Windows and keeps the keycaps in sync', async () => {

@@ -35,7 +35,10 @@ function fakeRoot(): {
         getSnapshot: () => ({ byId: {} }),
         subscribe: () => () => {},
       },
+      binding: () => undefined,
     },
+    uiConversation: { interactions: { register: () => () => {} } },
+    conversation: { input: { for: () => ({ insertQuote: () => true, state: { getSnapshot: () => ({ phase: 'plain' }) } }) } },
     shortcuts: {
       platform: 'macos',
       registerFixed: () => () => {},

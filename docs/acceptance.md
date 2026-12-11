@@ -64,6 +64,16 @@
 | P-F3-03 | `pnpm run check:types` | types/ 与配置生成一致 | 命令 |
 | P-F3-04 | `git status --short` | `types/` 不出现（被 gitignore） | git |
 
+### P-F4 选中文字 Ask sidechat
+
+| ID | 前置/步骤 | 期望 | 验证方式 |
+|---|---|---|---|
+| P-F4-01 | 在主会话选中一段文字 | 浮层出现「Quote text」和「Ask sidechat」两个按钮 | 手选后观察 |
+| P-F4-02 | 点 Quote text | 选中文字进入当前输入框引用块；行为与官方一致 | 点击后检查输入框 |
+| P-F4-03 | 点 Ask sidechat | 新侧聊 tab 打开；新侧聊输入框出现选中的引用块；源会话输入框不变；不自动发送 | 点击后检查 |
+| P-F4-04 | Ask 后连续输入并发送 | 引用随第一条消息发出；标题/编号仍按 F1 规则 | 发送后检查 |
+| P-F4-05 | 新侧聊 tab 还未加载完就检查输入框 | 引用最终写入，不丢失 | 观察加载完成后 |
+
 ## 4. 反向用例（Negative，按危险等级从高到低）
 
 ### S1 危险级（必须全部通过）
@@ -87,6 +97,8 @@
 | **N-S2-04** | 命令菜单执行时没有 mounted session | 不崩溃、不创建侧聊；明确不可用/提示 | 无会话页 |
 | **N-S2-05** | 快捷键在无会话/空白会话触发 | 不创建、不报错到全局；blank Session 为 pass；有内容后才 handled | 空白会话 |
 | **N-S2-06** | fixed 快捷键与已注册 fixed/editable binding 冲突 | 注册失败被捕获并记录；插件不崩溃；快捷键不误触发；其余功能可用 | 模拟冲突 |
+| **N-S2-07** | 在 blank/subagent/side 会话选中文字，或只是空选择 | 不出现 Ask sidechat 浮层；不创建侧聊 | 对应会话验证 |
+| **N-S2-08** | Ask 时官方 fork 被拒绝 | 不打开侧聊；记录 warning；Quote text 仍可用；源会话不受影响 | 模拟拒绝 |
 
 ### S3 边界级
 
@@ -102,6 +114,7 @@
 | N-S3-07 | 自动标题 provider 未配置/模型不可用 | fallback/默认标题；不阻塞侧聊使用 | 禁用 provider |
 | N-S3-08 | 消息在 rename 完成前到达（极快输入） | 最终标题为用户消息后的自动标题，不被默认标题反向覆盖 | 限速/模拟 |
 | N-S3-09 | `sessionTitle.refresh` 被宿主拒绝（非 live session 等） | 捕获日志，不影响会话/后续消息 | Mock host |
+| N-S3-10 | Ask 后新侧聊子 Session 未按时 retain，或 composer 长时间非 plain | 引用写入重试；超时只记录 warning；不崩溃、不影响源会话 | 慢加载/模拟 |
 
 ### S4 体验级
 
@@ -122,6 +135,7 @@
 | P-F2-01~07 | `tests/mount.spec.ts`（shortcut 注册/defaults/resolve）+ 手工 UI 验证 |
 | N-S1-04、N-S2-06、N-S3-04/05 | `tests/mount.spec.ts`（fixed keydown 匹配、modal/region/blank 分支、注册冲突捕获、keycaps） |
 | P-F3-01~04 | 静态检查脚本/CI（grep + `check:types`）；`types/index.d.ts` 由生成器产出 |
+| P-F4-01~05、N-S2-07/08、N-S3-10 | `tests/mount.spec.ts`（interaction/slot 注册、Ask 后引用写入）+ 手工 UI 验证 |
 
 手工验收需在 Web + Desktop（macOS 优先）各跑一遍 P-F1/P-F2 主路径与 S1 用例。
 

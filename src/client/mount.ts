@@ -5,6 +5,7 @@
 
 import { PLUGIN_ID, PLUGIN_KIND } from '../types.ts';
 import type { ClientContext } from './context.ts';
+import { AskSideChatAction } from './ask.tsx';
 import { SideChatGuide } from './guide.tsx';
 import { SideChatIcon } from './icon.tsx';
 import { NS } from './locales.ts';
@@ -25,6 +26,51 @@ function startSideChat(ctx: ClientContext, sessionId: string, t: (key: string) =
   void openNewSideChat(ctx, sessionId).catch((error: unknown) => {
     ctx.logger?.warn(`side-chat: ${t('openFailed')} (${String(error)})`);
   });
+}
+
+/**
+ * Wait until the newly opened sidechat tab retains its child Session, which is
+ * what makes the public conversation input facade addressable.
+ * @param ctx - Client context owning the Session list and input registry.
+ * @param childId - forked child Session identity.
+ * @returns the retained binding.
+ * @throws when the tab never retains the child within the wait window.
+ */
+async function awaitChildBinding(ctx: ClientContext, childId: string): Promise<unknown> {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const binding = ctx.sessions.binding(childId as never)
+    if (binding !== undefined) return binding
+    await new Promise(resolve => setTimeout(resolve, 25))
+  }
+  throw new Error('side chat: the child Session was not retained in time')
+}
+
+/**
+ * Fork a side chat and place the selected text in its composer as a quote.
+ * @param ctx - Client context with the Remote, Session list and input registry.
+ * @param sourceId - source conversation identity.
+ * @param text - selected text.
+ * @returns completion after the quote insertion attempt.
+ */
+async function askSideChat(ctx: ClientContext, sourceId: string, text: string): Promise<void> {
+  try {
+    const childId = await openNewSideChat(ctx, sourceId)
+    const binding = await awaitChildBinding(ctx, childId) as { readonly ctx: Parameters<typeof ctx.conversation.input.for>[0] }
+    // The tab retains the Session before its composer settles; retry until the
+    // draft machine accepts the quote instead of dropping the first attempt.
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      try {
+        const input = ctx.conversation.input.for(binding.ctx)
+        if (input.state.getSnapshot().phase === 'plain' && input.insertQuote(text)) return
+      } catch {
+        // A binding generation change is retried like an unsettled composer.
+      }
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    ctx.logger?.warn('side-chat: could not insert the quote into the new side chat')
+  } catch (error) {
+    ctx.logger?.warn(`side-chat: ${String(error)}`)
+  }
 }
 
 /**
@@ -71,6 +117,38 @@ export function mountSideChatExtras(ctx: ClientContext): void {
       ),
     'side-chat: Start-page card',
   );
+
+  ctx.effect(() => ctx.uiConversation.interactions.register({
+    id: 'sidechat.ask',
+    onInteraction(request) {
+      if (request.trigger !== 'selection' || request.readText() === null) return;
+      const binding = ctx.sessions.binding(request.sessionId);
+      if (binding === undefined) return;
+      const session = binding.session.getSnapshot();
+      if (session.removed || session.blank) return;
+      if (session.subagent !== null && session.subagent.address.mode !== 'continuable') return;
+      const row = ctx.sessions.list.getSnapshot().byId[request.sessionId];
+      if (row === undefined || row.blank || row.origin === 'subagent' || row.origin === 'side') return;
+      request.open();
+    },
+  }), 'side-chat: Ask sidechat interaction');
+
+  for (const [key, priority] of [['quote', -1], ['sidechat.ask', 0]] as const) {
+    ctx.effect(
+      () =>
+        ctx.slots.inject('conversation.chat.text-interaction', () => ctx.slots.register({
+          name: 'conversation.chat.text-interaction',
+          key,
+          priority,
+          inject: (sessionId: string) => ({
+            quoteLabel: t('quoteText'),
+            askLabel: t('askSideChat'),
+            ask: (text: string) => askSideChat(ctx, sessionId, text),
+          }),
+        }, AskSideChatAction)),
+      `side-chat: text interaction (${key})`,
+    );
+  }
 
   ctx.effect(() => {
     try {

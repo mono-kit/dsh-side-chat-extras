@@ -4,8 +4,8 @@
 官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 新开一个侧边对话（可同时开多个）。
 本仓库是官方插件的增强层（extras），不是官方实现本身。
 
-> **状态：M1。** 已完成 Start 页入口与「每点一次新开一个侧边对话」。选中文字弹窗的
-> 「Ask sidechat」按钮是 M2（需要替换 message-quotes 的 `quote` 弹窗槽位）。
+> **状态：M2。** 已完成 Start 页入口、快捷键，以及选中文字弹窗的
+> 「Quote text + Ask sidechat」。
 > 早期整体方案见[飞书设计文档](https://my.feishu.cn/docx/S0IodNi4Xo3TdZxzFwtcgKUGn3d)。
 
 ## 与官方插件的关系
@@ -75,7 +75,10 @@ Host 半边监听 `session/event`，在 side chat 的首条用户消息后解除
 - 右侧栏 Start 页的 **Side chat** 卡片（含当前快捷键提示）；
 - `Command+;`（macOS；其他平台为 `Ctrl+;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；属于只读 fixed 快捷键；
 - 新侧聊默认标题 `Side chat` / `Side chat 2`…（每个打开的 side chat tab 占一个序号，新 tab 补最小空号；关闭后释放，有内容也占号），首条用户消息后按官方 session title 自动命名；
-- 每次点击/快捷键都从当时的最新事件 fork 一个独立分支。
+- 每次点击/快捷键都从当时的最新事件 fork 一个独立分支；
+- 选中主会话文字后，弹窗提供「Quote text + Ask sidechat」：
+  - Quote text 保持官方行为；
+  - Ask sidechat 会新开侧聊，并把选中文字作为引用放进新侧聊输入框，不自动发送。
 
 ## 安装与验证
 
@@ -87,18 +90,19 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 验证：右侧栏 Start 页出现 **Side chat** 卡片（在 Workspace files、New terminal 之后）；
 点击后官方侧聊 tab 打开，连续点击会创建多个独立侧聊；主会话记录不受影响。
+选中主会话文字后点「Ask sidechat」，新侧聊输入框应出现引用块。
 
 ## 需求与验收文档
 
 - [需求拆解](docs/requirements.md)
 - [验收测试](docs/acceptance.md)
 
-## 后续（M2）
+## M2：Ask sidechat
 
-- 选中文字弹窗增加「Ask sidechat」：替换 `conversation.chat.text-interaction` 的
-  `quote` 槽位，渲染「Quote text + Ask sidechat」两个按钮；
-- Ask 时通过 `ctx.conversation.input.for(binding.ctx).insertQuote(text)` 把引用写入
-  新侧聊输入框（与 Quote text 相同的原子引用样式）。
+- 接管 `conversation.chat.text-interaction` 的 `quote` 槽位（priority -1），渲染
+  「Quote text + Ask sidechat」两个按钮；
+- Ask 时 fork 当前主会话，等新侧聊 tab retain 子 Session 后，通过
+  `ctx.conversation.input.for(binding.ctx).insertQuote(text)` 写入引用；不自动发送。
 
 ## 官方类型生成
 

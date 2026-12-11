@@ -98,3 +98,38 @@
 :global([data-dockkit-strip-tabs] [data-dockkit-tab]) {
   min-width: 136px;
 }
+
+/* Selection actions: same footprint as the shipped Quote text button. */
+.askActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.askAction {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-button-floating-fill);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
+  box-shadow: var(--dsw-elevation-panel);
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xs-13);
+  cursor: pointer;
+}
+
+.askAction:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.askAction:focus-visible {
+  background: var(--dsw-alias-button-floating-hover);
+}
+
+@media (hover: hover) {
+  .askAction:hover:not(:disabled) {
+    background: var(--dsw-alias-button-floating-hover);
+  }
+}
