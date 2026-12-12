@@ -209,6 +209,16 @@ describe('mountSideChatExtras', () => {
     expect(insertQuote).toHaveBeenCalledWith('quoted text')
   })
 
+  it('only offers Ask from main conversations, not from a side chat', () => {
+    const { ctx, slotOptions, rows } = fakeClient()
+    rows['session-side'] = { blank: false, origin: 'side' }
+    mountSideChatExtras(ctx)
+    const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
+    const inject = slot!.inject as (sessionId: string) => { canAsk: boolean }
+    expect(inject('session-source').canAsk).toBe(true)
+    expect(inject('session-side').canAsk).toBe(false)
+  })
+
   it('quotes into the active side chat instead of forking a new one', async () => {
     const { ctx, slotOptions, fork, insertQuote, setActive } = fakeClient()
     setActive({ kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/session-child' })

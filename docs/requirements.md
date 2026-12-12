@@ -169,8 +169,9 @@ Host 半边（`src/index.ts`）：
 
 ### F4.2 行为定义
 
-- 选中主会话文字后，浮层是一个 pill：「Ask in side chat | Quote」，中间竖线分割；
-- Quote 保持官方 message-quotes 的行为；
+- 选中主会话文字后，浮层是一个 pill：「Quote text | Ask in side chat」，中间竖线分割；
+- Quote text 保持官方 message-quotes 的行为，排在前面；
+- 在 side chat 内选中文字时不显示 Ask，只保留 Quote；
 - Ask in side chat：
   1. 如果右侧栏当前 active tab 是 sidechat，直接把选中文字写入该侧聊输入框，不新建；
   2. 否则从源主会话 fork 一个 side chat、打开 tab，再写入引用；

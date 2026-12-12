@@ -76,9 +76,10 @@ Host 半边监听 `session/event`，在 side chat 的首条用户消息后解除
 - `Command+;`（macOS；其他平台为 `Ctrl+;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；属于只读 fixed 快捷键；
 - 新侧聊默认标题 `Side chat` / `Side chat 2`…（每个打开的 side chat tab 占一个序号，新 tab 补最小空号；关闭后释放，有内容也占号），首条用户消息后按官方 session title 自动命名；
 - 每次点击/快捷键都从当时的最新事件 fork 一个独立分支；
-- 选中主会话文字后，弹窗是单个 pill：「Ask in side chat | Quote」：
-  - Quote 保持官方行为；
-  - Ask in side chat 优先把选中文字作为引用写入**当前 active 的侧聊输入框**；没有 active 侧聊时才新开一个；不自动发送。
+- 选中主会话文字后，弹窗是单个 pill：「Quote text | Ask in side chat」：
+  - Quote text 保持官方行为、排在前面；
+  - Ask in side chat 优先把选中文字作为引用写入**当前 active 的侧聊输入框**；没有 active 侧聊时才新开一个；不自动发送；
+  - 在 side chat 自己里面选中文字时不显示 Ask，只保留 Quote。
 
 ## 安装与验证
 

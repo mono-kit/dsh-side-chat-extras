@@ -178,11 +178,15 @@ export function mountSideChatExtras(ctx: ClientContext): void {
           name: 'conversation.chat.text-interaction',
           key,
           priority,
-          inject: (sessionId: string) => ({
-            quoteLabel: t('quoteText'),
-            askLabel: t('askSideChat'),
-            ask: (text: string) => askSideChat(ctx, sessionId, text),
-          }),
+          inject: (sessionId: string) => {
+            const row = ctx.sessions.list.getSnapshot().byId[sessionId];
+            return {
+              quoteLabel: t('quoteText'),
+              askLabel: t('askSideChat'),
+              canAsk: row !== undefined && !row.blank && row.origin !== 'subagent' && row.origin !== 'side',
+              ask: (text: string) => askSideChat(ctx, sessionId, text),
+            };
+          },
         }, AskSideChatAction)),
       `side-chat: text interaction (${key})`,
     );

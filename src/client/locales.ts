@@ -20,7 +20,7 @@ export const zh: Dictionary = {
   openFailed: '无法创建侧边对话，请稍后再试',
   shortcutNew: '新建侧边聊天',
   askSideChat: '在侧聊中提问',
-  quoteText: '引用',
+  quoteText: '引用文本',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -30,7 +30,7 @@ export const en: Dictionary = {
   openFailed: 'Could not start a side conversation. Try again later.',
   shortcutNew: 'New side chat',
   askSideChat: 'Ask in side chat',
-  quoteText: 'Quote',
+  quoteText: 'Quote text',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */

@@ -68,8 +68,9 @@
 
 | ID | 前置/步骤 | 期望 | 验证方式 |
 |---|---|---|---|
-| P-F4-01 | 在主会话选中一段文字 | 浮层是单个 pill：「Ask in side chat | Quote」，中间竖线分割 | 手选后观察 |
-| P-F4-02 | 点 Quote | 选中文字进入当前输入框引用块；行为与官方一致 | 点击后检查输入框 |
+| P-F4-01 | 在主会话选中一段文字 | 浮层是单个 pill：「Quote text | Ask in side chat」，Quote 在前、竖线分割 | 手选后观察 |
+| P-F4-02 | 点 Quote text | 选中文字进入当前输入框引用块；行为与官方一致 | 点击后检查输入框 |
+| P-F4-02b | 在 side chat 内选中文字 | 只有 Quote text，没有 Ask in side chat | 侧聊中选中后观察 |
 | P-F4-03 | 没有 active sidechat 时点 Ask in side chat | 新侧聊 tab 打开；新侧聊输入框出现选中的引用块；源会话输入框不变；不自动发送 | 点击后检查 |
 | P-F4-03b | 已有 active sidechat 时点 Ask in side chat | 不新建侧聊；选中文字直接进入该 active 侧聊输入框 | 切换到一个 sidechat 后点击 |
 | P-F4-04 | Ask 后连续输入并发送 | 引用随第一条消息发出；标题/编号仍按 F1 规则 | 发送后检查 |

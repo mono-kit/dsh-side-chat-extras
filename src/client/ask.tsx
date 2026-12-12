@@ -9,6 +9,8 @@ export interface AskSideChatInjected {
   readonly quoteLabel: string;
   /** Label of the new Ask sidechat action. */
   readonly askLabel: string;
+  /** Whether this source Session may ask side chat (main conversations only). */
+  readonly canAsk: boolean;
   /**
    * Fork a side chat from this selection's source and leave the text in its composer.
    * @param text - selected text.
@@ -26,7 +28,7 @@ export type AskSideChatProps = PropsRuntime<'conversation.chat.text-interaction'
  * @returns the two action buttons.
  */
 export function AskSideChatAction({
-  dismiss, readText, clearSelection, inputActions, quoteLabel, askLabel, ask,
+  dismiss, readText, clearSelection, inputActions, quoteLabel, askLabel, canAsk, ask,
 }: AskSideChatProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const takeText = (): string | null => {
@@ -37,10 +39,7 @@ export function AskSideChatAction({
   const quote = (): void => {
     const text = takeText();
     if (text === null) return;
-    if (!inputActions.insertQuote(text)) {
-      dismiss();
-      return;
-    }
+    if (!inputActions.insertQuote(text)) return;
     clearSelection();
     dismiss();
   };
@@ -52,16 +51,22 @@ export function AskSideChatAction({
     dismiss();
     void ask(text).finally(() => { setBusy(false); });
   };
+  if (!canAsk) {
+    return <button type='button' className={css.quoteOnlyAction}
+      onPointerDown={event => { event.preventDefault(); }} onClick={quote}>
+      {quoteLabel}
+    </button>;
+  }
   return (
     <div className={css.selectionActions}>
-      <button type='button' className={css.selectionAction} disabled={busy}
-        onPointerDown={event => { event.preventDefault(); }} onClick={askSide}>
-        {askLabel}
-      </button>
-      <span className={css.selectionDivider} aria-hidden='true' />
       <button type='button' className={css.selectionAction}
         onPointerDown={event => { event.preventDefault(); }} onClick={quote}>
         {quoteLabel}
+      </button>
+      <span className={css.selectionDivider} aria-hidden='true' />
+      <button type='button' className={css.selectionAction} disabled={busy}
+        onPointerDown={event => { event.preventDefault(); }} onClick={askSide}>
+        {askLabel}
       </button>
     </div>
   );
