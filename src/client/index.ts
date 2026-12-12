@@ -63,19 +63,38 @@ export async function apply(ctx: ClientContext): Promise<Disposer> {
   // plugin so a missing plugin can offer its explicit install action.
   mountSideChatShell(ctx);
   const read = ctx.get.bind(ctx) as (name: string) => unknown;
-  const missingTimer = setTimeout(() => {
-    officialSideChat.markMissing();
-    if (read('remote.sidechat') === undefined) showInstallPrompt(ctx, t);
-  }, 1500);
-  // Plugin Manager installs/uninstalls cannot notify every client bundle, so
-  // poll the namespace existence to flip the card between entry and install.
-  const availabilityPoll = setInterval(() => {
+  let disposed = false;
+  const syncAvailability = (): void => {
+    if (disposed) return;
     if (read('remote.sidechat') !== undefined) {
       if (officialSideChat.getSnapshot().status !== 'available') officialSideChat.markAvailable();
       return;
     }
     if (officialSideChat.getSnapshot().status === 'available') officialSideChat.markMissing();
-  }, 1000);
+  };
+  const syncAvailabilitySoon = (): void => {
+    syncAvailability();
+    // A bundle change can precede the new namespace's activation by a beat.
+    setTimeout(syncAvailability, 250);
+    setTimeout(syncAvailability, 1500);
+  };
+  // The sanctioned cross-plugin signal: the same forwarded Host event the
+  // Plugin Manager UI refreshes from. A remote event is not guaranteed in a
+  // profile without the plugin-manager client, so a slow poll stays as a
+  // fallback for that composition.
+  ctx.effect(() => {
+    try {
+      return ctx.remote.$on('plugin-manager/changed', syncAvailabilitySoon);
+    } catch (error) {
+      ctx.logger?.warn(`side-chat: plugin-manager event subscription failed (${String(error)})`);
+      return () => {};
+    }
+  }, 'side-chat: plugin manager availability events');
+  const missingTimer = setTimeout(() => {
+    officialSideChat.markMissing();
+    if (read('remote.sidechat') === undefined) showInstallPrompt(ctx, t);
+  }, 1500);
+  const availabilityPoll = setInterval(syncAvailability, 5000);
   const official = ctx.inject(['remote.sidechat', 'remote.session'], (scope) => {
     clearTimeout(missingTimer);
     officialSideChat.markAvailable();
@@ -85,6 +104,7 @@ export async function apply(ctx: ClientContext): Promise<Disposer> {
     ctx.logger?.warn(`side-chat: official feature mount failed (${String(error)})`);
   });
   return async () => {
+    disposed = true;
     clearTimeout(missingTimer);
     clearInterval(availabilityPoll);
     await official.dispose();

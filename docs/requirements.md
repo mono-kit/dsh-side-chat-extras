@@ -273,7 +273,7 @@ Host 半边（`src/index.ts`）：
 1. Client shell 先于 `remote.sidechat` 注册 Start 卡片、Settings 项与 toast；
 2. 通过 `ctx.inject(['remote.sidechat','remote.session'])` 检测官方插件；1.5s 未出现标为 missing，后续出现自动标 available；
 3. `installOfficialSideChat` 只由用户点击调用，通过 `ctx.get('remote.pluginManager')` 读取 `listBundles()`：未安装 → 用 catalog 版本拼出**带版本的 registry spec** 安装；已安装未启用 → enable；已安装已启用 → 重组并等待激活；检查 `ChangeResult.application`，failed/overridden 不标记成功；
-4. 安装后等待官方 Remote 出现，卡片恢复普通入口；`apply` 每秒轮询 `ctx.get('remote.sidechat')`，安装/卸载时自动 show/hide；
+4. 安装后等待官方 Remote 出现，卡片恢复普通入口；`apply` 监听 `plugin-manager/changed`，并在事件后同步 + 250ms/1.5s 复检官方 Remote；拿不到该事件时用 5s 轮询兜底，安装/卸载时自动 show/hide；
 5. 缺失时首次进入页面弹出一次顶部 Toast，带「安装官方插件」操作；不阻塞页面。
 
 
