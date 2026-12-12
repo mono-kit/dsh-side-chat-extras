@@ -10,7 +10,10 @@ import { sideChatTitleForIndex } from '../title.ts'
 
 /** The context surfaces used to start one side conversation. */
 export interface NewSideChatHost {
-  readonly remote: { readonly sidechat?: SideChatRemote; readonly session?: SessionRemote }
+  /** Direct Remote namespaces, used by unit-test hosts. */
+  readonly remote?: { readonly sidechat?: SideChatRemote; readonly session?: SessionRemote }
+  /** Inject-free service lookup used by the root Client context. */
+  readonly getService?: (name: string) => unknown
   readonly sessions: SessionsService
   readonly sidebarRight: {
     openResourceIn(sessionId: string, address: string, options?: { readonly kind?: string }): void
@@ -158,7 +161,7 @@ function listed(sessions: SessionsService, childId: string): Promise<void> {
  */
 async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string, ordinal: number, title: string): Promise<void> {
   persistOrdinal(host, sourceId, childId, ordinal)
-  const session = host.remote.session
+  const session = sessionRemoteOf(host)
   if (session === undefined) return
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })
@@ -167,6 +170,26 @@ async function renameDefault(host: NewSideChatHost, sourceId: string, childId: s
   } catch (error) {
     host.logger?.warn(`side-chat-extras: default title rename failed (${String(error)})`)
   }
+}
+
+/**
+ * Resolve one Remote namespace without a direct `ctx.remote.*` property access,
+ * which Cordis rejects on a context that did not declare that namespace.
+ */
+function remoteNamespace<T>(host: NewSideChatHost, name: string): T | undefined {
+  const service = host.getService?.(name) as T | undefined
+  if (service !== undefined) return service
+  return undefined
+}
+
+/** The sidechat Remote from the inject-free lookup or the unit-test face. */
+function sideChatRemoteOf(host: NewSideChatHost): SideChatRemote | undefined {
+  return remoteNamespace<SideChatRemote>(host, 'remote.sidechat') ?? host.remote?.sidechat
+}
+
+/** The session Remote from the inject-free lookup or the unit-test face. */
+function sessionRemoteOf(host: NewSideChatHost): SessionRemote | undefined {
+  return remoteNamespace<SessionRemote>(host, 'remote.session') ?? host.remote?.session
 }
 
 /**
@@ -183,7 +206,7 @@ async function renameDefault(host: NewSideChatHost, sourceId: string, childId: s
  */
 export async function openNewSideChat(host: NewSideChatHost, sessionId: string): Promise<string> {
   return serialize(sessionId, async () => {
-    const remote = host.remote.sidechat
+    const remote = sideChatRemoteOf(host)
     if (remote === undefined) {
       throw new Error('side chat: the official side conversation plugin is not active')
     }

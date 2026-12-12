@@ -16,11 +16,21 @@ import { sideChatSettings } from './settings.ts';
 import { SideChatGuide } from './guide.tsx';
 import { SideChatIcon } from './icon.tsx';
 import { NS } from './locales.ts';
-import { openNewSideChat } from './sidechat.ts';
+import { openNewSideChat, type NewSideChatHost } from './sidechat.ts';
 import { SIDE_CHAT_SHORTCUT_ID, shortcutKeysForPlatform } from './shortcut.ts';
 
 /** Ascending Start-page position: after Workspace files (10) and New terminal (20). */
 const GUIDE_ORDER = 30;
+
+/** Build the creation host from the root Client context without inject-bound property reads. */
+function creationHost(ctx: ClientContext): NewSideChatHost {
+  return {
+    getService: ctx.get.bind(ctx),
+    sessions: ctx.sessions,
+    sidebarRight: ctx.sidebarRight,
+    logger: ctx.logger,
+  };
+}
 
 /**
  * Open one side conversation for a mounted Session and report local failures.
@@ -30,7 +40,7 @@ const GUIDE_ORDER = 30;
  * @returns nothing; creation settles in the background.
  */
 function startSideChat(ctx: ClientContext, sessionId: string, t: (key: string) => string): void {
-  void openNewSideChat(ctx, sessionId).catch((error: unknown) => {
+  void openNewSideChat(creationHost(ctx), sessionId).catch((error: unknown) => {
     ctx.logger?.warn(`side-chat: ${t('openFailed')} (${String(error)})`);
     sideChatNotices.show(sideChatFailureText(error, t));
   });
@@ -112,7 +122,7 @@ async function askSideChat(ctx: ClientContext, sourceId: string, text: string): 
   if (!preferences.askInSideChat) return
   try {
     const active = preferences.reuseActiveSideChat ? activeSideChatId(ctx) : undefined
-    const childId = active ?? await openNewSideChat(ctx, sourceId)
+    const childId = active ?? await openNewSideChat(creationHost(ctx), sourceId)
     if (!await insertSideChatQuote(ctx, childId, text)) {
       ctx.logger?.warn('side-chat: could not insert the quote into the side chat')
       sideChatNotices.show(ctx.locale.bind(NS)('askFailed'))
