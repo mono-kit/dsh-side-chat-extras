@@ -8,6 +8,8 @@ import { officialSideChat } from './official.ts';
 export interface SideChatGuideInjected {
   /** Start a side conversation, or start installing the official plugin when absent. */
   readonly open: () => void;
+  /** Whether the current Session can be a side-chat source. */
+  readonly canStart: boolean;
   /** Copy for the official-plugin fallback state. */
   readonly installCopy: {
     readonly hint: string
@@ -48,11 +50,15 @@ export function SideChatGuide({
   description,
   kind,
   open,
+  canStart,
   shortcutKeys,
   installCopy,
-}: SideChatGuideProps): ReactElement {
+}: SideChatGuideProps): ReactElement | null {
   const official = useSyncExternalStore(officialSideChat.subscribe, officialSideChat.getSnapshot);
   const available = official.status === 'available';
+  // A blank/subagent/side conversation cannot be a source. The install guide
+  // stays visible in that state because it is still useful for the profile.
+  if (available && !canStart) return null;
   const busy = official.status === 'installing' || official.status === 'installed';
   const fallbackText = official.status === 'installing'
     ? installCopy.installing

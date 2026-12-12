@@ -34,6 +34,11 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly installAlreadyEnabled: string
   readonly installVersionMismatch: string
   readonly installActivationTimeout: string
+  readonly forkUnavailable: string
+  readonly forkBadSource: string
+  readonly workspaceAttachFailed: string
+  readonly sourceNotFound: string
+  readonly officialInactive: string
 }
 
 /** Chinese copy. */
@@ -67,6 +72,11 @@ export const zh: Dictionary = {
   installAlreadyEnabled: '已安装并启用；若未生效请重启 DSH',
   installVersionMismatch: '已安装的官方插件版本与当前 DSH 不匹配，请到 Plugins 更新',
   installActivationTimeout: '安装/启用已完成，但官方插件未激活；请重启 DSH 后重试',
+  forkUnavailable: '当前会话没有可用的已开始轮次，无法创建侧聊；先发送一条消息后再试。',
+  forkBadSource: '当前会话不能创建侧聊（subagent 或 side 会话不可作为源）。',
+  workspaceAttachFailed: '侧聊已创建，但无法加入当前 Workspace。',
+  sourceNotFound: '源会话不存在，请刷新后重试。',
+  officialInactive: '官方 Side chat 插件未激活；请在 Plugins 启用或重启 DSH。',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -100,6 +110,11 @@ export const en: Dictionary = {
   installAlreadyEnabled: 'Installed and enabled; restart DSH if it does not appear',
   installVersionMismatch: 'The installed official plugin version does not match this DSH; update it in Plugins',
   installActivationTimeout: 'Installed/enabled, but the official plugin did not activate; restart DSH and retry',
+  forkUnavailable: 'This conversation has no started turn to fork; send a message first, then try again.',
+  forkBadSource: 'This conversation cannot start a side chat (subagent or side conversations are not valid sources).',
+  workspaceAttachFailed: 'The side chat was created but could not join the current workspace.',
+  sourceNotFound: 'The source conversation no longer exists; refresh and retry.',
+  officialInactive: 'The official Side chat plugin is not active; enable it in Plugins or restart DSH.',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */

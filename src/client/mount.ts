@@ -11,6 +11,7 @@ import { installOfficialSideChat } from './install-official.ts';
 import { SideChatSettingsPage } from './SideChatSettingsPage.tsx';
 import { SideChatToast } from './SideChatToast.tsx';
 import { sideChatNotices } from './notices.ts';
+import { sideChatFailureText } from './failures.ts';
 import { sideChatSettings } from './settings.ts';
 import { SideChatGuide } from './guide.tsx';
 import { SideChatIcon } from './icon.tsx';
@@ -31,7 +32,7 @@ const GUIDE_ORDER = 30;
 function startSideChat(ctx: ClientContext, sessionId: string, t: (key: string) => string): void {
   void openNewSideChat(ctx, sessionId).catch((error: unknown) => {
     ctx.logger?.warn(`side-chat: ${t('openFailed')} (${String(error)})`);
-    sideChatNotices.show(t('createFailed'));
+    sideChatNotices.show(sideChatFailureText(error, t));
   });
 }
 
@@ -118,7 +119,7 @@ async function askSideChat(ctx: ClientContext, sourceId: string, text: string): 
     }
   } catch (error) {
     ctx.logger?.warn(`side-chat: ${String(error)}`)
-    sideChatNotices.show(ctx.locale.bind(NS)('askFailed'))
+    sideChatNotices.show(sideChatFailureText(error, ctx.locale.bind(NS)))
   }
 }
 
@@ -187,6 +188,10 @@ export function mountSideChatShell(ctx: ClientContext): void {
                 else void installOfficialSideChat(ctx, t);
               },
               shortcutKeys: shortcutKeysForPlatform(ctx.shortcuts.platform),
+              canStart: (() => {
+                const row = ctx.sessions.list.getSnapshot().byId[sessionId];
+                return row !== undefined && !row.blank && row.origin !== 'subagent' && row.origin !== 'side';
+              })(),
               installCopy: {
                 hint: t('installHint'),
                 action: t('installAction'),

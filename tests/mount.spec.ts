@@ -154,8 +154,9 @@ describe('mountSideChatExtras', () => {
     const guideSlot = slotOptions.find(slot => slot.name === 'sidebar.right.tab.guide.entry')
     expect(guideSlot).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
 
-    const inject = guideSlot!.inject as (sessionId: string) => { open: () => void; installCopy: { action: string } }
+    const inject = guideSlot!.inject as (sessionId: string) => { open: () => void; canStart: boolean; installCopy: { action: string } }
     expect(inject('session-source').installCopy.action).toBe('installAction')
+    expect(inject('session-source').canStart).toBe(true)
     inject('session-source').open()
     await vi.waitFor(() => { expect(rename).toHaveBeenCalledTimes(1) })
     expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })
