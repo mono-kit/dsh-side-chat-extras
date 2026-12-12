@@ -169,12 +169,12 @@ Host 半边（`src/index.ts`）：
 
 ### F4.2 行为定义
 
-- 选中主会话文字后，浮层显示「Quote text」和「Ask sidechat」两个按钮；
-- Quote text 保持官方 message-quotes 的行为；
-- Ask sidechat：
-  1. 从源主会话 fork 一个 side chat；
-  2. 打开侧聊 tab；
-  3. 把选中文字作为引用写入**新侧聊输入框**，不自动发送；
+- 选中主会话文字后，浮层是一个 pill：「Ask in side chat | Quote」，中间竖线分割；
+- Quote 保持官方 message-quotes 的行为；
+- Ask in side chat：
+  1. 如果右侧栏当前 active tab 是 sidechat，直接把选中文字写入该侧聊输入框，不新建；
+  2. 否则从源主会话 fork 一个 side chat、打开 tab，再写入引用；
+  3. 都不自动发送；
 - 源会话是 blank、subagent、side，或没有可读取的选择文本时，不打开浮层；
 - fork/写入失败只记录 warning，不影响源会话和其他功能。
 
@@ -184,9 +184,11 @@ Host 半边（`src/index.ts`）：
 2. 在 `conversation.chat.text-interaction` 的 `quote` key 注册 priority `-1` 的组件，
    覆盖官方 quote 按钮，同时渲染两个按钮；另注册 `sidechat.ask` key 作为 fallback；
 3. Quote 按钮使用标准 props 的 `inputActions.insertQuote(text)`；
-4. Ask 按钮通过 `openNewSideChat` fork，等 `ctx.sessions.binding(childId)` 出现后
-   调用 `ctx.conversation.input.for(binding.ctx).insertQuote(text)`，并在 composer 进入
-   `plain` 前重试，避免首次尝试落在加载态。
+4. Ask 按钮点击时读取 `ctx.sidebarRight.active()`：active tab kind 为 `sidechat` 时解析
+   contentId 复用该 child；否则 `openNewSideChat` 新建；
+5. 两种路径都等 `ctx.sessions.binding(childId)` 出现后调用
+   `ctx.conversation.input.for(binding.ctx).insertQuote(text)`，并在 composer 进入 `plain`
+   前重试，避免首次尝试落在加载态。
 
 ### F4.4 边界
 

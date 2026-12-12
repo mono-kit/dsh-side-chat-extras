@@ -99,37 +99,50 @@
   min-width: 136px;
 }
 
-/* Selection actions: same footprint as the shipped Quote text button. */
-.askActions {
+/* Selection actions: one pill, Ask in side chat | Quote. */
+.selectionActions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.askAction {
-  padding: 5px 10px;
+  height: 36px;
+  padding: 0 4px;
   border: none;
   border-radius: 999px;
   corner-shape: round;
   background: var(--dsw-alias-button-floating-fill);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
   box-shadow: var(--dsw-elevation-panel);
+}
+
+.selectionAction {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
   color: var(--dsw-alias-label-primary);
   font: var(--dsw-font-xs-13);
   cursor: pointer;
 }
 
-.askAction:disabled {
+.selectionAction:disabled {
   cursor: default;
   opacity: 0.55;
 }
 
-.askAction:focus-visible {
+.selectionAction:focus-visible {
   background: var(--dsw-alias-button-floating-hover);
 }
 
 @media (hover: hover) {
-  .askAction:hover:not(:disabled) {
+  .selectionAction:hover:not(:disabled) {
     background: var(--dsw-alias-button-floating-hover);
   }
+}
+
+.selectionDivider {
+  flex: none;
+  width: 0.5px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--dsw-alias-border-l3);
 }

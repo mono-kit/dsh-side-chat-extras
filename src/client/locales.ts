@@ -19,8 +19,8 @@ export const zh: Dictionary = {
   description: '新开一个侧边对话，在右侧栏继续',
   openFailed: '无法创建侧边对话，请稍后再试',
   shortcutNew: '新建侧边聊天',
-  askSideChat: 'Ask sidechat',
-  quoteText: '引用文本',
+  askSideChat: '在侧聊中提问',
+  quoteText: '引用',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -29,8 +29,8 @@ export const en: Dictionary = {
   description: 'Start a new side conversation in the right sidebar',
   openFailed: 'Could not start a side conversation. Try again later.',
   shortcutNew: 'New side chat',
-  askSideChat: 'Ask sidechat',
-  quoteText: 'Quote text',
+  askSideChat: 'Ask in side chat',
+  quoteText: 'Quote',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */

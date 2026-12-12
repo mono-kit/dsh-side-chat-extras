@@ -53,12 +53,15 @@ export function AskSideChatAction({
     void ask(text).finally(() => { setBusy(false); });
   };
   return (
-    <div className={css.askActions}>
-      <button type='button' className={css.askAction} onPointerDown={event => { event.preventDefault(); }} onClick={quote}>
-        {quoteLabel}
-      </button>
-      <button type='button' className={css.askAction} disabled={busy} onPointerDown={event => { event.preventDefault(); }} onClick={askSide}>
+    <div className={css.selectionActions}>
+      <button type='button' className={css.selectionAction} disabled={busy}
+        onPointerDown={event => { event.preventDefault(); }} onClick={askSide}>
         {askLabel}
+      </button>
+      <span className={css.selectionDivider} aria-hidden='true' />
+      <button type='button' className={css.selectionAction}
+        onPointerDown={event => { event.preventDefault(); }} onClick={quote}>
+        {quoteLabel}
       </button>
     </div>
   );

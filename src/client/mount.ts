@@ -3,7 +3,7 @@
  * card in the right Sidebar Start page, and contribute the keyboard command.
  */
 
-import { PLUGIN_ID, PLUGIN_KIND } from '../types.ts';
+import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, sidechatSessionOf } from '../types.ts';
 import type { ClientContext } from './context.ts';
 import { AskSideChatAction } from './ask.tsx';
 import { SideChatGuide } from './guide.tsx';
@@ -52,22 +52,60 @@ async function awaitChildBinding(ctx: ClientContext, childId: string): Promise<u
  * @param text - selected text.
  * @returns completion after the quote insertion attempt.
  */
-async function askSideChat(ctx: ClientContext, sourceId: string, text: string): Promise<void> {
+/**
+ * Read the active side chat's child Session, when the active tab is one.
+ * @param ctx - Client context owning the right Sidebar.
+ * @returns the active side chat's child Session identity, if any.
+ */
+function activeSideChatId(ctx: ClientContext): string | undefined {
+  const active = ctx.sidebarRight.active()
+  if (active === undefined || active.kind !== OFFICIAL_TAB_KIND) return undefined
+  return sidechatSessionOf(active.contentId)
+}
+
+/**
+ * Put the selected text into one side chat's composer, waiting for its binding
+ * and draft machine to settle.
+ * @param ctx - Client context owning the Session list and input registry.
+ * @param childId - target side chat Session identity.
+ * @param text - selected text.
+ * @returns whether the quote was inserted.
+ */
+async function insertSideChatQuote(ctx: ClientContext, childId: string, text: string): Promise<boolean> {
   try {
-    const childId = await openNewSideChat(ctx, sourceId)
     const binding = await awaitChildBinding(ctx, childId) as { readonly ctx: Parameters<typeof ctx.conversation.input.for>[0] }
     // The tab retains the Session before its composer settles; retry until the
     // draft machine accepts the quote instead of dropping the first attempt.
     for (let attempt = 0; attempt < 120; attempt += 1) {
       try {
         const input = ctx.conversation.input.for(binding.ctx)
-        if (input.state.getSnapshot().phase === 'plain' && input.insertQuote(text)) return
+        if (input.state.getSnapshot().phase === 'plain' && input.insertQuote(text)) return true
       } catch {
         // A binding generation change is retried like an unsettled composer.
       }
       await new Promise(resolve => setTimeout(resolve, 25))
     }
-    ctx.logger?.warn('side-chat: could not insert the quote into the new side chat')
+  } catch (error) {
+    ctx.logger?.warn(`side-chat: ${String(error)}`)
+  }
+  return false
+}
+
+/**
+ * Ask from a selection: reuse the active side chat when there is one, otherwise
+ * fork a fresh side chat and quote into it.
+ * @param ctx - Client context with the Remote, Session list and input registry.
+ * @param sourceId - source conversation identity.
+ * @param text - selected text.
+ * @returns completion after the insertion attempt.
+ */
+async function askSideChat(ctx: ClientContext, sourceId: string, text: string): Promise<void> {
+  try {
+    const active = activeSideChatId(ctx)
+    const childId = active ?? await openNewSideChat(ctx, sourceId)
+    if (!await insertSideChatQuote(ctx, childId, text)) {
+      ctx.logger?.warn('side-chat: could not insert the quote into the side chat')
+    }
   } catch (error) {
     ctx.logger?.warn(`side-chat: ${String(error)}`)
   }

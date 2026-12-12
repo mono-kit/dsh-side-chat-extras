@@ -31,6 +31,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   readonly rows: Record<string, unknown>
   readonly interactions: Readonly<Record<string, unknown>>[]
   readonly insertQuote: ReturnType<typeof vi.fn>
+  readonly setActive: (tab: { kind: string; contentId: string } | undefined) => void
   readonly emitKey: (overrides?: Partial<FixedInput['gesture']> & { modal?: string | null; region?: FixedInput['context']['region'] }) => ReturnType<typeof vi.fn>
 } {
   const tabDefinitions: Record<string, unknown>[] = []
@@ -41,6 +42,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   const rows: Record<string, unknown> = { 'session-child': {}, 'session-source': { blank: false } }
   const interactions: Record<string, unknown>[] = []
   const insertQuote = vi.fn(() => true)
+  let activeTab: { kind: string; contentId: string } | undefined
   const fork = vi.fn(async (_request: { sessionId: string }) => ({ ok: true as const, value: { sessionId: 'session-child' as never } }))
   const rename = vi.fn(async () => ({ ok: true as const, value: { title: 'Side chat' } }))
   const openResourceIn = vi.fn()
@@ -94,6 +96,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
     sidebarRight: {
       openResourceIn,
       tabsIn: () => [],
+      active: () => activeTab,
       mounted: { getSnapshot: () => 'session-source' },
     },
     sidebarRightTabs: {
@@ -109,6 +112,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   } as unknown as Parameters<typeof mountSideChatExtras>[0]
   return {
     ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, fixedCommands, rows, interactions, insertQuote,
+    setActive: (tab) => { activeTab = tab },
     emitKey: (overrides = {}) => {
       const consume = vi.fn()
       const { modal = null, region = 'page', ...gestureOverrides } = overrides
@@ -202,6 +206,17 @@ describe('mountSideChatExtras', () => {
     const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
     const inject = slot!.inject as (sessionId: string) => { ask: (text: string) => Promise<void> }
     await inject('session-source').ask('quoted text')
+    expect(insertQuote).toHaveBeenCalledWith('quoted text')
+  })
+
+  it('quotes into the active side chat instead of forking a new one', async () => {
+    const { ctx, slotOptions, fork, insertQuote, setActive } = fakeClient()
+    setActive({ kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/session-child' })
+    mountSideChatExtras(ctx)
+    const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
+    const inject = slot!.inject as (sessionId: string) => { ask: (text: string) => Promise<void> }
+    await inject('session-source').ask('quoted text')
+    expect(fork).not.toHaveBeenCalled()
     expect(insertQuote).toHaveBeenCalledWith('quoted text')
   })
 

@@ -68,9 +68,10 @@
 
 | ID | 前置/步骤 | 期望 | 验证方式 |
 |---|---|---|---|
-| P-F4-01 | 在主会话选中一段文字 | 浮层出现「Quote text」和「Ask sidechat」两个按钮 | 手选后观察 |
-| P-F4-02 | 点 Quote text | 选中文字进入当前输入框引用块；行为与官方一致 | 点击后检查输入框 |
-| P-F4-03 | 点 Ask sidechat | 新侧聊 tab 打开；新侧聊输入框出现选中的引用块；源会话输入框不变；不自动发送 | 点击后检查 |
+| P-F4-01 | 在主会话选中一段文字 | 浮层是单个 pill：「Ask in side chat | Quote」，中间竖线分割 | 手选后观察 |
+| P-F4-02 | 点 Quote | 选中文字进入当前输入框引用块；行为与官方一致 | 点击后检查输入框 |
+| P-F4-03 | 没有 active sidechat 时点 Ask in side chat | 新侧聊 tab 打开；新侧聊输入框出现选中的引用块；源会话输入框不变；不自动发送 | 点击后检查 |
+| P-F4-03b | 已有 active sidechat 时点 Ask in side chat | 不新建侧聊；选中文字直接进入该 active 侧聊输入框 | 切换到一个 sidechat 后点击 |
 | P-F4-04 | Ask 后连续输入并发送 | 引用随第一条消息发出；标题/编号仍按 F1 规则 | 发送后检查 |
 | P-F4-05 | 新侧聊 tab 还未加载完就检查输入框 | 引用最终写入，不丢失 | 观察加载完成后 |
 
@@ -98,7 +99,8 @@
 | **N-S2-05** | 快捷键在无会话/空白会话触发 | 不创建、不报错到全局；blank Session 为 pass；有内容后才 handled | 空白会话 |
 | **N-S2-06** | fixed 快捷键与已注册 fixed/editable binding 冲突 | 注册失败被捕获并记录；插件不崩溃；快捷键不误触发；其余功能可用 | 模拟冲突 |
 | **N-S2-07** | 在 blank/subagent/side 会话选中文字，或只是空选择 | 不出现 Ask sidechat 浮层；不创建侧聊 | 对应会话验证 |
-| **N-S2-08** | Ask 时官方 fork 被拒绝 | 不打开侧聊；记录 warning；Quote text 仍可用；源会话不受影响 | 模拟拒绝 |
+| **N-S2-08** | Ask 时官方 fork 被拒绝（且没有可复用的 active sidechat） | 不打开侧聊；记录 warning；Quote 仍可用；源会话不受影响 | 模拟拒绝 |
+| **N-S2-09** | active tab 是 guide/files 等非 sidechat，或 sidechat contentId 无法解析 | 视为没有 active sidechat，走新建路径；不崩溃 | 切换 active tab 验证 |
 
 ### S3 边界级
 
