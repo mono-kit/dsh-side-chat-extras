@@ -49,6 +49,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   const openResourceIn = vi.fn()
   const ctx = {
     remote: { sidechat: { fork }, session: { rename } },
+    get: (name: string) => name === 'remote.sidechat' ? {} : undefined,
     sessions: {
       list: {
         getSnapshot: () => ({ byId: rows }),

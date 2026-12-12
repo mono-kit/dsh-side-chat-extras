@@ -181,7 +181,8 @@ export function mountSideChatShell(ctx: ClientContext): void {
             key: PLUGIN_ID,
             inject: (sessionId: string) => ({
               open: () => {
-                const hasOfficial = (ctx.remote as { sidechat?: unknown }).sidechat !== undefined;
+                const read = ctx.get.bind(ctx) as (name: string) => unknown;
+                const hasOfficial = read('remote.sidechat') !== undefined;
                 if (hasOfficial) startSideChat(ctx, sessionId, t);
                 else void installOfficialSideChat(ctx, t);
               },

@@ -5,7 +5,11 @@ import { OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat } from '../src/cli
 
 /** Fake Client context exposing only the plugin-manager surface under test. */
 function fakeClient(manager: unknown) {
-  return { remote: { pluginManager: manager }, logger: { warn: vi.fn() } } as never
+  return {
+    remote: { pluginManager: manager },
+    get: (name: string) => name === 'remote.pluginManager' ? manager : undefined,
+    logger: { warn: vi.fn() },
+  } as never
 }
 
 const t = (key: string): string => key
@@ -56,7 +60,7 @@ describe('installOfficialSideChat', () => {
 
   it('does not install when the Remote is already present', async () => {
     const installBundle = vi.fn()
-    await installOfficialSideChat({ remote: { sidechat: {}, pluginManager: { installBundle } } } as never, t)
+    await installOfficialSideChat({ remote: { sidechat: {}, pluginManager: { installBundle } }, get: (name: string) => name === 'remote.sidechat' ? {} : undefined } as never, t)
     expect(installBundle).not.toHaveBeenCalled()
     expect(officialSideChat.getSnapshot().status).toBe('available')
   })

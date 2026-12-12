@@ -38,11 +38,12 @@ const ACTIVATION_WAIT_MS = 4500
  * @returns completion of the installation/activation attempt.
  */
 export async function installOfficialSideChat(ctx: ClientContext, t: (key: string) => string): Promise<void> {
-  if ((ctx.remote as { sidechat?: unknown }).sidechat !== undefined) {
+  const read = ctx.get.bind(ctx) as (name: string) => unknown
+  if (read('remote.sidechat') !== undefined) {
     officialSideChat.markAvailable()
     return
   }
-  const manager = (ctx.remote as { pluginManager?: PluginManagerRemote }).pluginManager
+  const manager = read('remote.pluginManager') as PluginManagerRemote | undefined
   if (manager === undefined) {
     officialSideChat.markFailed(t('installUnavailable'))
     sideChatNotices.show(t('installUnavailable'))
