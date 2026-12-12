@@ -21,8 +21,11 @@
 | F2 | `Command+;` 快捷键 + Start 页卡片快捷键提示 | P0 |
 | F3 | 清理 `src/client/context.ts` 的手写类型 | P0 |
 | F4 | 选中文字弹窗：Quote text + Ask sidechat，引用写入新侧聊输入框 | P1 |
+| F5 | 设置页：Ask 开关、复用 active 侧聊、重置序号记录 | P1 |
+| F6 | 创建/引用失败的用户可见 toast 反馈 | P1 |
+| F7 | 序号账本 Host 持久化，页面刷新后仍补最小空号 | P1 |
 
-非目标（本批不做）：自定义 fork 切点、侧聊结果回流、设置页、发布/市场流程。
+非目标（本批不做）：自定义 fork 切点、侧聊结果回流、发布/市场流程。
 
 ---
 
@@ -197,6 +200,59 @@ Host 半边（`src/index.ts`）：
 - fork 被官方拒绝：不打开侧聊，记录 warning；
 - 子 Session 未在等待窗口内 retain：记录 warning，不阻塞源会话；
 - 新侧聊内容仍在加载：重试写入引用，最多等待 3s。
+
+## F5 设置页面
+
+### F5.1 用户故事
+
+作为用户，我希望在 Settings 里控制侧聊扩展：是否显示 Ask、Ask 是否复用当前侧聊，以及重置序号记录。
+
+### F5.2 行为定义
+
+- 在 Settings 侧栏注册「侧聊扩展」section；
+- `askInSideChat`：关闭后选中文字浮层只保留 Quote text；
+- `reuseActiveSideChat`：关闭后每次 Ask 都新建侧聊，忽略 active sidechat；
+- 「重置序号记录」清空 Host 中的 ordinals 账本；
+- 设置写入 Host profile 配置，页面刷新/DSH 重启后保持；
+- Host 设置不可用时页面显示不可用提示，不伪造保存成功。
+
+### F5.3 实现方案
+
+1. Host `src/index.ts` 导出 schemastery `Config`：`askInSideChat`、`reuseActiveSideChat`、`ordinals`，全部 `.volatile()`；
+2. Host 调用 `settings.configure({ auto: false })`，避免自动表单暴露内部 ordinals；
+3. Client 注册 `settings.section`，通过 `ctx.remote.settings.describe()` 找到本插件 namespace，`mutate` 写字段；
+4. Client 设置 store 作为 Ask 行为、设置页 UI 和序号账本的共享状态。
+
+## F6 失败反馈
+
+### F6.1 行为定义
+
+- 创建侧聊失败（Remote 拒绝、无 started turn、官方插件异常）显示底部 toast；
+- Ask 的 fork 或引用写入失败显示 toast；
+- toast 自动消失，不阻塞操作；错误详情仍写 client logger。
+
+### F6.2 实现
+
+- 增加进程内 notice store；
+- 注册 `shell.overlay` list 槽渲染 toast；
+- `startSideChat`/`askSideChat` 的 catch 和插入失败分支调用 `notice.show()`。
+
+## F7 序号账本 Host 持久化
+
+### F7.1 行为定义
+
+- 打开的 side chat tab 仍按 child id 记录序号；
+- 关闭 tab 后释放序号；
+- 账本不再只存在于 Client 内存，而是写入 Host profile 的插件 Config；
+- 页面刷新后重新加载账本，再创建时补最小空号（例如 1、2、3、4 关掉 2，刷新后新建仍是 2）。
+
+### F7.2 实现
+
+1. Host Config 增加 `ordinals: Record<sourceId, Record<childId, number>>`；
+2. Client 启动时 hydrate settings store，编号读写都经过 store；
+3. 每次 reconcile/assign 后写入 `ordinals` 字段；
+4. 设置页 reset 清空 `ordinals`。
+
 
 ---
 

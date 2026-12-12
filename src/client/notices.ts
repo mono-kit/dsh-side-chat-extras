@@ -1,0 +1,49 @@
+/** One shared, dismissible failure notice rendered through the shell overlay. */
+
+/** One visible notice occurrence. */
+export interface SideChatNotice {
+  /** Monotonic identity so a repeated message restarts the toast timer. */
+  readonly serial: number
+  /** Localized message text. */
+  readonly text: string
+}
+
+/** Tiny observable store for creation/insertion failures. */
+class SideChatNoticeStore {
+  private current: SideChatNotice | null = null
+  private serial = 0
+  private readonly listeners = new Set<() => void>()
+
+  /** Current notice. */
+  readonly getSnapshot = (): SideChatNotice | null => this.current
+
+  /**
+   * Subscribe to notice changes.
+   * @param listener - change callback.
+   * @returns unsubscribe.
+   */
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    return () => { this.listeners.delete(listener) }
+  }
+
+  /**
+   * Show a failure notice.
+   * @param text - localized message.
+   * @returns nothing.
+   */
+  show(text: string): void {
+    this.current = { serial: ++this.serial, text }
+    for (const listener of [...this.listeners]) listener()
+  }
+
+  /** Dismiss the current notice. */
+  dismiss(): void {
+    if (this.current === null) return
+    this.current = null
+    for (const listener of [...this.listeners]) listener()
+  }
+}
+
+/** Process-wide notice store for this bundle. */
+export const sideChatNotices = new SideChatNoticeStore()

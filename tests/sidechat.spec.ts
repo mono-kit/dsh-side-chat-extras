@@ -1,6 +1,8 @@
 /** The creation helper forks through the official Remote, waits for the child listing, and opens the official tab. */
 import { describe, expect, it, vi } from 'vitest'
 import { openNewSideChat, type NewSideChatHost } from '../src/client/sidechat.ts'
+import { sideChatSettings } from '../src/client/settings.ts'
+import { SETTINGS_NAMESPACE } from '../src/settings-shared.ts'
 import {
   OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress,
   type RemoteResult, type SessionsService, type SidechatForkValue,
@@ -210,6 +212,41 @@ describe('openNewSideChat', () => {
     } as unknown as NewSideChatHost
     await openNewSideChat(host, 'source')
     expect(titles).toEqual(['Side chat 2'])
+  })
+
+  it('persists assigned ordinals through the Host settings Remote', async () => {
+    const namespaceValue: Record<string, unknown> = {
+      askInSideChat: true, reuseActiveSideChat: true, ordinals: {},
+    }
+    let revision = 1
+    const mutate = vi.fn(async (_ns: string, ops: readonly { op: 'set'; path: readonly string[]; value: unknown }[]) => {
+      for (const op of ops) {
+        const [head, child] = op.path
+        if (head === undefined) continue
+        if (child === undefined) namespaceValue[head] = op.value
+        else namespaceValue[head] = { ...(namespaceValue[head] as object), [child]: op.value }
+      }
+      revision += 1
+      return { ok: true as const, value: { ns: SETTINGS_NAMESPACE, value: namespaceValue, revision } }
+    })
+    sideChatSettings.attach({
+      describe: async () => ({
+        ok: true as const,
+        value: { namespaces: [{ ns: SETTINGS_NAMESPACE, value: namespaceValue, revision }] },
+      }),
+      mutate,
+    })
+    await sideChatSettings.load()
+    const sessions = fakeSessions(['session-child'])
+    const host = {
+      remote: { sidechat: { fork: vi.fn(async (): Promise<RemoteResult<SidechatForkValue>> => success('session-child')) } },
+      sessions: sessions.service,
+      sidebarRight: { openResourceIn: vi.fn(), tabsIn: () => [] },
+    } as unknown as NewSideChatHost
+    await openNewSideChat(host, 'persist-source')
+    await vi.waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    expect(sideChatSettings.ordinalsFor('persist-source')).toEqual({ 'session-child': 1 })
+    expect(namespaceValue.ordinals).toMatchObject({ 'persist-source': { 'session-child': 1 } })
   })
 
   it('does not block opening when the default title rename fails', async () => {

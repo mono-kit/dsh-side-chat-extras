@@ -6,6 +6,10 @@
 import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, sidechatSessionOf } from '../types.ts';
 import type { ClientContext } from './context.ts';
 import { AskSideChatAction } from './ask.tsx';
+import { SideChatSettingsPage } from './SideChatSettingsPage.tsx';
+import { SideChatToast } from './SideChatToast.tsx';
+import { sideChatNotices } from './notices.ts';
+import { sideChatSettings } from './settings.ts';
 import { SideChatGuide } from './guide.tsx';
 import { SideChatIcon } from './icon.tsx';
 import { NS } from './locales.ts';
@@ -25,6 +29,7 @@ const GUIDE_ORDER = 30;
 function startSideChat(ctx: ClientContext, sessionId: string, t: (key: string) => string): void {
   void openNewSideChat(ctx, sessionId).catch((error: unknown) => {
     ctx.logger?.warn(`side-chat: ${t('openFailed')} (${String(error)})`);
+    sideChatNotices.show(t('createFailed'));
   });
 }
 
@@ -100,14 +105,18 @@ async function insertSideChatQuote(ctx: ClientContext, childId: string, text: st
  * @returns completion after the insertion attempt.
  */
 async function askSideChat(ctx: ClientContext, sourceId: string, text: string): Promise<void> {
+  const preferences = sideChatSettings.getSnapshot().values
+  if (!preferences.askInSideChat) return
   try {
-    const active = activeSideChatId(ctx)
+    const active = preferences.reuseActiveSideChat ? activeSideChatId(ctx) : undefined
     const childId = active ?? await openNewSideChat(ctx, sourceId)
     if (!await insertSideChatQuote(ctx, childId, text)) {
       ctx.logger?.warn('side-chat: could not insert the quote into the side chat')
+      sideChatNotices.show(ctx.locale.bind(NS)('askFailed'))
     }
   } catch (error) {
     ctx.logger?.warn(`side-chat: ${String(error)}`)
+    sideChatNotices.show(ctx.locale.bind(NS)('askFailed'))
   }
 }
 
@@ -118,6 +127,36 @@ async function askSideChat(ctx: ClientContext, sourceId: string, text: string): 
  */
 export function mountSideChatExtras(ctx: ClientContext): void {
   const t = ctx.locale.bind(NS);
+  sideChatSettings.attach(ctx.remote.settings);
+
+  ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section',
+    id: 'side-chat-extras',
+    order: 60,
+    label: () => t('settingsTitle'),
+    inject: () => ({
+      store: sideChatSettings,
+      copy: {
+        title: t('settingsTitle'),
+        intro: t('settingsIntro'),
+        askEnabled: t('askEnabled'),
+        askHint: t('askHint'),
+        reuseActive: t('reuseActive'),
+        reuseHint: t('reuseActiveHint'),
+        ordinalsTitle: t('ordinalsTitle'),
+        ordinalsHint: t('ordinalsHint'),
+        resetOrdinals: t('resetOrdinals'),
+        unavailable: t('settingsUnavailable'),
+        saveFailed: t('saveFailed'),
+        close: t('close'),
+      },
+    }),
+  }, SideChatSettingsPage)), 'side-chat: settings page');
+
+  ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+    name: 'shell.overlay',
+    id: 'side-chat-extras.toast',
+  }, SideChatToast)), 'side-chat: failure toast');
 
   ctx.effect(
     () =>
@@ -160,6 +199,7 @@ export function mountSideChatExtras(ctx: ClientContext): void {
     id: 'sidechat.ask',
     onInteraction(request) {
       if (request.trigger !== 'selection' || request.readText() === null) return;
+      if (!sideChatSettings.getSnapshot().values.askInSideChat) return;
       const binding = ctx.sessions.binding(request.sessionId);
       if (binding === undefined) return;
       const session = binding.session.getSnapshot();
@@ -184,6 +224,7 @@ export function mountSideChatExtras(ctx: ClientContext): void {
               quoteLabel: t('quoteText'),
               askLabel: t('askSideChat'),
               canAsk: row !== undefined && !row.blank && row.origin !== 'subagent' && row.origin !== 'side',
+              settings: sideChatSettings,
               ask: (text: string) => askSideChat(ctx, sessionId, text),
             };
           },

@@ -5,6 +5,7 @@ import {
   type SessionRemote, type SessionsService, type SideChatRemote, type SidechatForkRequest,
 } from '../types.ts'
 import { nextSideChatOrdinal, reconcileSideChatOrdinals } from './title.ts'
+import { sideChatSettings } from './settings.ts'
 import { sideChatTitleForIndex } from '../title.ts'
 
 /** The context surfaces used to start one side conversation. */
@@ -47,6 +48,34 @@ function ordinalLedger(host: NewSideChatHost, sourceId: string): Map<string, num
   return ledger
 }
 
+/** Read the source's ordinal ledger, preferring the Host-backed settings mirror. */
+function readOrdinalLedger(host: NewSideChatHost, sourceId: string): Map<string, number> {
+  if (sideChatSettings.isAttached) {
+    return new Map(Object.entries(sideChatSettings.ordinalsFor(sourceId)))
+  }
+  return new Map(ordinalLedger(host, sourceId))
+}
+
+/** Persist the pruned ordinal ledger for one source. */
+function persistOrdinalLedger(host: NewSideChatHost, sourceId: string, ordinals: ReadonlyMap<string, number>): void {
+  if (sideChatSettings.isAttached) {
+    sideChatSettings.setSourceOrdinals(sourceId, Object.fromEntries(ordinals))
+    return
+  }
+  const ledger = ordinalLedger(host, sourceId)
+  ledger.clear()
+  for (const [id, value] of ordinals) ledger.set(id, value)
+}
+
+/** Persist one newly assigned child ordinal. */
+function persistOrdinal(host: NewSideChatHost, sourceId: string, childId: string, ordinal: number): void {
+  if (sideChatSettings.isAttached) {
+    sideChatSettings.setOrdinal(sourceId, childId, ordinal)
+    return
+  }
+  ordinalLedger(host, sourceId).set(childId, ordinal)
+}
+
 /**
  * Reconcile open-tab ordinals and reserve the next free one.
  * @param host - host context with the right-Sidebar navigation.
@@ -54,15 +83,14 @@ function ordinalLedger(host: NewSideChatHost, sourceId: string): Map<string, num
  * @returns the reserved ordinal and its default title.
  */
 function planDefaultTitle(host: NewSideChatHost, sourceId: string): { ordinal: number; title: string } {
-  const ledger = ordinalLedger(host, sourceId)
+  const ledger = readOrdinalLedger(host, sourceId)
   const byId = host.sessions.list.getSnapshot().byId
   const openIds = openSideChatIds(host, sourceId)
   const ordinals = reconcileSideChatOrdinals(openIds, ledger, id => {
     const summary = byId[id] as { title?: string; displayTitle?: string } | undefined
     return summary?.title ?? summary?.displayTitle ?? assignedTitles.get(id)
   })
-  ledger.clear()
-  for (const [id, value] of ordinals) ledger.set(id, value)
+  persistOrdinalLedger(host, sourceId, ordinals)
   const ordinal = nextSideChatOrdinal(ordinals)
   return { ordinal, title: sideChatTitleForIndex(ordinal) }
 }
@@ -129,7 +157,7 @@ function listed(sessions: SessionsService, childId: string): Promise<void> {
  * @returns resolves after the rename attempt.
  */
 async function renameDefault(host: NewSideChatHost, sourceId: string, childId: string, ordinal: number, title: string): Promise<void> {
-  ordinalLedger(host, sourceId).set(childId, ordinal)
+  persistOrdinal(host, sourceId, childId, ordinal)
   const session = host.remote.session
   if (session === undefined) return
   try {

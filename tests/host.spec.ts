@@ -1,6 +1,6 @@
 /** Host half: refresh default-titled side chats after their first user message. */
 import { describe, expect, it, vi } from 'vitest'
-import { apply } from '../src/index.ts'
+import { apply, Config } from '../src/index.ts'
 
 type HostContext = Parameters<typeof apply>[0]
 
@@ -18,6 +18,7 @@ function fakeHost(title: { title: string; source: { kind: string } } | undefined
   let current = title
   const ctx = {
     sessionTitle: { get: () => current, refresh },
+    get: () => undefined,
     logger: { warn },
     on: (_event: string, listener: (session: { id: string; header: { origin?: string } }, event: { type: string }) => void) => {
       listeners.push(listener)
@@ -33,6 +34,15 @@ function fakeHost(title: { title: string; source: { kind: string } } | undefined
     setTitle: (next) => { current = next },
   }
 }
+
+describe('side chat Host config', () => {
+  it('defaults both settings live and starts with an empty ordinal ledger', () => {
+    const config = Config({})
+    expect(config.askInSideChat.get()).toBe(true)
+    expect(config.reuseActiveSideChat.get()).toBe(true)
+    expect(config.ordinals.get()).toEqual({})
+  })
+})
 
 describe('side chat auto title host half', () => {
   it('refreshes a default-titled side chat once after its first user message', async () => {

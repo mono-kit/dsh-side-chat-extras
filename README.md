@@ -4,8 +4,7 @@
 官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 新开一个侧边对话（可同时开多个）。
 本仓库是官方插件的增强层（extras），不是官方实现本身。
 
-> **状态：M2。** 已完成 Start 页入口、快捷键，以及选中文字弹窗的
-> 「Quote text + Ask sidechat」。
+> **状态：M3。** 已完成 Start 页入口、快捷键、选中文字 Ask、设置页、失败提示和 Host 侧序号持久化。
 > 早期整体方案见[飞书设计文档](https://my.feishu.cn/docx/S0IodNi4Xo3TdZxzFwtcgKUGn3d)。
 
 ## 与官方插件的关系
@@ -76,6 +75,9 @@ Host 半边监听 `session/event`，在 side chat 的首条用户消息后解除
 - `Command+;`（macOS；其他平台为 `Ctrl+;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；属于只读 fixed 快捷键；
 - 新侧聊默认标题 `Side chat` / `Side chat 2`…（每个打开的 side chat tab 占一个序号，新 tab 补最小空号；关闭后释放，有内容也占号），首条用户消息后按官方 session title 自动命名；
 - 每次点击/快捷键都从当时的最新事件 fork 一个独立分支；
+- 设置页「侧聊扩展」：Ask 开关、复用 active 侧聊开关、重置序号记录；配置写入 Host profile；
+- 创建/引用失败会显示底部 toast；
+- 序号账本保存在 Host profile 配置中，页面刷新后继续补最小空号；
 - 选中主会话文字后，弹窗是单个 pill：「Quote text | Ask in side chat」：
   - Quote text 保持官方行为、排在前面；
   - Ask in side chat 优先把选中文字作为引用写入**当前 active 的侧聊输入框**；没有 active 侧聊时才新开一个；不自动发送；
@@ -98,12 +100,12 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 - [需求拆解](docs/requirements.md)
 - [验收测试](docs/acceptance.md)
 
-## M2：Ask sidechat
+## M3：设置、失败提示与 Host 持久化
 
-- 接管 `conversation.chat.text-interaction` 的 `quote` 槽位（priority -1），渲染
-  「Quote text + Ask sidechat」两个按钮；
-- Ask 时 fork 当前主会话，等新侧聊 tab retain 子 Session 后，通过
-  `ctx.conversation.input.for(binding.ctx).insertQuote(text)` 写入引用；不自动发送。
+- 设置页注册 `settings.section`，读写本插件 entry 的 Host Config；
+- `askInSideChat` 控制选中浮层是否显示 Ask；`reuseActiveSideChat` 控制是否优先复用 active 侧聊；
+- 创建/引用失败通过 `shell.overlay` toast 提示；
+- `ordinals` 账本作为 Host Config 字段保存，客户端通过 `remote.settings` 读写，页面刷新后继续使用。
 
 ## 官方类型生成
 

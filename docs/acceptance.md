@@ -76,6 +76,20 @@
 | P-F4-04 | Ask 后连续输入并发送 | 引用随第一条消息发出；标题/编号仍按 F1 规则 | 发送后检查 |
 | P-F4-05 | 新侧聊 tab 还未加载完就检查输入框 | 引用最终写入，不丢失 | 观察加载完成后 |
 
+### P-F5/P-F6/P-F7 设置、失败反馈与持久化
+
+| ID | 前置/步骤 | 期望 | 验证方式 |
+|---|---|---|---|
+| P-F5-01 | 打开 Settings | 侧边栏出现「侧聊扩展」section | 打开设置页 |
+| P-F5-02 | 关闭 Ask in side chat 开关 | 选中文字的浮层不再显示 Ask，仅保留 Quote text | 切开关后选中文字 |
+| P-F5-03 | 关闭「复用 active 侧聊」 | 即使右侧栏 active 一个 sidechat，Ask 仍新建侧聊 | 切开关后验证 |
+| P-F5-04 | 点「重置序号记录」 | 账本清空；下一次创建从最小空号开始 | 点击后创建 |
+| P-F5-05 | 修改设置后刷新页面 | 开关值保持 | 刷新后检查 |
+| P-F6-01 | 在无 started turn 的主会话点 Side chat 卡片 | 底部出现创建失败 toast，自动消失 | 空白会话验证 |
+| P-F6-02 | Ask 后引用写入失败或 fork 失败 | 出现 Ask 失败 toast，不崩溃 | 模拟失败 |
+| P-F7-01 | 打开 1、2、3、4 后关闭 2，刷新页面再创建 | 新侧聊为 `Side chat 2` | 刷新后创建 |
+| P-F7-02 | 刷新前已有的内容/自动改名 sidechat 仍计入账本 | 新侧聊继续使用最小空号 | 发消息后刷新创建 |
+
 ## 4. 反向用例（Negative，按危险等级从高到低）
 
 ### S1 危险级（必须全部通过）
@@ -102,6 +116,9 @@
 | **N-S2-07** | 在 blank/subagent/side 会话选中文字，或只是空选择 | 不出现 Ask sidechat 浮层；不创建侧聊 | 对应会话验证 |
 | **N-S2-08** | Ask 时官方 fork 被拒绝（且没有可复用的 active sidechat） | 不打开侧聊；记录 warning；Quote 仍可用；源会话不受影响 | 模拟拒绝 |
 | **N-S2-09** | active tab 是 guide/files 等非 sidechat，或 sidechat contentId 无法解析 | 视为没有 active sidechat，走新建路径；不崩溃 | 切换 active tab 验证 |
+| **N-S2-10** | Host settings namespace 不可用 | 设置页显示不可用提示；Ask/创建仍可用；不谎报保存 | 禁用 settings Remote |
+| **N-S2-11** | 设置写入 revision 冲突 | 页面显示保存失败并重新读取；不覆盖他人修改 | 构造 revision 冲突 |
+| **N-S2-12** | fork/引用失败 | 显示 toast；不产生幽灵侧聊；批量重试不风暴 | 模拟失败 |
 
 ### S3 边界级
 
@@ -139,6 +156,8 @@
 | N-S1-04、N-S2-06、N-S3-04/05 | `tests/mount.spec.ts`（fixed keydown 匹配、modal/region/blank 分支、注册冲突捕获、keycaps） |
 | P-F3-01~04 | 静态检查脚本/CI（grep + `check:types`）；`types/index.d.ts` 由生成器产出 |
 | P-F4-01~05、N-S2-07/08、N-S3-10 | `tests/mount.spec.ts`（interaction/slot 注册、Ask 后引用写入）+ 手工 UI 验证 |
+| P-F5-01~05、N-S2-10/11 | `tests/settings.spec.ts`（describe 投影、mutate、namespace unavailable）+ 手工设置页 |
+| P-F6/F7、N-S2-12 | `tests/sidechat.spec.ts`（Host 账本写入）+ 手工刷新验证 |
 
 手工验收需在 Web + Desktop（macOS 优先）各跑一遍 P-F1/P-F2 主路径与 S1 用例。
 

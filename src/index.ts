@@ -7,8 +7,29 @@
  * otherwise pinned, which would keep automatic naming from ever running.
  */
 
-import type { Context } from '../types'
+import Schema from '@deepseek-ai/schemastery'
+import type { Context, Volatile } from '../types'
 import { SIDE_CHAT_TITLE_PATTERN } from './title.ts'
+
+/** Ordinal ledger persisted per source Session in this plugin's profile config. */
+export type SideChatOrdinals = Record<string, Record<string, number>>
+
+/** Live preferences and the internal ordinal ledger stored by the settings page. */
+export interface Config {
+  /** Offer Ask in side chat in the text selection surface. */
+  readonly askInSideChat: Volatile<boolean>
+  /** Reuse the active sidechat instead of forking when asking. */
+  readonly reuseActiveSideChat: Volatile<boolean>
+  /** Child Session ordinal ledger, keyed by source Session then child Session. */
+  readonly ordinals: Volatile<SideChatOrdinals>
+}
+
+/** Profile configuration form; every field is live so Settings writes need no restart. */
+export const Config = Schema.object({
+  askInSideChat: Schema.boolean().default(true).volatile(),
+  reuseActiveSideChat: Schema.boolean().default(true).volatile(),
+  ordinals: Schema.dict(Schema.dict(Schema.number().min(1))).default({}).volatile(),
+})
 
 /** Services required before the Host half runs. */
 export const inject = ['sessionTitle']
@@ -18,7 +39,13 @@ export const inject = ['sessionTitle']
  * title provider can name it, then stop watching that Session.
  * @param ctx - Host context carrying the title service and event bus.
  */
-export function apply(ctx: Context): void {
+export function apply(ctx: Context, _config?: Config): void {
+  // This bundle ships its own settings page; suppress the generic form that
+  // would otherwise include the internal ordinal ledger.
+  const settings = ctx.get('settings')
+  if (settings !== undefined) {
+    ctx.effect(() => settings.configure({ auto: false }), 'side-chat-extras: custom settings page')
+  }
   const refreshed = new Set<string>()
   const withUserMessage = new Set<string>()
   ctx.effect(() => ctx.on('session/event', (session, event) => {

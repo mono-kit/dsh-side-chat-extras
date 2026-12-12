@@ -209,6 +209,13 @@ describe('mountSideChatExtras', () => {
     expect(insertQuote).toHaveBeenCalledWith('quoted text')
   })
 
+  it('registers the settings section and the failure toast', () => {
+    const { ctx, slotOptions } = fakeClient()
+    mountSideChatExtras(ctx)
+    expect(slotOptions.some(slot => slot.name === 'settings.section' && slot.id === 'side-chat-extras')).toBe(true)
+    expect(slotOptions.some(slot => slot.name === 'shell.overlay' && slot.id === 'side-chat-extras.toast')).toBe(true)
+  })
+
   it('only offers Ask from main conversations, not from a side chat', () => {
     const { ctx, slotOptions, rows } = fakeClient()
     rows['session-side'] = { blank: false, origin: 'side' }

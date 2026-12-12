@@ -92,6 +92,35 @@
       "files": [
         "lib/types/client/index.d.ts"
       ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-api-settings-controller",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/index.d.ts",
+        "lib/typert.remote-client.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-settings",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-client-ui-layout",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/client/index.d.ts"
+      ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-settings",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/types/index.d.ts"
+      ]
     }
   ]
 }
