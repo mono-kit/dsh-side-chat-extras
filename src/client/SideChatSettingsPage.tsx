@@ -1,5 +1,6 @@
 /** Side chat preferences embedded in General → Interaction. */
 import { useSyncExternalStore, type ReactElement } from 'react';
+import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import css from './guide.module.css';
 import type { SideChatSettingsStore, SideChatSettingsSnapshot } from './settings.ts';
 
@@ -9,9 +10,6 @@ export interface SideChatSettingsCopy {
   readonly askHint: string
   readonly reuseActive: string
   readonly reuseHint: string
-  readonly ordinalsTitle: string
-  readonly ordinalsHint: string
-  readonly resetOrdinals: string
   readonly unavailable: string
   readonly saveFailed: string
 }
@@ -49,18 +47,6 @@ export function SideChatSettingsPage({ store, copy }: SideChatSettingsPageProps)
         hint={copy.reuseHint}
         onChange={value => { toggle('reuseActiveSideChat', value); }}
       />
-      <div className={css.generalSubsection}>
-        <div className={css.settingsText}>
-          <span className={css.settingsLabel}>{copy.ordinalsTitle}</span>
-          <span className={css.settingsHint}>{copy.ordinalsHint}</span>
-        </div>
-        <div className={css.settingsActions}>
-          <button type='button' className={css.settingsButton} disabled={!writable}
-            onClick={() => { store.resetOrdinals(); }}>
-            {copy.resetOrdinals}
-          </button>
-        </div>
-      </div>
       {snapshot.status === 'unavailable' && <p className={css.settingsNotice}>{copy.unavailable}</p>}
       {snapshot.error !== null && (
         <p className={css.settingsError} role='alert'>{copy.saveFailed}: {snapshot.error}</p>
@@ -80,14 +66,13 @@ function SettingRow({
   readonly onChange: (value: boolean) => void
 }): ReactElement {
   return (
-    <label className={css.settingsRow}>
-      <input type='checkbox' className={css.settingsCheckbox} checked={checked} disabled={disabled}
-        onChange={event => { onChange(event.currentTarget.checked); }} />
-      <span className={css.settingsText}>
+    <div className={css.generalRow}>
+      <div className={css.settingsText}>
         <span className={css.settingsLabel}>{label}</span>
         <span className={css.settingsHint}>{hint}</span>
-      </span>
-    </label>
+      </div>
+      <Switch checked={checked} disabled={disabled} label={label} onChange={onChange} />
+    </div>
   );
 }
 

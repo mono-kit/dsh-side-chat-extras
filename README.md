@@ -75,7 +75,7 @@ Host 半边监听 `session/event`，在 side chat 的首条用户消息后解除
 - `Command+;`（macOS；其他平台为 `Ctrl+;`）从当前**有内容**的主会话新开侧聊；空白会话不触发；属于只读 fixed 快捷键；
 - 新侧聊默认标题 `Side chat` / `Side chat 2`…（每个打开的 side chat tab 占一个序号，新 tab 补最小空号；关闭后释放，有内容也占号），首条用户消息后按官方 session title 自动命名；
 - 每次点击/快捷键都从当时的最新事件 fork 一个独立分支；
-- General → Interaction 里的「侧聊扩展」设置项：Ask 开关、复用 active 侧聊开关、重置序号记录；配置写入 Host profile；
+- General → Interaction 里的「侧聊扩展」设置项：Ask 开关、复用 active 侧聊开关（switch 样式，右侧对齐）；配置写入 Host profile；
 - 创建/引用失败会显示底部 toast；
 - 序号账本保存在 Host profile 配置中，页面刷新后继续补最小空号；
 - 选中主会话文字后，弹窗是单个 pill：「Quote text | Ask in side chat」：

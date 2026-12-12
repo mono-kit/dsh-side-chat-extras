@@ -18,9 +18,6 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly reuseActive: string
   readonly reuseActiveHint: string
   readonly reuseHint: string
-  readonly ordinalsTitle: string
-  readonly ordinalsHint: string
-  readonly resetOrdinals: string
   readonly settingsUnavailable: string
   readonly saveFailed: string
   readonly createFailed: string
@@ -43,9 +40,6 @@ export const zh: Dictionary = {
   reuseActive: 'Ask 时优先复用当前 active 的侧聊',
   reuseActiveHint: '关闭后每次 Ask 都会新建侧聊。',
   reuseHint: '关闭后每次 Ask 都会新建一个侧聊。',
-  ordinalsTitle: '侧聊序号记录',
-  ordinalsHint: '序号保存在 Host profile 中，刷新页面后仍会补最小空号。',
-  resetOrdinals: '重置序号记录',
   settingsUnavailable: 'Host 设置服务当前不可用；修改只能保存在当前页面。',
   saveFailed: '设置保存失败',
   createFailed: '无法创建侧边对话，请稍后再试。',
@@ -68,9 +62,6 @@ export const en: Dictionary = {
   reuseActive: 'Reuse the active side chat when asking',
   reuseActiveHint: 'When off, every Ask forks a new side chat.',
   reuseHint: 'When off, every Ask forks a new side chat.',
-  ordinalsTitle: 'Side chat numbering',
-  ordinalsHint: 'The ordinal ledger is stored in the Host profile and survives a page refresh.',
-  resetOrdinals: 'Reset numbering',
   settingsUnavailable: 'Host settings are unavailable; changes stay in this page only.',
   saveFailed: 'Could not save settings',
   createFailed: 'Could not create a side chat. Try again.',

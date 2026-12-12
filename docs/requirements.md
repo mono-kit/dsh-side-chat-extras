@@ -21,7 +21,7 @@
 | F2 | `Command+;` 快捷键 + Start 页卡片快捷键提示 | P0 |
 | F3 | 清理 `src/client/context.ts` 的手写类型 | P0 |
 | F4 | 选中文字弹窗：Quote text + Ask sidechat，引用写入新侧聊输入框 | P1 |
-| F5 | 设置页：Ask 开关、复用 active 侧聊、重置序号记录 | P1 |
+| F5 | 设置页：Ask 开关、复用 active 侧聊（General → Interaction） | P1 |
 | F6 | 创建/引用失败的用户可见 toast 反馈 | P1 |
 | F7 | 序号账本 Host 持久化，页面刷新后仍补最小空号 | P1 |
 
@@ -212,7 +212,7 @@ Host 半边（`src/index.ts`）：
 - 在 General → Interaction 分组注册「侧聊扩展」设置项；
 - `askInSideChat`：关闭后选中文字浮层只保留 Quote text；
 - `reuseActiveSideChat`：关闭后每次 Ask 都新建侧聊，忽略 active sidechat；
-- 「重置序号记录」清空 Host 中的 ordinals 账本；
+- 两个开关使用与 General 交互设置一致的 switch 布局（文字在左、开关在右）；
 - 设置写入 Host profile 配置，页面刷新/DSH 重启后保持；
 - Host 设置不可用时页面显示不可用提示，不伪造保存成功。
 

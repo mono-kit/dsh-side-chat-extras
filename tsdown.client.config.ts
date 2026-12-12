@@ -21,6 +21,6 @@ export default defineConfig({
   dts: false,
   sourcemap: false,
   outExtensions: () => ({ js: '.js' }),
-  deps: { neverBundle: [/^react(\/|$)/, /^react-dom(\/|$)/] },
+  deps: { neverBundle: [/^react(\/|$)/, /^react-dom(\/|$)/, '@deepseek-ai/dsh-client-ui-primitives/client'] },
   plugins: [cssModules({ id: ID })],
 })
