@@ -1,5 +1,5 @@
 {
-  "name": "@local/dsh-side-chat-extras",
+  "name": "@mono-kit/dsh-side-chat-extras",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -10,7 +10,7 @@
 import { defineConfig } from 'tsdown'
 import { cssModules } from './tsdown.css-modules.ts'
 
-const ID = '@local/dsh-side-chat-extras'
+const ID = '@mono-kit/dsh-side-chat-extras'
 
 export default defineConfig({
   entry: { client: 'src/client/index.ts' },
