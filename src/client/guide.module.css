@@ -308,3 +308,21 @@
   line-height: 20px;
   transform: translateX(-50%);
 }
+
+/* General → Interaction item: compact plugin preferences. */
+.generalSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.generalSubsection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--dsw-alias-border-l4);
+}

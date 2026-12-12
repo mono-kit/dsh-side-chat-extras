@@ -80,7 +80,7 @@
 
 | ID | 前置/步骤 | 期望 | 验证方式 |
 |---|---|---|---|
-| P-F5-01 | 打开 Settings | 侧边栏出现「侧聊扩展」section | 打开设置页 |
+| P-F5-01 | 打开 Settings → General | Interaction 分组末尾出现「侧聊扩展」设置项 | 打开 General 检查 |
 | P-F5-02 | 关闭 Ask in side chat 开关 | 选中文字的浮层不再显示 Ask，仅保留 Quote text | 切开关后选中文字 |
 | P-F5-03 | 关闭「复用 active 侧聊」 | 即使右侧栏 active 一个 sidechat，Ask 仍新建侧聊 | 切开关后验证 |
 | P-F5-04 | 点「重置序号记录」 | 账本清空；下一次创建从最小空号开始 | 点击后创建 |
@@ -156,7 +156,7 @@
 | N-S1-04、N-S2-06、N-S3-04/05 | `tests/mount.spec.ts`（fixed keydown 匹配、modal/region/blank 分支、注册冲突捕获、keycaps） |
 | P-F3-01~04 | 静态检查脚本/CI（grep + `check:types`）；`types/index.d.ts` 由生成器产出 |
 | P-F4-01~05、N-S2-07/08、N-S3-10 | `tests/mount.spec.ts`（interaction/slot 注册、Ask 后引用写入）+ 手工 UI 验证 |
-| P-F5-01~05、N-S2-10/11 | `tests/settings.spec.ts`（describe 投影、mutate、namespace unavailable）+ 手工设置页 |
+| P-F5-01~05、N-S2-10/11 | `tests/settings.spec.ts`（describe 投影、mutate、namespace unavailable）+ 手工 General 页验证 |
 | P-F6/F7、N-S2-12 | `tests/sidechat.spec.ts`（Host 账本写入）+ 手工刷新验证 |
 
 手工验收需在 Web + Desktop（macOS 优先）各跑一遍 P-F1/P-F2 主路径与 S1 用例。

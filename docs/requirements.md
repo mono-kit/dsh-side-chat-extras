@@ -209,7 +209,7 @@ Host 半边（`src/index.ts`）：
 
 ### F5.2 行为定义
 
-- 在 Settings 侧栏注册「侧聊扩展」section；
+- 在 General → Interaction 分组注册「侧聊扩展」设置项；
 - `askInSideChat`：关闭后选中文字浮层只保留 Quote text；
 - `reuseActiveSideChat`：关闭后每次 Ask 都新建侧聊，忽略 active sidechat；
 - 「重置序号记录」清空 Host 中的 ordinals 账本；
@@ -220,7 +220,7 @@ Host 半边（`src/index.ts`）：
 
 1. Host `src/index.ts` 导出 schemastery `Config`：`askInSideChat`、`reuseActiveSideChat`、`ordinals`，全部 `.volatile()`；
 2. Host 调用 `settings.configure({ auto: false })`，避免自动表单暴露内部 ordinals；
-3. Client 注册 `settings.section`，通过 `ctx.remote.settings.describe()` 找到本插件 namespace，`mutate` 写字段；
+3. Client 注册 `settings.general.group.interaction.item`，通过 `ctx.remote.settings.describe()` 找到本插件 namespace，`mutate` 写字段；
 4. Client 设置 store 作为 Ask 行为、设置页 UI 和序号账本的共享状态。
 
 ## F6 失败反馈

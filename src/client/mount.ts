@@ -129,16 +129,14 @@ export function mountSideChatExtras(ctx: ClientContext): void {
   const t = ctx.locale.bind(NS);
   sideChatSettings.attach(ctx.remote.settings);
 
-  ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
-    name: 'settings.section',
+  ctx.effect(() => ctx.slots.inject('settings.general.group.interaction.item', () => ctx.slots.register({
+    name: 'settings.general.group.interaction.item',
     id: 'side-chat-extras',
-    order: 60,
+    order: 100,
     label: () => t('settingsTitle'),
     inject: () => ({
       store: sideChatSettings,
       copy: {
-        title: t('settingsTitle'),
-        intro: t('settingsIntro'),
         askEnabled: t('askEnabled'),
         askHint: t('askHint'),
         reuseActive: t('reuseActive'),
@@ -148,10 +146,9 @@ export function mountSideChatExtras(ctx: ClientContext): void {
         resetOrdinals: t('resetOrdinals'),
         unavailable: t('settingsUnavailable'),
         saveFailed: t('saveFailed'),
-        close: t('close'),
       },
     }),
-  }, SideChatSettingsPage)), 'side-chat: settings page');
+  }, SideChatSettingsPage)), 'side-chat: General interaction settings');
 
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',
