@@ -39,6 +39,33 @@ describe('installOfficialSideChat', () => {
     expect(officialSideChat.getSnapshot().status).toBe('installed')
   })
 
+  it('pins a bare catalog spec to the catalog version', async () => {
+    const installBundle = vi.fn(async (_spec: string, _options: object) => ({ ok: true as const, value: { application: 'applied' } }))
+    await installOfficialSideChat(fakeClient({
+      listBundles: async () => ({
+        ok: true as const,
+        value: [{
+          name: OFFICIAL_PACKAGE, installed: false, enabled: false,
+          installTarget: { spec: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION },
+        }],
+      }),
+      installBundle,
+    }), t)
+    expect(installBundle.mock.calls[0]?.[0]).toBe(`${OFFICIAL_PACKAGE}@${OFFICIAL_VERSION}`)
+  })
+
+  it('reports a failed application instead of marking it installed', async () => {
+    const installBundle = vi.fn(async () => ({
+      ok: true as const,
+      value: { application: 'failed' as const, error: { message: 'registry mismatch' } },
+    }))
+    await installOfficialSideChat(fakeClient({
+      listBundles: async () => ({ ok: true as const, value: [{ name: OFFICIAL_PACKAGE, installed: false, enabled: false }] }),
+      installBundle,
+    }), t)
+    expect(officialSideChat.getSnapshot()).toMatchObject({ status: 'failed', error: 'registry mismatch' })
+  })
+
   it('enables an installed but disabled bundle without reinstalling', async () => {
     const installBundle = vi.fn()
     const setBundleEnabled = vi.fn(async () => ({ ok: true as const, value: {} }))

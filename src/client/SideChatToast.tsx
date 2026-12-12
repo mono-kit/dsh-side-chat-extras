@@ -11,13 +11,18 @@ export function SideChatToast(): ReactElement | null {
   const notice = useSyncExternalStore(sideChatNotices.subscribe, sideChatNotices.getSnapshot);
   useEffect(() => {
     if (notice === null) return;
-    const timer = window.setTimeout(() => { sideChatNotices.dismiss(); }, 4200);
+    const timer = window.setTimeout(() => { sideChatNotices.dismiss(); }, notice.action === undefined ? 4200 : 9000);
     return () => { window.clearTimeout(timer); };
   }, [notice]);
   if (notice === null) return null;
   return (
-    <div key={notice.serial} className={css.sideChatToast} role='status' aria-live='polite'>
-      {notice.text}
+    <div key={notice.serial} className={css.sideChatToast} role='alert' aria-live='assertive'>
+      <span className={css.sideChatToastText}>{notice.text}</span>
+      {notice.action === undefined ? null : (
+        <button type='button' className={css.sideChatToastAction} onClick={() => { notice.action?.onClick(); }}>
+          {notice.action.label}
+        </button>
+      )}
     </div>
   );
 }

@@ -28,7 +28,10 @@ declare const classes: {
   readonly settingsSubtitle: string
   readonly settingsText: string
   readonly settingsTitle: string
+  readonly "side-chat-toast-in": string
   readonly sideChatToast: string
+  readonly sideChatToastAction: string
+  readonly sideChatToastText: string
   readonly text: string
   readonly title: string
 }

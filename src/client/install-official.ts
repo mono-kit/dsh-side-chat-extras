@@ -8,11 +8,18 @@ import {
 /** Minimal Host plugin-manager surface used by the fallback card. */
 interface PluginManagerRemote {
   listBundles(): Promise<Envelope<readonly BundleInfo[]>>
-  setBundleEnabled(name: string, enabled: boolean): Promise<Envelope<{ readonly application?: string }>>
+  setBundleEnabled(name: string, enabled: boolean): Promise<Envelope<ChangeOutcome>>
   installBundle(spec: string, options: {
     readonly expected: { readonly name: string; readonly version: string }
     readonly enabled: boolean
-  }): Promise<Envelope<{ readonly application?: string }>>
+  }): Promise<Envelope<ChangeOutcome>>
+}
+
+/** Outcome fields this action reads from every change request. */
+interface ChangeOutcome {
+  readonly application?: 'applied' | 'restart-required' | 'overridden' | 'failed' | 'cancelled'
+  readonly changed?: boolean
+  readonly error?: { readonly message?: string }
 }
 
 /** Remote result envelope. */
@@ -29,6 +36,23 @@ interface BundleInfo {
 
 /** Wait this long for the official client Remote after a successful change. */
 const ACTIVATION_WAIT_MS = 4500
+
+/** Throw when a change was accepted as a request but failed to apply. */
+function assertApplied(change: ChangeOutcome, fallback: string): boolean {
+  const { application } = change
+  if (application === 'failed' || application === 'overridden' || application === 'cancelled') {
+    throw new Error(change.error?.message ?? fallback)
+  }
+  return application === 'restart-required'
+}
+
+/** Build a registry spec pinned to the catalog version; preseve local/git specs. */
+function installSpecOf(bundle: BundleInfo | undefined, version: string): string {
+  const raw = bundle?.installTarget?.spec ?? OFFICIAL_PACKAGE
+  if (raw === OFFICIAL_PACKAGE) return `${OFFICIAL_PACKAGE}@${version}`
+  if (raw.startsWith(`${OFFICIAL_PACKAGE}@`)) return raw
+  return raw
+}
 
 /**
  * Install or enable the official side-chat bundle after the user clicks the
@@ -49,6 +73,7 @@ export async function installOfficialSideChat(ctx: ClientContext, t: (key: strin
     sideChatNotices.show(t('installUnavailable'))
     return
   }
+  sideChatNotices.dismiss()
   officialSideChat.beginInstall()
   try {
     const listed = await manager.listBundles()
@@ -63,18 +88,20 @@ export async function installOfficialSideChat(ctx: ClientContext, t: (key: strin
       // whose Remote failed to activate.
       const enabled = await manager.setBundleEnabled(OFFICIAL_PACKAGE, true)
       if (!enabled.ok) throw new Error(enabled.error.message)
+      const restart = assertApplied(enabled.value, t('installFailed'))
       message = bundle.enabled
         ? t('installAlreadyEnabled')
-        : enabled.value.application === 'restart-required' ? t('installRestart') : t('installSuccess')
+        : restart ? t('installRestart') : t('installSuccess')
     } else {
-      const spec = bundle?.installTarget?.spec ?? OFFICIAL_PACKAGE
       const version = bundle?.installTarget?.version ?? OFFICIAL_VERSION
+      const spec = installSpecOf(bundle, version)
       const result = await manager.installBundle(spec, {
         expected: { name: OFFICIAL_PACKAGE, version },
         enabled: true,
       })
       if (!result.ok) throw new Error(result.error.message)
-      message = result.value.application === 'restart-required' ? t('installRestart') : t('installSuccess')
+      const restart = assertApplied(result.value, t('installFailed'))
+      message = restart ? t('installRestart') : t('installSuccess')
     }
     officialSideChat.markInstalled()
     sideChatNotices.show(message)

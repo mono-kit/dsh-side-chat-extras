@@ -12,6 +12,7 @@ function fakeRoot(mountOfficial = true): {
   const registeredLocales: string[] = []
   const tabDefinitions: Record<string, unknown>[] = []
   const ctx = {
+    get: (name: string) => name === 'remote.sidechat' ? {} : undefined,
     remote: { sidechat: { fork: vi.fn() }, session: { rename: vi.fn() } },
     slots: {
       inject: () => () => {},

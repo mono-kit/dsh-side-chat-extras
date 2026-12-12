@@ -1,11 +1,21 @@
 /** One shared, dismissible failure notice rendered through the shell overlay. */
 
+/** One optional inline action shown after a notice's text. */
+export interface SideChatNoticeAction {
+  /** Localized action label. */
+  readonly label: string
+  /** Invoke the action. */
+  readonly onClick: () => void
+}
+
 /** One visible notice occurrence. */
 export interface SideChatNotice {
   /** Monotonic identity so a repeated message restarts the toast timer. */
   readonly serial: number
   /** Localized message text. */
   readonly text: string
+  /** Optional action, for example installing the official plugin. */
+  readonly action?: SideChatNoticeAction
 }
 
 /** Tiny observable store for creation/insertion failures. */
@@ -32,8 +42,8 @@ class SideChatNoticeStore {
    * @param text - localized message.
    * @returns nothing.
    */
-  show(text: string): void {
-    this.current = { serial: ++this.serial, text }
+  show(text: string, action?: SideChatNoticeAction): void {
+    this.current = { serial: ++this.serial, text, ...(action === undefined ? {} : { action }) }
     for (const listener of [...this.listeners]) listener()
   }
 

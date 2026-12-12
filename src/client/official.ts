@@ -43,8 +43,9 @@ class OfficialSideChatStore {
 
   /** Mark the official plugin absent after the startup wait. */
   markMissing(): void {
-    if (this.snapshot.status !== 'unknown') return
-    this.set({ status: 'missing', error: null })
+    const status = this.snapshot.status;
+    if (status !== 'unknown' && status !== 'available') return;
+    this.set({ status: 'missing', error: null });
   }
 
   /** Mark an explicit installation in flight. */
