@@ -327,3 +327,16 @@
 .generalRow + .generalRow {
   border-top: 0.5px solid var(--dsw-alias-border-l4);
 }
+
+/* Official-plugin fallback action label on the guide card. */
+.installAction {
+  flex: none;
+  color: var(--dsw-alias-brand-primary-new-colorprimary-new-color);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.entry:disabled .installAction {
+  color: var(--dsw-alias-label-tertiary);
+}

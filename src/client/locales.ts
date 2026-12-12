@@ -23,6 +23,14 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly createFailed: string
   readonly askFailed: string
   readonly close: string
+  readonly installHint: string
+  readonly installAction: string
+  readonly installInstalling: string
+  readonly installActivating: string
+  readonly installSuccess: string
+  readonly installRestart: string
+  readonly installFailed: string
+  readonly installUnavailable: string
 }
 
 /** Chinese copy. */
@@ -45,6 +53,14 @@ export const zh: Dictionary = {
   createFailed: '无法创建侧边对话，请稍后再试。',
   askFailed: '无法把引用写入侧聊。',
   close: '关闭',
+  installHint: '需要先安装官方 Side chat 插件',
+  installAction: '安装官方插件',
+  installInstalling: '正在安装…',
+  installActivating: '已安装，正在激活…',
+  installSuccess: '官方 Side chat 插件已安装',
+  installRestart: '已安装/启用；如未生效请重启 DSH',
+  installFailed: '安装官方 Side chat 插件失败',
+  installUnavailable: '当前 profile 不支持自动安装，请到 Plugins 安装官方 Side chat 插件',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -67,6 +83,14 @@ export const en: Dictionary = {
   createFailed: 'Could not create a side chat. Try again.',
   askFailed: 'Could not add the quote to the side chat.',
   close: 'Close',
+  installHint: 'The official Side chat plugin is required',
+  installAction: 'Install official plugin',
+  installInstalling: 'Installing…',
+  installActivating: 'Installed, activating…',
+  installSuccess: 'Official Side chat plugin installed',
+  installRestart: 'Installed/enabled; restart DSH if it does not appear',
+  installFailed: 'Could not install the official Side chat plugin',
+  installUnavailable: 'This profile cannot install it automatically; use Plugins to install the official Side chat plugin',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */

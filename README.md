@@ -4,7 +4,7 @@
 官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 新开一个侧边对话（可同时开多个）。
 本仓库是官方插件的增强层（extras），不是官方实现本身。
 
-> **状态：M3。** 已完成 Start 页入口、快捷键、选中文字 Ask、设置页、失败提示和 Host 侧序号持久化。
+> **状态：M4。** 已完成 Start 页入口、快捷键、选中文字 Ask、设置页、失败提示、Host 侧序号持久化，以及官方插件缺失时的显式安装引导。
 > 早期整体方案见[飞书设计文档](https://my.feishu.cn/docx/S0IodNi4Xo3TdZxzFwtcgKUGn3d)。
 
 ## 与官方插件的关系
@@ -23,7 +23,7 @@
 ```
 .
 ├── package.json            # dsh.bundle.patch、dsh.client、engines.dsh
-├── cordis.patch.yml        # 把 side-chat 行插进 profile 的 loader 树
+├── cordis.patch.yml        # 把 mono-kit-side-chat-extras 行插进 profile 的 loader 树
 ├── tsconfig.json           # 基础编译配置
 ├── tsconfig.client.json    # Client 半边 + tests
 ├── tsconfig.host.json      # Host 半边
@@ -78,6 +78,7 @@ Host 半边监听 `session/event`，在 side chat 的首条用户消息后解除
 - General → Interaction 里的「侧聊扩展」设置项：Ask 开关、复用 active 侧聊开关（switch 样式，右侧对齐）；配置写入 Host profile；
 - 创建/引用失败会显示底部 toast；
 - 序号账本保存在 Host profile 配置中，页面刷新后继续补最小空号；
+- 未安装官方 side chat 插件时，Start 页卡片显示「安装官方插件」按钮；用户点击后调用 plugin-manager Remote 安装/启用，不会静默安装；
 - 选中主会话文字后，弹窗是单个 pill：「Quote text | Ask in side chat」：
   - Quote text 保持官方行为、排在前面；
   - Ask in side chat 优先把选中文字作为引用写入**当前 active 的侧聊输入框**；没有 active 侧聊时才新开一个；不自动发送；
@@ -93,12 +94,22 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 验证：右侧栏 Start 页出现 **Side chat** 卡片（在 Workspace files、New terminal 之后）；
 点击后官方侧聊 tab 打开，连续点击会创建多个独立侧聊；主会话记录不受影响。
+如果没有官方 side chat 插件，卡片会显示安装引导；点击后在用户确认下安装并启用。
 选中主会话文字后点「Ask sidechat」，新侧聊输入框应出现引用块。
 
 ## 需求与验收文档
 
 - [需求拆解](docs/requirements.md)
 - [验收测试](docs/acceptance.md)
+
+## M4：官方插件缺失时的安装引导
+
+- Start 页卡片在 `remote.sidechat` 缺失时显示「需要安装官方 Side chat 插件」；
+- 点击卡片调用 `ctx.remote.pluginManager`：
+  - 已安装未启用 → `setBundleEnabled`；
+  - 未安装 → 用 catalog 的 `installTarget` 或包名安装，`expected` 锁定官方版本；
+- 安装请求只在用户点击后发起，不做静默安装；
+- 安装结果通过 toast 反馈，失败保留重试入口。
 
 ## M3：设置、失败提示与 Host 持久化
 

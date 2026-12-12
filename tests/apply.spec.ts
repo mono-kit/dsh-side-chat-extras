@@ -4,7 +4,7 @@ import { apply } from '../src/client/index.ts'
 import type { ClientContext } from '../src/client/context.ts'
 
 /** Build a fake root whose scoped injection runs immediately. */
-function fakeRoot(): {
+function fakeRoot(mountOfficial = true): {
   readonly ctx: ClientContext
   readonly registeredLocales: string[]
   readonly tabDefinitions: Readonly<Record<string, unknown>>[]
@@ -48,7 +48,7 @@ function fakeRoot(): {
     effect: (callback: () => (() => void) | void) => { callback() },
     inject: (dependencies: readonly string[], callback: (scope: ClientContext) => void) => {
       expect(dependencies).toEqual(['remote.sidechat', 'remote.session'])
-      callback(ctx)
+      if (mountOfficial) callback(ctx)
       return Object.assign(Promise.resolve(), { dispose: async () => {} })
     },
   } as unknown as ClientContext
@@ -56,6 +56,13 @@ function fakeRoot(): {
 }
 
 describe('apply', () => {
+  it('mounts the fallback shell when the official plugin never arrives', async () => {
+    const { ctx, tabDefinitions } = fakeRoot(false)
+    const dispose = await apply(ctx)
+    expect(tabDefinitions).toHaveLength(1)
+    await dispose()
+  })
+
   it('registers every locale dictionary and mounts the guide card', async () => {
     const { ctx, registeredLocales, tabDefinitions } = fakeRoot()
     const dispose = await apply(ctx)

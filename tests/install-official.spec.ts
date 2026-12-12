@@ -1,0 +1,63 @@
+/** Explicit official-plugin installation through the plugin-manager Remote. */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { installOfficialSideChat } from '../src/client/install-official.ts'
+import { OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat } from '../src/client/official.ts'
+
+/** Fake Client context exposing only the plugin-manager surface under test. */
+function fakeClient(manager: unknown) {
+  return { remote: { pluginManager: manager }, logger: { warn: vi.fn() } } as never
+}
+
+const t = (key: string): string => key
+
+beforeEach(() => { officialSideChat.reset() })
+
+describe('installOfficialSideChat', () => {
+  it('installs and enables the official bundle with the pinned version', async () => {
+    const installBundle = vi.fn(async () => ({ ok: true as const, value: { application: 'applied' } }))
+    const setBundleEnabled = vi.fn(async () => ({ ok: true as const, value: {} }))
+    const manager = {
+      listBundles: async () => ({
+        ok: true as const,
+        value: [{
+          name: OFFICIAL_PACKAGE, installed: false, enabled: false,
+          installTarget: { spec: '@deepseek-ai/dsh-client-ui-sidechat@0.2.3-alpha.4', version: OFFICIAL_VERSION },
+        }],
+      }),
+      installBundle,
+      setBundleEnabled,
+    }
+    await installOfficialSideChat(fakeClient(manager), t)
+    expect(installBundle).toHaveBeenCalledWith(
+      '@deepseek-ai/dsh-client-ui-sidechat@0.2.3-alpha.4',
+      { expected: { name: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION }, enabled: true },
+    )
+    expect(officialSideChat.getSnapshot().status).toBe('installed')
+  })
+
+  it('enables an installed but disabled bundle without reinstalling', async () => {
+    const installBundle = vi.fn()
+    const setBundleEnabled = vi.fn(async () => ({ ok: true as const, value: {} }))
+    await installOfficialSideChat(fakeClient({
+      listBundles: async () => ({ ok: true as const, value: [{ name: OFFICIAL_PACKAGE, installed: true, enabled: false }] }),
+      installBundle,
+      setBundleEnabled,
+    }), t)
+    expect(installBundle).not.toHaveBeenCalled()
+    expect(setBundleEnabled).toHaveBeenCalledWith(OFFICIAL_PACKAGE, true)
+    expect(officialSideChat.getSnapshot().status).toBe('installed')
+  })
+
+  it('reports a profile without the plugin-manager Remote', async () => {
+    await installOfficialSideChat(fakeClient(undefined), t)
+    expect(officialSideChat.getSnapshot().status).toBe('failed')
+    expect(officialSideChat.getSnapshot().error).toBe('installUnavailable')
+  })
+
+  it('does not install when the Remote is already present', async () => {
+    const installBundle = vi.fn()
+    await installOfficialSideChat({ remote: { sidechat: {}, pluginManager: { installBundle } } } as never, t)
+    expect(installBundle).not.toHaveBeenCalled()
+    expect(officialSideChat.getSnapshot().status).toBe('available')
+  })
+})

@@ -1,12 +1,20 @@
 /** Start-page card that starts one side conversation. */
-import type { ReactElement } from 'react';
+import { useSyncExternalStore, type ReactElement } from 'react';
 import css from './guide.module.css';
 import { SideChatIcon } from './icon.tsx';
+import { officialSideChat } from './official.ts';
 
 /** Guide-card face injected by the registering plugin. */
 export interface SideChatGuideInjected {
-  /** Start a new side conversation from the guide's Session. */
+  /** Start a side conversation, or start installing the official plugin when absent. */
   readonly open: () => void;
+  /** Copy for the official-plugin fallback state. */
+  readonly installCopy: {
+    readonly hint: string
+    readonly action: string
+    readonly installing: string
+    readonly activating: string
+  };
 }
 
 /** Owner props supplied by the right Sidebar guide plus the injected action and shortcut hook. */
@@ -40,23 +48,41 @@ export function SideChatGuide({
   kind,
   open,
   shortcutKeys,
+  installCopy,
 }: SideChatGuideProps): ReactElement {
+  const official = useSyncExternalStore(officialSideChat.subscribe, officialSideChat.getSnapshot);
+  const available = official.status === 'available';
+  const busy = official.status === 'installing' || official.status === 'installed';
+  const fallbackText = official.status === 'installing'
+    ? installCopy.installing
+    : official.status === 'installed'
+      ? installCopy.activating
+      : installCopy.hint;
+  const shownDescription = available ? description : fallbackText;
+  const action = official.status === 'installing'
+    ? installCopy.installing
+    : official.status === 'installed'
+      ? installCopy.activating
+      : installCopy.action;
   return (
     <button
       type='button'
       className={css.entry}
       data-sidebar-right-guide-entry={kind}
-      aria-label={description === undefined ? title : `${title} ${description}`}
+      disabled={busy}
+      aria-label={shownDescription === undefined ? title : `${title} ${shownDescription}`}
       onClick={open}
     >
       <span className={css.icon} aria-hidden='true'>
-        <SideChatIcon size={description === undefined ? 22 : 26} />
+        <SideChatIcon size={shownDescription === undefined ? 22 : 26} />
       </span>
       <span className={css.text}>
         <span className={css.title}>{title}</span>
-        {description === undefined ? null : <span className={css.description}>{description}</span>}
+        {shownDescription === undefined ? null : <span className={css.description}>{shownDescription}</span>}
       </span>
-      {shortcutKeys === undefined || shortcutKeys.length === 0 ? null : <ShortcutHint keys={shortcutKeys} />}
+      {available
+        ? shortcutKeys === undefined || shortcutKeys.length === 0 ? null : <ShortcutHint keys={shortcutKeys} />
+        : <span className={css.installAction}>{action}</span>}
     </button>
   );
 }

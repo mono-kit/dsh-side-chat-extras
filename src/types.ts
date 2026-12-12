@@ -7,20 +7,19 @@
  * they live here so a version bump touches one place.
  */
 
-import type { ISessions, SessionSummary, TypertRemoteNamespaceMap } from '../types'
+import type { ISessions, TypertRemoteNamespaceMap } from '../types';
 
 /** Package identity: Client bundle id and the guide card's slot key. */
-export const PLUGIN_ID = '@mono-kit/dsh-side-chat-extras'
+export const PLUGIN_ID = '@mono-kit/dsh-side-chat-extras';
 
 /** Tab kind of this bundle's guide holder type; the Start-page card performs its own action instead. */
-export const PLUGIN_KIND = 'local-side-chat'
-
+export const PLUGIN_KIND = 'local-side-chat';
 
 /** Tab kind of the official side conversation plugin (`SidechatTab` type). */
-export const OFFICIAL_TAB_KIND = 'sidechat'
+export const OFFICIAL_TAB_KIND = 'sidechat';
 
 /** Resource-address prefix of the official plugin's side conversation tabs. */
-export const OFFICIAL_ADDRESS_PREFIX = 'dsh-resource://sidechat/session/'
+export const OFFICIAL_ADDRESS_PREFIX = 'dsh-resource://sidechat/session/';
 
 /**
  * Address one side conversation tab in the official plugin's resource protocol.
@@ -28,7 +27,7 @@ export const OFFICIAL_ADDRESS_PREFIX = 'dsh-resource://sidechat/session/'
  * @returns the canonical `dsh-resource://` address.
  */
 export function sidechatAddress(sessionId: string): string {
-  return `${OFFICIAL_ADDRESS_PREFIX}${encodeURIComponent(sessionId)}`
+  return `${OFFICIAL_ADDRESS_PREFIX}${encodeURIComponent(sessionId)}`;
 }
 
 /**
@@ -37,16 +36,15 @@ export function sidechatAddress(sessionId: string): string {
  * @returns the child Session identity, or undefined for another resource.
  */
 export function sidechatSessionOf(address: string): string | undefined {
-  if (!address.startsWith(OFFICIAL_ADDRESS_PREFIX)) return undefined
-  const encoded = address.slice(OFFICIAL_ADDRESS_PREFIX.length)
-  if (encoded === '' || /[/?#]/u.test(encoded)) return undefined
+  if (!address.startsWith(OFFICIAL_ADDRESS_PREFIX)) return undefined;
+  const encoded = address.slice(OFFICIAL_ADDRESS_PREFIX.length);
+  if (encoded === '' || /[/?#]/u.test(encoded)) return undefined;
   try {
-    return decodeURIComponent(encoded)
+    return decodeURIComponent(encoded);
   } catch {
-    return undefined
+    return undefined;
   }
 }
-
 
 export type {
   RemoteResult,
@@ -57,11 +55,11 @@ export type {
   SidechatForkRequest,
   SidechatForkValue,
   TypertRemoteNamespaceMap,
-} from '../types'
+} from '../types';
 
 /** Official Client Remote namespaces, derived from the generated official types. */
-export type SideChatRemote = TypertRemoteNamespaceMap['sidechat']
-export type SessionRemote = TypertRemoteNamespaceMap['session']
+export type SideChatRemote = TypertRemoteNamespaceMap['sidechat'];
+export type SessionRemote = TypertRemoteNamespaceMap['session'];
 
 /** Official client Session service surface used by this bundle. */
-export type SessionsService = Pick<ISessions, 'list'>
+export type SessionsService = Pick<ISessions, 'list'>;

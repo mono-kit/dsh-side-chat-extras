@@ -4,5 +4,5 @@
 # the package's Client half (`lib/client.js`) as a Client bundle. No config is
 # accepted: the bundle only contributes browser UI.
 - insert:
-    - id: side-chat
+    - id: mono-kit-side-chat-extras
       name: '@mono-kit/dsh-side-chat-extras'

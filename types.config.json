@@ -121,6 +121,13 @@
       "files": [
         "lib/types/index.d.ts"
       ]
+    },
+    {
+      "package": "@deepseek-ai/dsh-plugin-manager",
+      "version": "0.2.3-alpha.4",
+      "files": [
+        "lib/typert.remote-client.d.ts"
+      ]
     }
   ]
 }

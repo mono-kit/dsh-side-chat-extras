@@ -1,6 +1,7 @@
 /** Mounting registers the guide card and the Command+; fixed shortcut. */
 import { describe, expect, it, vi } from 'vitest'
 import { mountSideChatExtras } from '../src/client/mount.ts'
+import { SETTINGS_NAMESPACE } from '../src/settings-shared.ts'
 import { PLUGIN_ID, PLUGIN_KIND } from '../src/types.ts'
 
 type FixedInput = {
@@ -152,7 +153,8 @@ describe('mountSideChatExtras', () => {
     const guideSlot = slotOptions.find(slot => slot.name === 'sidebar.right.tab.guide.entry')
     expect(guideSlot).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
 
-    const inject = guideSlot!.inject as (sessionId: string) => { open: () => void }
+    const inject = guideSlot!.inject as (sessionId: string) => { open: () => void; installCopy: { action: string } }
+    expect(inject('session-source').installCopy.action).toBe('installAction')
     inject('session-source').open()
     await vi.waitFor(() => { expect(rename).toHaveBeenCalledTimes(1) })
     expect(fork).toHaveBeenCalledWith({ sessionId: 'session-source' })
@@ -212,8 +214,8 @@ describe('mountSideChatExtras', () => {
   it('registers the General interaction settings item and the failure toast', () => {
     const { ctx, slotOptions } = fakeClient()
     mountSideChatExtras(ctx)
-    expect(slotOptions.some(slot => slot.name === 'settings.general.group.interaction.item' && slot.id === 'side-chat-extras')).toBe(true)
-    expect(slotOptions.some(slot => slot.name === 'shell.overlay' && slot.id === 'side-chat-extras.toast')).toBe(true)
+    expect(slotOptions.some(slot => slot.name === 'settings.general.group.interaction.item' && slot.id === SETTINGS_NAMESPACE)).toBe(true)
+    expect(slotOptions.some(slot => slot.name === 'shell.overlay' && slot.id === `${SETTINGS_NAMESPACE}.toast`)).toBe(true)
   })
 
   it('only offers Ask from main conversations, not from a side chat', () => {

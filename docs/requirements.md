@@ -24,8 +24,9 @@
 | F5 | 设置页：Ask 开关、复用 active 侧聊（General → Interaction） | P1 |
 | F6 | 创建/引用失败的用户可见 toast 反馈 | P1 |
 | F7 | 序号账本 Host 持久化，页面刷新后仍补最小空号 | P1 |
+| F8 | 官方 side chat 插件缺失时的显式安装引导 | P1 |
 
-非目标（本批不做）：自定义 fork 切点、侧聊结果回流、发布/市场流程。
+非目标（本批不做）：自定义 fork 切点、侧聊结果回流、静默自动安装第三方插件、发布/市场流程。
 
 ---
 
@@ -252,6 +253,26 @@ Host 半边（`src/index.ts`）：
 2. Client 启动时 hydrate settings store，编号读写都经过 store；
 3. 每次 reconcile/assign 后写入 `ordinals` 字段；
 4. 设置页 reset 清空 `ordinals`。
+
+
+## F8 官方插件缺失时安装引导
+
+### F8.1 行为定义
+
+- 官方 side chat 插件缺失时，我们的 Start 页卡片仍然存在，但状态变为安装引导；
+- 卡片显示「需要先安装官方 Side chat 插件」和「安装官方插件」动作，不显示快捷键；
+- 用户点击后才调用 plugin-manager Remote：
+  - 已安装未启用：`setBundleEnabled(name, true)`；
+  - 未安装：优先使用 catalog 的 `installTarget.spec`，`expected` 锁定与 DSH 匹配的官方版本；
+- 安装/启用成功/失败通过 toast 反馈；失败时保留重试；
+- 绝不在插件启动时静默安装。
+
+### F8.2 实现
+
+1. Client shell 先于 `remote.sidechat` 注册 Start 卡片、Settings 项与 toast；
+2. 通过 `ctx.inject(['remote.sidechat','remote.session'])` 检测官方插件；1.5s 未出现标为 missing，后续出现自动标 available；
+3. `installOfficialSideChat` 只由卡片点击调用，读取 `ctx.remote.pluginManager.listBundles()` 决定 install 还是 enable；
+4. 安装后等待官方 Remote 出现，卡片恢复普通入口。
 
 
 ---

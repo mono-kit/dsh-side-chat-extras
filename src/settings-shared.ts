@@ -1,7 +1,7 @@
 /** Settings namespace and value shapes shared by the Host Config and browser page. */
 
 /** Profile entry id that owns this bundle's live configuration. */
-export const SETTINGS_NAMESPACE = 'side-chat'
+export const SETTINGS_NAMESPACE = 'mono-kit-side-chat-extras'
 
 /** Defaults applied before the Host's Settings namespace is read. */
 export const DEFAULT_SETTINGS = {

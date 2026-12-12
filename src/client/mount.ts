@@ -3,9 +3,11 @@
  * card in the right Sidebar Start page, and contribute the keyboard command.
  */
 
+import { SETTINGS_NAMESPACE } from '../settings-shared.ts';
 import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, sidechatSessionOf } from '../types.ts';
 import type { ClientContext } from './context.ts';
 import { AskSideChatAction } from './ask.tsx';
+import { installOfficialSideChat } from './install-official.ts';
 import { SideChatSettingsPage } from './SideChatSettingsPage.tsx';
 import { SideChatToast } from './SideChatToast.tsx';
 import { sideChatNotices } from './notices.ts';
@@ -121,17 +123,16 @@ async function askSideChat(ctx: ClientContext, sourceId: string, text: string): 
 }
 
 /**
- * Register the holder tab type that declares the Start-page card, the card
- * itself, and the Command+; keyboard command.
- * @param ctx - Client scope that owns the official plugin's `sidechat` Remote.
+ * Register the shell contributions that must render even when the official
+ * side-chat plugin is absent: the Start-page card, settings item and toast.
+ * @param ctx - Client root with the Sidebar, slots, locale and settings Remote.
  */
-export function mountSideChatExtras(ctx: ClientContext): void {
+export function mountSideChatShell(ctx: ClientContext): void {
   const t = ctx.locale.bind(NS);
-  sideChatSettings.attach(ctx.remote.settings);
 
   ctx.effect(() => ctx.slots.inject('settings.general.group.interaction.item', () => ctx.slots.register({
     name: 'settings.general.group.interaction.item',
-    id: 'side-chat-extras',
+    id: SETTINGS_NAMESPACE,
     order: 100,
     label: () => t('settingsTitle'),
     inject: () => ({
@@ -149,7 +150,7 @@ export function mountSideChatExtras(ctx: ClientContext): void {
 
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',
-    id: 'side-chat-extras.toast',
+    id: `${SETTINGS_NAMESPACE}.toast`,
   }, SideChatToast)), 'side-chat: failure toast');
 
   ctx.effect(
@@ -179,8 +180,18 @@ export function mountSideChatExtras(ctx: ClientContext): void {
             name: 'sidebar.right.tab.guide.entry',
             key: PLUGIN_ID,
             inject: (sessionId: string) => ({
-              open: () => { startSideChat(ctx, sessionId, t); },
+              open: () => {
+                const hasOfficial = (ctx.remote as { sidechat?: unknown }).sidechat !== undefined;
+                if (hasOfficial) startSideChat(ctx, sessionId, t);
+                else void installOfficialSideChat(ctx, t);
+              },
               shortcutKeys: shortcutKeysForPlatform(ctx.shortcuts.platform),
+              installCopy: {
+                hint: t('installHint'),
+                action: t('installAction'),
+                installing: t('installInstalling'),
+                activating: t('installActivating'),
+              },
             }),
           },
           SideChatGuide,
@@ -188,7 +199,15 @@ export function mountSideChatExtras(ctx: ClientContext): void {
       ),
     'side-chat: Start-page card',
   );
+}
 
+/**
+ * Register the official-plugin-dependent contributions: Ask sidechat and the
+ * fixed shortcut. Called only once `remote.sidechat` and `remote.session` exist.
+ * @param ctx - Client scope that owns the official plugin's Remote.
+ */
+export function mountSideChatOfficialFeatures(ctx: ClientContext): void {
+  const t = ctx.locale.bind(NS);
   ctx.effect(() => ctx.uiConversation.interactions.register({
     id: 'sidechat.ask',
     onInteraction(request) {
@@ -267,4 +286,14 @@ export function mountSideChatExtras(ctx: ClientContext): void {
       return () => {};
     }
   }, 'side-chat: Command+; fixed shortcut');
+}
+
+/**
+ * Register every shell and official contribution in one call. Kept as the
+ * test/mount convenience entry; production applies the two halves separately.
+ * @param ctx - Client scope owning the official Remote.
+ */
+export function mountSideChatExtras(ctx: ClientContext): void {
+  mountSideChatShell(ctx);
+  mountSideChatOfficialFeatures(ctx);
 }

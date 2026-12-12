@@ -76,6 +76,15 @@
 | P-F4-04 | Ask 后连续输入并发送 | 引用随第一条消息发出；标题/编号仍按 F1 规则 | 发送后检查 |
 | P-F4-05 | 新侧聊 tab 还未加载完就检查输入框 | 引用最终写入，不丢失 | 观察加载完成后 |
 
+### P-F8 官方插件安装引导
+
+| ID | 前置/步骤 | 期望 | 验证方式 |
+|---|---|---|---|
+| P-F8-01 | 未安装官方 side chat 插件，打开 Start 页 | Side chat 卡片仍显示，文案变为安装引导，tab 上不显示快捷键 | 禁用/移除官方插件后观察 |
+| P-F8-02 | 点击安装引导 | 用户点击后才调用 plugin-manager；安装/启用后出现绿色成功 toast | 点击并观察网络/toast |
+| P-F8-03 | 官方插件已安装但未启用 | 不重复安装；调用 setBundleEnabled 后卡片恢复普通入口 | 禁用官方 bundle 后点击 |
+| P-F8-04 | 安装失败/无 pluginManager Remote | 显示失败/不可用 toast；卡片保留重试 | 模拟失败 |
+
 ### P-F5/P-F6/P-F7 设置、失败反馈与持久化
 
 | ID | 前置/步骤 | 期望 | 验证方式 |
@@ -118,6 +127,7 @@
 | **N-S2-10** | Host settings namespace 不可用 | 设置页显示不可用提示；Ask/创建仍可用；不谎报保存 | 禁用 settings Remote |
 | **N-S2-11** | 设置写入 revision 冲突 | 页面显示保存失败并重新读取；不覆盖他人修改 | 构造 revision 冲突 |
 | **N-S2-12** | fork/引用失败 | 显示 toast；不产生幽灵侧聊；批量重试不风暴 | 模拟失败 |
+| **N-S2-13** | 官方插件缺失时未点击安装 | 不产生任何安装请求；卡片保持引导态 | 观察插件管理器调用 |
 
 ### S3 边界级
 
@@ -157,6 +167,7 @@
 | P-F4-01~05、N-S2-07/08、N-S3-10 | `tests/mount.spec.ts`（interaction/slot 注册、Ask 后引用写入）+ 手工 UI 验证 |
 | P-F5-01~04、N-S2-10/11 | `tests/settings.spec.ts`（describe 投影、mutate、namespace unavailable）+ 手工 General 页验证 |
 | P-F6/F7、N-S2-12 | `tests/sidechat.spec.ts`（Host 账本写入）+ 手工刷新验证 |
+| P-F8-01~04 | `tests/install-official.spec.ts`（安装、启用、无 Remote、已可用）+ 手工验证 |
 
 手工验收需在 Web + Desktop（macOS 优先）各跑一遍 P-F1/P-F2 主路径与 S1 用例。
 
