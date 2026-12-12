@@ -14,6 +14,7 @@ export interface SideChatGuideInjected {
     readonly action: string
     readonly installing: string
     readonly activating: string
+    readonly failed: string
   };
 }
 
@@ -57,7 +58,9 @@ export function SideChatGuide({
     ? installCopy.installing
     : official.status === 'installed'
       ? installCopy.activating
-      : installCopy.hint;
+      : official.status === 'failed'
+        ? official.error ?? installCopy.failed
+        : installCopy.hint;
   const shownDescription = available ? description : fallbackText;
   const action = official.status === 'installing'
     ? installCopy.installing

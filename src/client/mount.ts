@@ -191,6 +191,7 @@ export function mountSideChatShell(ctx: ClientContext): void {
                 action: t('installAction'),
                 installing: t('installInstalling'),
                 activating: t('installActivating'),
+                failed: t('installFailed'),
               },
             }),
           },

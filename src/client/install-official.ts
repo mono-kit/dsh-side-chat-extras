@@ -8,7 +8,7 @@ import {
 /** Minimal Host plugin-manager surface used by the fallback card. */
 interface PluginManagerRemote {
   listBundles(): Promise<Envelope<readonly BundleInfo[]>>
-  setBundleEnabled(name: string, enabled: boolean): Promise<Envelope<unknown>>
+  setBundleEnabled(name: string, enabled: boolean): Promise<Envelope<{ readonly application?: string }>>
   installBundle(spec: string, options: {
     readonly expected: { readonly name: string; readonly version: string }
     readonly enabled: boolean
@@ -23,8 +23,12 @@ interface BundleInfo {
   readonly name: string
   readonly installed: boolean
   readonly enabled: boolean
+  readonly version?: string
   readonly installTarget?: { readonly spec: string; readonly version: string }
 }
+
+/** Wait this long for the official client Remote after a successful change. */
+const ACTIVATION_WAIT_MS = 4500
 
 /**
  * Install or enable the official side-chat bundle after the user clicks the
@@ -49,22 +53,36 @@ export async function installOfficialSideChat(ctx: ClientContext, t: (key: strin
     const listed = await manager.listBundles()
     if (!listed.ok) throw new Error(listed.error.message)
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE)
+    let message: string
     if (bundle?.installed) {
+      if (bundle.version !== undefined && bundle.version !== OFFICIAL_VERSION) {
+        throw new Error(t('installVersionMismatch'))
+      }
+      // Installed: distinguish the missing enabled flag from an enabled bundle
+      // whose Remote failed to activate.
       const enabled = await manager.setBundleEnabled(OFFICIAL_PACKAGE, true)
       if (!enabled.ok) throw new Error(enabled.error.message)
-      officialSideChat.markInstalled()
-      sideChatNotices.show(t('installRestart'))
-      return
+      message = bundle.enabled
+        ? t('installAlreadyEnabled')
+        : enabled.value.application === 'restart-required' ? t('installRestart') : t('installSuccess')
+    } else {
+      const spec = bundle?.installTarget?.spec ?? OFFICIAL_PACKAGE
+      const version = bundle?.installTarget?.version ?? OFFICIAL_VERSION
+      const result = await manager.installBundle(spec, {
+        expected: { name: OFFICIAL_PACKAGE, version },
+        enabled: true,
+      })
+      if (!result.ok) throw new Error(result.error.message)
+      message = result.value.application === 'restart-required' ? t('installRestart') : t('installSuccess')
     }
-    const spec = bundle?.installTarget?.spec ?? OFFICIAL_PACKAGE
-    const version = bundle?.installTarget?.version ?? OFFICIAL_VERSION
-    const result = await manager.installBundle(spec, {
-      expected: { name: OFFICIAL_PACKAGE, version },
-      enabled: true,
-    })
-    if (!result.ok) throw new Error(result.error.message)
     officialSideChat.markInstalled()
-    sideChatNotices.show(result.value.application === 'restart-required' ? t('installRestart') : t('installSuccess'))
+    sideChatNotices.show(message)
+    globalThis.setTimeout(() => {
+      if (officialSideChat.getSnapshot().status !== 'installed') return
+      officialSideChat.markFailed(t('installActivationTimeout'))
+      sideChatNotices.show(t('installActivationTimeout'))
+    }, ACTIVATION_WAIT_MS)
+    return
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     officialSideChat.markFailed(message)

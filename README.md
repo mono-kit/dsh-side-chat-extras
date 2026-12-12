@@ -106,8 +106,9 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 - Start 页卡片在 `remote.sidechat` 缺失时显示「需要安装官方 Side chat 插件」；
 - 点击卡片调用 `ctx.remote.pluginManager`：
-  - 已安装未启用 → `setBundleEnabled`；
   - 未安装 → 用 catalog 的 `installTarget` 或包名安装，`expected` 锁定官方版本；
+  - 已安装未启用 → `setBundleEnabled`；
+  - 已安装且已启用但官方 Remote 未出现 → 重组 bundle；4.5s 内仍未激活则提示重启 DSH，卡片恢复可重试；
 - 安装请求只在用户点击后发起，不做静默安装；
 - 安装结果通过 toast 反馈，失败保留重试入口。
 

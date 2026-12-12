@@ -31,6 +31,9 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly installRestart: string
   readonly installFailed: string
   readonly installUnavailable: string
+  readonly installAlreadyEnabled: string
+  readonly installVersionMismatch: string
+  readonly installActivationTimeout: string
 }
 
 /** Chinese copy. */
@@ -61,6 +64,9 @@ export const zh: Dictionary = {
   installRestart: '已安装/启用；如未生效请重启 DSH',
   installFailed: '安装官方 Side chat 插件失败',
   installUnavailable: '当前 profile 不支持自动安装，请到 Plugins 安装官方 Side chat 插件',
+  installAlreadyEnabled: '已安装并启用；若未生效请重启 DSH',
+  installVersionMismatch: '已安装的官方插件版本与当前 DSH 不匹配，请到 Plugins 更新',
+  installActivationTimeout: '安装/启用已完成，但官方插件未激活；请重启 DSH 后重试',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -91,6 +97,9 @@ export const en: Dictionary = {
   installRestart: 'Installed/enabled; restart DSH if it does not appear',
   installFailed: 'Could not install the official Side chat plugin',
   installUnavailable: 'This profile cannot install it automatically; use Plugins to install the official Side chat plugin',
+  installAlreadyEnabled: 'Installed and enabled; restart DSH if it does not appear',
+  installVersionMismatch: 'The installed official plugin version does not match this DSH; update it in Plugins',
+  installActivationTimeout: 'Installed/enabled, but the official plugin did not activate; restart DSH and retry',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */

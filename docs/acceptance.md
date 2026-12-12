@@ -83,7 +83,8 @@
 | P-F8-01 | 未安装官方 side chat 插件，打开 Start 页 | Side chat 卡片仍显示，文案变为安装引导，tab 上不显示快捷键 | 禁用/移除官方插件后观察 |
 | P-F8-02 | 点击安装引导 | 用户点击后才调用 plugin-manager；安装/启用后出现绿色成功 toast | 点击并观察网络/toast |
 | P-F8-03 | 官方插件已安装但未启用 | 不重复安装；调用 setBundleEnabled 后卡片恢复普通入口 | 禁用官方 bundle 后点击 |
-| P-F8-04 | 安装失败/无 pluginManager Remote | 显示失败/不可用 toast；卡片保留重试 | 模拟失败 |
+| P-F8-03b | 官方插件已安装且已启用，但 Remote 未激活 | 不重复安装；4.5s 后显示激活超时/重启提示，卡片恢复可重试 | 禁用官方 bundle 的 row 后点击 |
+| P-F8-04 | 安装失败/无 pluginManager Remote/版本不匹配 | 卡片显示失败文案和重试入口；toast 说明原因 | 模拟失败 |
 
 ### P-F5/P-F6/P-F7 设置、失败反馈与持久化
 
