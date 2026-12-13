@@ -22,34 +22,54 @@
 
 ```
 .
-├── package.json            # dsh.bundle.patch、dsh.client、engines.dsh
-├── cordis.patch.yml        # 把 mono-kit-side-chat-extras 行插进 profile 的 loader 树
-├── tsconfig.json           # 基础编译配置
-├── tsconfig.client.json    # Client 半边 + tests
-├── tsconfig.host.json      # Host 半边
-├── tsdown.config.ts        # Host 构建（ESM）
-├── tsdown.client.config.ts # Client 构建（closure-factory 格式）
+├── package.json                  # dsh.bundle.patch、dsh.client、engines.dsh
+├── official-sidechat.version.json # 官方 Side chat 最低版本（构建期读取）
+├── cordis.patch.yml              # 把 mono-kit-side-chat-extras 行插进 profile 的 loader 树
+├── tsconfig.json                 # 基础编译配置
+├── tsconfig.client.json          # Client 半边 + tests
+├── tsconfig.host.json            # Host 半边
+├── tsdown.config.ts              # Host 构建（ESM）
+├── tsdown.client.config.ts       # Client 构建（closure-factory 格式）
 ├── vitest.config.ts
-├── locale/en.json          # Plugin Manager 标题 / 描述
+├── locale/en.json                # Plugin Manager 标题 / 描述
 ├── locale/zh.json
-├── icon.svg                # 插件图标（36×36）
+├── icon.svg                      # 插件图标（36×36）
 ├── src/
-│   ├── index.ts            # Host 半边（仅占位，无行为）
-│   ├── types.ts            # 插件标识 + 官方侧聊面
+│   ├── index.ts                  # Host 半边（标题 refresh，无 UI）
+│   ├── title.ts                  # Client/Host 共用的标题常量与编号换算
+│   ├── types.ts                  # 插件标识 + 官方侧聊面
+│   ├── settings-shared.ts        # Host/Client 共用的 settings 命名空间与字段
 │   └── client/
-│       ├── index.ts        # apply / inject 入口
-│       ├── mount.ts        # guide 卡片与 tab 类型注册
-│       ├── guide.tsx       # Start 页卡片组件
-│       ├── guide.module.css # 卡片样式（CSS Modules，由 loader 注入）
-│       ├── sidechat.ts     # fork + 打开官方 tab
-│       ├── icon.tsx        # 自绘图标
-│       ├── locales.ts      # 客户端文案
-│       └── context.ts      # Client Context 类型别名与 Disposer
-├── types.config.json       # 官方类型来源配置（包名 / 版本 / 类型文件）
-├── scripts/gen-types.mjs   # 生成 types/（npm install 闭包 → d.ts + node_modules 布局）
-├── types/                  # 生成产物（gitignored，顶部目录不提交）
-├── tests/                  # vitest 单测
-└── lib/                    # 构建产物（随仓库提交，便于直接从 git 安装）
+│       ├── index.ts              # apply / inject 入口
+│       ├── mount.ts              # 各模块注册到 slots / shortcuts 的编排
+│       ├── context.ts            # Client Context 类型别名与 Disposer
+│       ├── locales.ts            # 客户端文案
+│       ├── guide.module.css      # 跨模块共享的 guide/settings/panel/toast 样式
+│       ├── settings/             # 配置域
+│       │   ├── store.ts          # Host 设置的 client mirror 与 mutation 队列
+│       │   └── SettingsPage.tsx  # Settings → General → Interaction 表单
+│       ├── official/             # 官方 Side chat 生命周期域
+│       │   ├── state.ts          # 最低版本、安装状态 store
+│       │   ├── install.ts        # 检测/安装/更新/启用
+│       │   └── Panel.tsx         # 插件页版本与安装状态面板
+│       ├── sidechat/             # 侧聊创建域
+│       │   ├── create.ts         # fork + 打开官方 tab
+│       │   ├── title.ts          # 默认标题与序号账本
+│       │   └── shortcut.ts       # 快捷键 id 与平台按键
+│       ├── selection/Ask.tsx     # 选中文字后的 Ask 动作
+│       ├── guide/                # Start 页入口域
+│       │   ├── Guide.tsx         # 侧聊卡片
+│       │   └── icon.tsx          # 自绘图标
+│       └── feedback/             # 反馈域
+│           ├── notices.ts        # 共享 notice store
+│           ├── failures.ts       # 失败原因文案映射
+│           └── Toast.tsx         # 顶部 toast 渲染
+├── types.config.json             # 官方类型来源配置（包名 / 版本 / 类型文件）
+├── scripts/gen-types.mjs         # 生成 types/（npm install 闭包 → d.ts + node_modules 布局）
+├── scripts/write-css-module-shim.mjs # tsc-only CSS module shim
+├── types/                        # 生成产物（gitignored，顶部目录不提交）
+├── tests/                        # vitest 单测
+└── lib/                          # 构建产物（随仓库提交，便于直接从 git 安装）
 ```
 
 ## 开发

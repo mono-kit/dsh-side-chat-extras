@@ -3,10 +3,10 @@
 import type { ClientContext, Disposer } from './context.ts';
 import { NS, dictionaries } from './locales.ts';
 import { mountSideChatOfficialFeatures, mountSideChatShell } from './mount.ts';
-import { officialSideChat } from './official.ts';
-import { installOfficialSideChat } from './install-official.ts';
-import { sideChatNotices } from './notices.ts';
-import { sideChatSettings } from './settings.ts';
+import { officialSideChat } from './official/state.ts';
+import { installOfficialSideChat } from './official/install.ts';
+import { sideChatNotices } from './feedback/notices.ts';
+import { sideChatSettings } from './settings/store.ts';
 
 /** Services required before this bundle's UI can mount. */
 export const inject = [

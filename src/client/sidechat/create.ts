@@ -3,10 +3,10 @@
 import {
   OFFICIAL_TAB_KIND, sidechatAddress, sidechatSessionOf,
   type SessionRemote, type SessionsService, type SideChatRemote, type SidechatForkRequest,
-} from '../types.ts'
+} from '../../types.ts'
 import { nextSideChatOrdinal, reconcileSideChatOrdinals } from './title.ts'
-import { sideChatSettings } from './settings.ts'
-import { sideChatTitleForIndex } from '../title.ts'
+import { sideChatSettings } from '../settings/store.ts'
+import { sideChatTitleForIndex } from '../../title.ts'
 
 /** The context surfaces used to start one side conversation. */
 export interface NewSideChatHost {

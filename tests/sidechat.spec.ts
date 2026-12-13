@@ -1,7 +1,7 @@
 /** The creation helper forks through the official Remote, waits for the child listing, and opens the official tab. */
 import { describe, expect, it, vi } from 'vitest'
-import { openNewSideChat, type NewSideChatHost } from '../src/client/sidechat.ts'
-import { sideChatSettings } from '../src/client/settings.ts'
+import { openNewSideChat, type NewSideChatHost } from '../src/client/sidechat/create.ts'
+import { sideChatSettings } from '../src/client/settings/store.ts'
 import { SETTINGS_NAMESPACE } from '../src/settings-shared.ts'
 import {
   OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress,

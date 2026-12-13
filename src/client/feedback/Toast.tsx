@@ -1,7 +1,7 @@
 /** Failure toast for side-chat creation and quote insertion. */
 import { useEffect, useSyncExternalStore, type ReactElement } from 'react';
 import { IconCheckCircleOutlineRegular, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client';
-import css from './guide.module.css';
+import css from '../guide.module.css';
 import { sideChatNotices } from './notices.ts';
 
 /**

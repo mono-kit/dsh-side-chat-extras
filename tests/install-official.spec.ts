@@ -1,9 +1,9 @@
 /** Explicit official-plugin installation through the plugin-manager Remote. */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { inspectOfficialSideChat, installOfficialSideChat } from '../src/client/install-official.ts'
+import { inspectOfficialSideChat, installOfficialSideChat } from '../src/client/official/install.ts'
 import {
   OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
-} from '../src/client/official.ts'
+} from '../src/client/official/state.ts'
 
 /** Fake Client context exposing only the plugin-manager surface under test. */
 function fakeClient(manager: unknown) {

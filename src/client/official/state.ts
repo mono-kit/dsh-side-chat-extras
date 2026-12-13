@@ -1,5 +1,5 @@
 /** Availability and in-flight state of the official side-chat plugin. */
-import officialSideChatConfig from '../../official-sidechat.version.json';
+import officialSideChatConfig from '../../../official-sidechat.version.json';
 
 /** Official package that provides the side-chat Remote and tab. */
 export const OFFICIAL_PACKAGE = officialSideChatConfig.package;

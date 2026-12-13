@@ -1,9 +1,9 @@
 /** Browser mirror of the profile-backed side-chat settings and ordinal ledger. */
-import type { ClientContext } from './context.ts';
+import type { ClientContext } from '../context.ts';
 import {
   DEFAULT_SETTINGS, SETTINGS_NAMESPACE,
   type SideChatOrdinals, type SideChatPreferences,
-} from '../settings-shared.ts';
+} from '../../settings-shared.ts';
 
 /** Status of the Host settings mirror. */
 export type SideChatSettingsStatus = 'loading' | 'ready' | 'unavailable' | 'error';

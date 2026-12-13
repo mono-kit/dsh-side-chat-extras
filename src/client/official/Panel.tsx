@@ -3,14 +3,14 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import {
   Button, IconCheckCircleOutlineRegular, IconWarningOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client';
-import type { PropsRuntime } from '../../types';
-import type { ClientContext } from './context.ts';
-import { sideChatNotices } from './notices.ts';
-import css from './guide.module.css';
+import type { PropsRuntime } from '../../../types';
+import type { ClientContext } from '../context.ts';
+import { sideChatNotices } from '../feedback/notices.ts';
+import css from '../guide.module.css';
 import {
   inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
-} from './install-official.ts';
-import { OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, officialVersionAtLeast } from './official.ts';
+} from './install.ts';
+import { OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, officialVersionAtLeast } from './state.ts';
 
 /** Injected root context and bundle translator. */
 export interface OfficialSideChatPanelInjected {

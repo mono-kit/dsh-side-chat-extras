@@ -6,19 +6,19 @@
 import { SETTINGS_NAMESPACE } from '../settings-shared.ts';
 import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, sidechatSessionOf } from '../types.ts';
 import type { ClientContext } from './context.ts';
-import { AskSideChatAction } from './ask.tsx';
-import { installOfficialSideChat } from './install-official.ts';
-import { SideChatSettingsPage, type SideChatSettingsCopy } from './SideChatSettingsPage.tsx';
-import { OfficialSideChatPanel } from './OfficialSideChatPanel.tsx';
-import { SideChatToast } from './SideChatToast.tsx';
-import { sideChatNotices } from './notices.ts';
-import { sideChatFailureText } from './failures.ts';
-import { sideChatSettings } from './settings.ts';
-import { SideChatGuide } from './guide.tsx';
-import { SideChatIcon } from './icon.tsx';
+import { AskSideChatAction } from './selection/Ask.tsx';
+import { installOfficialSideChat } from './official/install.ts';
+import { SideChatSettingsPage, type SideChatSettingsCopy } from './settings/SettingsPage.tsx';
+import { OfficialSideChatPanel } from './official/Panel.tsx';
+import { SideChatToast } from './feedback/Toast.tsx';
+import { sideChatNotices } from './feedback/notices.ts';
+import { sideChatFailureText } from './feedback/failures.ts';
+import { sideChatSettings } from './settings/store.ts';
+import { SideChatGuide } from './guide/Guide.tsx';
+import { SideChatIcon } from './guide/icon.tsx';
 import { NS } from './locales.ts';
-import { openNewSideChat, type NewSideChatHost } from './sidechat.ts';
-import { SIDE_CHAT_SHORTCUT_ID, shortcutKeysForPlatform } from './shortcut.ts';
+import { openNewSideChat, type NewSideChatHost } from './sidechat/create.ts';
+import { SIDE_CHAT_SHORTCUT_ID, shortcutKeysForPlatform } from './sidechat/shortcut.ts';
 
 /** Ascending Start-page position: after Workspace files (10) and New terminal (20). */
 const GUIDE_ORDER = 30;

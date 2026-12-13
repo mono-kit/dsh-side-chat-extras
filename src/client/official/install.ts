@@ -1,9 +1,9 @@
 /** Explicit user-consented installation/activation of the official side-chat plugin. */
-import type { ClientContext } from './context.ts';
-import { sideChatNotices } from './notices.ts';
+import type { ClientContext } from '../context.ts';
+import { sideChatNotices } from '../feedback/notices.ts';
 import {
   OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
-} from './official.ts';
+} from './state.ts';
 
 /** Minimal Host plugin-manager surface used by the fallback card. */
 interface PluginManagerRemote {

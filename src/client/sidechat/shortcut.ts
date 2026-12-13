@@ -1,5 +1,5 @@
 /** The read-only keyboard command that starts a side conversation. */
-import type { ShortcutCommandId, ShortcutPlatform } from '../types.ts'
+import type { ShortcutCommandId, ShortcutPlatform } from '../../types.ts'
 
 /**
  * The Web shortcut service only admits a small browser-safe set of editable

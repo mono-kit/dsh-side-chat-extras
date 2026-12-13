@@ -58,7 +58,7 @@
 
 现状约束：`ctx.sessionTitle.rename()` 写入的标题 `source.kind === 'user'`，会 **pin 住标题**，后续自动 provider 不再生效。因此不能只做一次 rename。
 
-客户端（`src/client/sidechat.ts`、`src/client/title.ts`）：
+客户端（`src/client/sidechat/create.ts`、`src/client/sidechat/title.ts`）：
 
 1. 发起 `remote.sidechat.fork`；
 2. fork 成功并等 child 出现在 `sessions.list` 后，从「当前打开 tab 的 child id + 序号账本」取最小空号；
@@ -84,8 +84,8 @@ Host 半边（`src/index.ts`）：
 
 ### F1.5 改动文件
 
-- `src/client/sidechat.ts`：fork → 等 listing → 打开 tab → 串行计算编号并 `remote.session.rename`；
-- `src/client/title.ts`：按源会话统计 `Side chat` / `Side chat N` 并计算下一个标题；
+- `src/client/sidechat/create.ts`：fork → 等 listing → 打开 tab → 串行计算编号并 `remote.session.rename`；
+- `src/client/sidechat/title.ts`：按源会话统计 `Side chat` / `Side chat N` 并计算下一个标题；
 - `src/title.ts`：Client/Host 共用的默认标题常量、正则与索引换算；
 - `src/index.ts`：Host 插件监听 `user/message`，对默认标题的 side 会话调用 `sessionTitle.refresh`（每会话一次）；
 - `tests/title.spec.ts`、`tests/host.spec.ts`、扩展 `tests/sidechat.spec.ts`。

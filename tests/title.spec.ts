@@ -1,6 +1,6 @@
 /** Default side chat title derivation from open tabs. */
 import { describe, expect, it } from 'vitest'
-import { nextSideChatOrdinal, reconcileSideChatOrdinals } from '../src/client/title.ts'
+import { nextSideChatOrdinal, reconcileSideChatOrdinals } from '../src/client/sidechat/title.ts'
 import { defaultSideChatIndex, sideChatTitleForIndex } from '../src/title.ts'
 import type { SessionsService } from '../src/types.ts'
 

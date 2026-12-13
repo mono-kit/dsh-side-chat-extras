@@ -1,6 +1,6 @@
 /** Browser settings mirror: Host read projection and serialized ordinal writes. */
 import { describe, expect, it, vi } from 'vitest'
-import { SideChatSettingsStore } from '../src/client/settings.ts'
+import { SideChatSettingsStore } from '../src/client/settings/store.ts'
 import { SETTINGS_NAMESPACE } from '../src/settings-shared.ts'
 
 /** Build a fake settings Remote over one mutable namespace value. */

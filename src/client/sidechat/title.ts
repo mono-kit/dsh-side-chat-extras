@@ -1,5 +1,5 @@
 /** Ordinal ledger and next free number for default side chat titles. */
-import { defaultSideChatIndex } from '../title.ts'
+import { defaultSideChatIndex } from '../../title.ts'
 
 /**
  * Reconcile one source's open side chat ordinals against the tracked map.
