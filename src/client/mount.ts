@@ -9,7 +9,7 @@ import type { ClientContext } from './context.ts';
 import { AskSideChatAction } from './ask.tsx';
 import { installOfficialSideChat } from './install-official.ts';
 import { SideChatSettingsPage, type SideChatSettingsCopy } from './SideChatSettingsPage.tsx';
-import { SideChatPluginConfig } from './SideChatPluginConfig.tsx';
+import { OfficialSideChatPanel } from './OfficialSideChatPanel.tsx';
 import { SideChatToast } from './SideChatToast.tsx';
 import { sideChatNotices } from './notices.ts';
 import { sideChatFailureText } from './failures.ts';
@@ -173,11 +173,8 @@ export function mountSideChatShell(ctx: ClientContext): void {
   ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
     name: 'plugins.bundle.config',
     key: PLUGIN_ID,
-    inject: () => ({
-      store: sideChatSettings,
-      copy: { ...settingsCopy(t), summary: t('settingsSummary') },
-    }),
-  }, SideChatPluginConfig)), 'side-chat: Plugins bundle configuration');
+    inject: () => ({ ctx, t }),
+  }, OfficialSideChatPanel)), 'side-chat: official plugin status panel');
 
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',

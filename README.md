@@ -110,9 +110,11 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
   - 已安装未启用 → `setBundleEnabled`；
   - 已安装且已启用但官方 Remote 未出现 → 重组 bundle；4.5s 内仍未激活则提示重启 DSH，卡片恢复可重试；
 - 安装请求只在用户点击后发起，不做静默安装；
+- 插件页提供官方 Side chat 的**版本/安装状态**面板：检测已安装版本是否与当前 DSH catalog 对应版本一致，可安装/更新/启用/重新激活；
 - 安装结果通过顶部 toast 反馈，失败保留重试入口；
 - 监听 `plugin-manager/changed` 事件刷新官方 Remote 状态，用户安装/卸载/启用官方插件时卡片自动切换；仅在拿不到该事件时用 5s 轮询兜底；
-- 缺失时首次进入会话额外显示一次带「安装官方插件」操作的顶部提示。
+- 缺失时首次进入会话额外显示一次带「安装官方插件」操作的顶部提示；
+- Ask/复用等行为偏好只放在 Settings → General → Interaction，不在插件页重复。
 
 ## M3：设置、失败提示与 Host 持久化
 

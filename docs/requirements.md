@@ -274,7 +274,9 @@ Host 半边（`src/index.ts`）：
 2. 通过 `ctx.inject(['remote.sidechat','remote.session'])` 检测官方插件；1.5s 未出现标为 missing，后续出现自动标 available；
 3. `installOfficialSideChat` 只由用户点击调用，通过 `ctx.get('remote.pluginManager')` 读取 `listBundles()`：未安装 → 用 catalog 版本拼出**带版本的 registry spec** 安装；已安装未启用 → enable；已安装已启用 → 重组并等待激活；检查 `ChangeResult.application`，failed/overridden 不标记成功；
 4. 安装后等待官方 Remote 出现，卡片恢复普通入口；`apply` 监听 `plugin-manager/changed`，并在事件后同步 + 250ms/1.5s 复检官方 Remote；拿不到该事件时用 5s 轮询兜底，安装/卸载时自动 show/hide；
-5. 缺失时首次进入页面弹出一次顶部 Toast，带「安装官方插件」操作；不阻塞页面。
+5. 缺失时首次进入页面弹出一次顶部 Toast，带「安装官方插件」操作；不阻塞页面；
+6. 插件页 `plugins.bundle.config` 渲染官方插件状态面板：catalog 对应版本、已安装版本、启用/激活状态，并提供安装/更新/启用/重新激活操作；
+7. Ask/复用偏好只保留在 Settings → General → Interaction，插件页不重复渲染这些行为开关。
 
 
 ---

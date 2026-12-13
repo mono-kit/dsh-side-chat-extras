@@ -34,6 +34,22 @@ interface BundleInfo {
   readonly installTarget?: { readonly spec: string; readonly version: string }
 }
 
+/** The installation facts the bundle page renders for the official plugin. */
+export interface OfficialSideChatStatus {
+  /** Whether the plugin-manager Remote is available at all. */
+  readonly manager: boolean
+  readonly installed: boolean
+  readonly enabled: boolean
+  /** Whether the official Remote namespace is currently mounted. */
+  readonly active: boolean
+  readonly version?: string
+  /** The version the Host catalog pairs with this DSH build. */
+  readonly expected: string
+  /** Installed version equals the catalog's paired version. */
+  readonly inSync: boolean
+  readonly error?: string
+}
+
 /** Wait this long for the official client Remote after a successful change. */
 const ACTIVATION_WAIT_MS = 4500
 
@@ -55,15 +71,58 @@ function installSpecOf(bundle: BundleInfo | undefined, version: string): string 
 }
 
 /**
+ * Read the official bundle's install/enable/version state without changing it.
+ * @param ctx - Client context carrying the plugin-manager Remote.
+ * @returns the current status, including a missing-manager or list error.
+ */
+export async function inspectOfficialSideChat(ctx: ClientContext): Promise<OfficialSideChatStatus> {
+  const read = ctx.get.bind(ctx) as (name: string) => unknown;
+  const active = read('remote.sidechat') !== undefined;
+  const manager = read('remote.pluginManager') as PluginManagerRemote | undefined;
+  if (manager === undefined) {
+    return { manager: false, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, inSync: false };
+  }
+  try {
+    const listed = await manager.listBundles();
+    if (!listed.ok) {
+      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, inSync: false, error: listed.error.message };
+    }
+    const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE);
+    const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION;
+    const installed = bundle?.installed === true;
+    const version = bundle?.version;
+    return {
+      manager: true,
+      installed,
+      enabled: bundle?.enabled === true,
+      active,
+      ...(version === undefined ? {} : { version }),
+      expected,
+      inSync: installed && version === expected,
+    };
+  } catch (error) {
+    return {
+      manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, inSync: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+/**
  * Install or enable the official side-chat bundle after the user clicks the
  * fallback card. Never runs during activation.
  * @param ctx - Client context carrying the plugin-manager Remote.
  * @param t - bundle translator for user-visible copy.
+ * @param options - `force` also installs when a namespace is already active.
  * @returns completion of the installation/activation attempt.
  */
-export async function installOfficialSideChat(ctx: ClientContext, t: (key: string) => string): Promise<void> {
+export async function installOfficialSideChat(
+  ctx: ClientContext,
+  t: (key: string) => string,
+  options: { readonly force?: boolean } = {},
+): Promise<void> {
   const read = ctx.get.bind(ctx) as (name: string) => unknown
-  if (read('remote.sidechat') !== undefined) {
+  if (!options.force && read('remote.sidechat') !== undefined) {
     officialSideChat.markAvailable()
     return
   }
@@ -79,12 +138,21 @@ export async function installOfficialSideChat(ctx: ClientContext, t: (key: strin
     const listed = await manager.listBundles()
     if (!listed.ok) throw new Error(listed.error.message)
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE)
+    const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION
+    const versionMismatch = bundle?.installed === true
+      && bundle.version !== undefined && bundle.version !== expected
     let message: string
-    if (bundle?.installed) {
-      if (bundle.version !== undefined && bundle.version !== OFFICIAL_VERSION) {
-        throw new Error(t('installVersionMismatch'))
-      }
-      // Installed: distinguish the missing enabled flag from an enabled bundle
+    if (bundle?.installed !== true || versionMismatch) {
+      const spec = installSpecOf(bundle, expected)
+      const result = await manager.installBundle(spec, {
+        expected: { name: OFFICIAL_PACKAGE, version: expected },
+        enabled: true,
+      })
+      if (!result.ok) throw new Error(result.error.message)
+      const restart = assertApplied(result.value, t('installFailed'))
+      message = restart ? t('installRestart') : t('installSuccess')
+    } else {
+      // Installed and in sync: distinguish disabled from an enabled bundle
       // whose Remote failed to activate.
       const enabled = await manager.setBundleEnabled(OFFICIAL_PACKAGE, true)
       if (!enabled.ok) throw new Error(enabled.error.message)
@@ -92,16 +160,6 @@ export async function installOfficialSideChat(ctx: ClientContext, t: (key: strin
       message = bundle.enabled
         ? t('installAlreadyEnabled')
         : restart ? t('installRestart') : t('installSuccess')
-    } else {
-      const version = bundle?.installTarget?.version ?? OFFICIAL_VERSION
-      const spec = installSpecOf(bundle, version)
-      const result = await manager.installBundle(spec, {
-        expected: { name: OFFICIAL_PACKAGE, version },
-        enabled: true,
-      })
-      if (!result.ok) throw new Error(result.error.message)
-      const restart = assertApplied(result.value, t('installFailed'))
-      message = restart ? t('installRestart') : t('installSuccess')
     }
     officialSideChat.markInstalled()
     sideChatNotices.show(message)

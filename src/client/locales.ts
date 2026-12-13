@@ -39,6 +39,23 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly workspaceAttachFailed: string
   readonly sourceNotFound: string
   readonly officialInactive: string
+  readonly officialPanelTitle: string
+  readonly officialPanelHint: string
+  readonly officialExpectedVersion: string
+  readonly officialInstalledVersion: string
+  readonly officialStatus: string
+  readonly officialStatusNotInstalled: string
+  readonly officialStatusDisabled: string
+  readonly officialStatusMismatch: string
+  readonly officialStatusPending: string
+  readonly officialStatusRunning: string
+  readonly officialActionInstall: string
+  readonly officialActionUpdate: string
+  readonly officialActionEnable: string
+  readonly officialActionActivate: string
+  readonly officialActionRefresh: string
+  readonly officialChecking: string
+  readonly officialManagerUnavailable: string
 }
 
 /** Chinese copy. */
@@ -77,6 +94,23 @@ export const zh: Dictionary = {
   workspaceAttachFailed: '侧聊已创建，但无法加入当前 Workspace。',
   sourceNotFound: '源会话不存在，请刷新后重试。',
   officialInactive: '官方 Side chat 插件未激活；请在 Plugins 启用或重启 DSH。',
+  officialPanelTitle: '官方 Side chat 插件',
+  officialPanelHint: '检测安装版本是否与当前 DSH 构建匹配，并安装 catalog 对应版本。',
+  officialExpectedVersion: 'DSH 对应版本',
+  officialInstalledVersion: '已安装版本',
+  officialStatus: '状态',
+  officialStatusNotInstalled: '未安装',
+  officialStatusDisabled: '已安装，未启用',
+  officialStatusMismatch: '版本不匹配',
+  officialStatusPending: '已启用，等待激活',
+  officialStatusRunning: '运行中',
+  officialActionInstall: '安装对应版本',
+  officialActionUpdate: '更新到对应版本',
+  officialActionEnable: '启用',
+  officialActionActivate: '重新激活',
+  officialActionRefresh: '重新检测',
+  officialChecking: '正在检测…',
+  officialManagerUnavailable: 'Plugin Manager 当前不可用',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -115,6 +149,23 @@ export const en: Dictionary = {
   workspaceAttachFailed: 'The side chat was created but could not join the current workspace.',
   sourceNotFound: 'The source conversation no longer exists; refresh and retry.',
   officialInactive: 'The official Side chat plugin is not active; enable it in Plugins or restart DSH.',
+  officialPanelTitle: 'Official Side chat plugin',
+  officialPanelHint: 'Check whether the installed version matches this DSH build, and install the paired catalog version.',
+  officialExpectedVersion: 'DSH-paired version',
+  officialInstalledVersion: 'Installed version',
+  officialStatus: 'Status',
+  officialStatusNotInstalled: 'Not installed',
+  officialStatusDisabled: 'Installed, disabled',
+  officialStatusMismatch: 'Version mismatch',
+  officialStatusPending: 'Enabled, waiting for activation',
+  officialStatusRunning: 'Running',
+  officialActionInstall: 'Install paired version',
+  officialActionUpdate: 'Update to paired version',
+  officialActionEnable: 'Enable',
+  officialActionActivate: 'Reactivate',
+  officialActionRefresh: 'Check again',
+  officialChecking: 'Checking…',
+  officialManagerUnavailable: 'Plugin Manager is unavailable',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */

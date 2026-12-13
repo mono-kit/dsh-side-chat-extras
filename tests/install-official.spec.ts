@@ -1,6 +1,6 @@
 /** Explicit official-plugin installation through the plugin-manager Remote. */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { installOfficialSideChat } from '../src/client/install-official.ts'
+import { inspectOfficialSideChat, installOfficialSideChat } from '../src/client/install-official.ts'
 import { OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat } from '../src/client/official.ts'
 
 /** Fake Client context exposing only the plugin-manager surface under test. */
@@ -64,6 +64,43 @@ describe('installOfficialSideChat', () => {
       installBundle,
     }), t)
     expect(officialSideChat.getSnapshot()).toMatchObject({ status: 'failed', error: 'registry mismatch' })
+  })
+
+  it('updates an installed bundle whose version is not the catalog version', async () => {
+    const installBundle = vi.fn(async (_spec: string, _options: object) => ({ ok: true as const, value: { application: 'applied' } }))
+    const setBundleEnabled = vi.fn()
+    await installOfficialSideChat(fakeClient({
+      listBundles: async () => ({
+        ok: true as const,
+        value: [{
+          name: OFFICIAL_PACKAGE, installed: true, enabled: true, version: '0.2.3-alpha.3',
+          installTarget: { spec: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION },
+        }],
+      }),
+      installBundle,
+      setBundleEnabled,
+    }), t, { force: true })
+    expect(installBundle).toHaveBeenCalledWith(
+      `${OFFICIAL_PACKAGE}@${OFFICIAL_VERSION}`,
+      { expected: { name: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION }, enabled: true },
+    )
+    expect(setBundleEnabled).not.toHaveBeenCalled()
+  })
+
+  it('reports install/version/activation state without changing it', async () => {
+    const status = await inspectOfficialSideChat(fakeClient({
+      listBundles: async () => ({
+        ok: true as const,
+        value: [{
+          name: OFFICIAL_PACKAGE, installed: true, enabled: true, version: OFFICIAL_VERSION,
+          installTarget: { spec: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION },
+        }],
+      }),
+    }))
+    expect(status).toMatchObject({
+      manager: true, installed: true, enabled: true, active: false,
+      version: OFFICIAL_VERSION, expected: OFFICIAL_VERSION, inSync: true,
+    })
   })
 
   it('enables an installed but disabled bundle without reinstalling', async () => {
