@@ -1,5 +1,8 @@
 /** One shared, dismissible failure notice rendered through the shell overlay. */
 
+/** Visual tone of one notice. */
+export type SideChatNoticeTone = 'neutral' | 'success' | 'error'
+
 /** One optional inline action shown after a notice's text. */
 export interface SideChatNoticeAction {
   /** Localized action label. */
@@ -16,6 +19,8 @@ export interface SideChatNotice {
   readonly text: string
   /** Optional action, for example installing the official plugin. */
   readonly action?: SideChatNoticeAction
+  /** Optional visual tone. */
+  readonly tone: SideChatNoticeTone
 }
 
 /** Tiny observable store for creation/insertion failures. */
@@ -40,10 +45,12 @@ class SideChatNoticeStore {
   /**
    * Show a failure notice.
    * @param text - localized message.
+   * @param action - optional inline action.
+   * @param tone - optional visual tone.
    * @returns nothing.
    */
-  show(text: string, action?: SideChatNoticeAction): void {
-    this.current = { serial: ++this.serial, text, ...(action === undefined ? {} : { action }) }
+  show(text: string, action?: SideChatNoticeAction, tone: SideChatNoticeTone = 'neutral'): void {
+    this.current = { serial: ++this.serial, text, ...(action === undefined ? {} : { action }), tone }
     for (const listener of [...this.listeners]) listener()
   }
 

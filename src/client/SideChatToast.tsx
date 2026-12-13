@@ -1,5 +1,6 @@
 /** Failure toast for side-chat creation and quote insertion. */
 import { useEffect, useSyncExternalStore, type ReactElement } from 'react';
+import { IconCheckCircleOutlineRegular, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import css from './guide.module.css';
 import { sideChatNotices } from './notices.ts';
 
@@ -16,7 +17,11 @@ export function SideChatToast(): ReactElement | null {
   }, [notice]);
   if (notice === null) return null;
   return (
-    <div key={notice.serial} className={css.sideChatToast} role='alert' aria-live='assertive'>
+    <div key={notice.serial}
+      className={`${css.sideChatToast} ${notice.tone === 'success' ? css.sideChatToastSuccess : notice.tone === 'error' ? css.sideChatToastError : ''}`}
+      role={notice.tone === 'error' ? 'alert' : 'status'} aria-live='polite'>
+      {notice.tone === 'success' && <span className={`${css.sideChatToastIcon} ${css.sideChatToastIconSuccess}`} aria-hidden><IconCheckCircleOutlineRegular size={16} /></span>}
+      {notice.tone === 'error' && <span className={`${css.sideChatToastIcon} ${css.sideChatToastIconError}`} aria-hidden><IconWarningOutlineRegular size={16} /></span>}
       <span className={css.sideChatToastText}>{notice.text}</span>
       {notice.action === undefined ? null : (
         <button type='button' className={css.sideChatToastAction} onClick={() => { notice.action?.onClick(); }}>

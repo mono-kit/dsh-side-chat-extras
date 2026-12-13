@@ -458,3 +458,41 @@
     flex-direction: column;
   }
 }
+
+.sideChatToastIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sideChatToastIconSuccess { color: var(--dsw-alias-state-success-primary); }
+.sideChatToastIconError { color: var(--dsw-alias-state-error-primary); }
+.sideChatToastSuccess { box-shadow: var(--dsw-shadow-lv3), inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent); }
+.sideChatToastError { box-shadow: var(--dsw-shadow-lv3), inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-error-primary) 35%, transparent); }
+
+.officialPackage {
+  margin-left: 8px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.officialCheckArea {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+}
+
+.officialCheckSuccess,
+.officialCheckError {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.officialCheckSuccess { color: var(--dsw-alias-state-success-primary); }
+.officialCheckError { color: var(--dsw-alias-state-error-primary); }

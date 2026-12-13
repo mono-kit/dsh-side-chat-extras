@@ -1,6 +1,8 @@
 /** Plugins-page installation/version panel for the official side-chat plugin. */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client';
+import {
+  Button, IconCheckCircleOutlineRegular, IconWarningOutlineRegular,
+} from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { PropsRuntime } from '../../types';
 import type { ClientContext } from './context.ts';
 import { sideChatNotices } from './notices.ts';
@@ -8,6 +10,7 @@ import css from './guide.module.css';
 import {
   inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
 } from './install-official.ts';
+import { OFFICIAL_PACKAGE } from './official.ts';
 
 /** Injected root context and bundle translator. */
 export interface OfficialSideChatPanelInjected {
@@ -48,16 +51,24 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
   const [status, setStatus] = useState<OfficialSideChatStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<'success' | 'error' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async (): Promise<void> => {
+  const refresh = useCallback(async (): Promise<{ ok: boolean; status?: OfficialSideChatStatus; error?: string }> => {
     try {
-      setStatus(await inspectOfficialSideChat(ctx));
-      setError(null);
+      const next = await inspectOfficialSideChat(ctx);
+      setStatus(next);
+      const managerError = next.manager ? next.error : null;
+      setError(managerError ?? null);
+      if (!next.manager) return { ok: false, error: t('officialManagerUnavailable') };
+      if (next.error !== undefined) return { ok: false, error: next.error };
+      return { ok: true, status: next };
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(message);
+      return { ok: false, error: message };
     }
-  }, [ctx]);
+  }, [ctx, t]);
 
   useEffect(() => {
     let disposed = false;
@@ -86,9 +97,24 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
 
   const runCheck = async (): Promise<void> => {
     setChecking(true);
+    setCheckResult(null);
     try {
-      await refresh();
-      sideChatNotices.show(t('officialChecked'));
+      const result = await refresh();
+      if (result.ok && result.status !== undefined) {
+        setCheckResult('success');
+        sideChatNotices.show(
+          `${t('officialCheckedSuccess')}: ${statusText(result.status, t)}`,
+          undefined,
+          'success',
+        );
+      } else {
+        setCheckResult('error');
+        sideChatNotices.show(
+          `${t('officialCheckedFailed')}: ${result.error ?? t('officialCheckedUnknownError')}`,
+          undefined,
+          'error',
+        );
+      }
     } finally {
       setChecking(false);
     }
@@ -111,18 +137,31 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
     <section className={css.officialPanel} aria-label={t('officialPanelTitle')}>
       <div className={css.officialHeader}>
         <div>
-          <h3>{t('officialPanelTitle')}</h3>
+          <h3>
+            {t('officialPanelTitle')}
+            <code className={css.officialPackage}>{OFFICIAL_PACKAGE}</code>
+          </h3>
           <p>{t('officialPanelHint')}</p>
         </div>
-        <Button size='sm' variant='outline' disabled={checking} onClick={() => { void runCheck(); }}>
-          {checking ? t('officialChecking') : t('officialActionRefresh')}
-        </Button>
+        <div className={css.officialCheckArea}>
+          <Button size='sm' variant='outline' disabled={checking} onClick={() => { void runCheck(); }}>
+            {checking ? t('officialChecking') : t('officialActionRefresh')}
+          </Button>
+          {checkResult === null ? null : (
+            <span className={checkResult === 'success' ? css.officialCheckSuccess : css.officialCheckError}
+              role='status' aria-live='polite'>
+              {checkResult === 'success'
+                ? <IconCheckCircleOutlineRegular size={13} aria-hidden />
+                : <IconWarningOutlineRegular size={13} aria-hidden />}
+              {checkResult === 'success' ? t('officialCheckedSuccess') : t('officialCheckedFailed')}
+            </span>
+          )}
+        </div>
       </div>
       <div className={css.officialCard}>
         <div className={css.officialRow}>
           <div className={css.officialRowMain}>
             <strong className={css.officialLabel}>{t('officialExpectedVersion')}</strong>
-            <span className={css.officialHint}>{t('officialPanelHint')}</span>
           </div>
           <code className={css.officialValue}>{status?.expected ?? '…'}</code>
         </div>

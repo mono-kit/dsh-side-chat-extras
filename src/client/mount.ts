@@ -43,7 +43,7 @@ function creationHost(ctx: ClientContext): NewSideChatHost {
 function startSideChat(ctx: ClientContext, sessionId: string, t: (key: string) => string): void {
   void openNewSideChat(creationHost(ctx), sessionId).catch((error: unknown) => {
     ctx.logger?.warn(`side-chat: ${t('openFailed')} (${String(error)})`);
-    sideChatNotices.show(sideChatFailureText(error, t));
+    sideChatNotices.show(sideChatFailureText(error, t), undefined, 'error');
   });
 }
 
@@ -126,11 +126,11 @@ async function askSideChat(ctx: ClientContext, sourceId: string, text: string): 
     const childId = active ?? await openNewSideChat(creationHost(ctx), sourceId)
     if (!await insertSideChatQuote(ctx, childId, text)) {
       ctx.logger?.warn('side-chat: could not insert the quote into the side chat')
-      sideChatNotices.show(ctx.locale.bind(NS)('askFailed'))
+      sideChatNotices.show(ctx.locale.bind(NS)('askFailed'), undefined, 'error')
     }
   } catch (error) {
     ctx.logger?.warn(`side-chat: ${String(error)}`)
-    sideChatNotices.show(sideChatFailureText(error, ctx.locale.bind(NS)))
+    sideChatNotices.show(sideChatFailureText(error, ctx.locale.bind(NS)), undefined, 'error')
   }
 }
 

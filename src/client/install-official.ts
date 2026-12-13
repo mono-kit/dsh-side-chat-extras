@@ -129,7 +129,7 @@ export async function installOfficialSideChat(
   const manager = read('remote.pluginManager') as PluginManagerRemote | undefined
   if (manager === undefined) {
     officialSideChat.markFailed(t('installUnavailable'))
-    sideChatNotices.show(t('installUnavailable'))
+    sideChatNotices.show(t('installUnavailable'), undefined, 'error')
     return
   }
   sideChatNotices.dismiss()
@@ -142,6 +142,7 @@ export async function installOfficialSideChat(
     const versionMismatch = bundle?.installed === true
       && bundle.version !== undefined && bundle.version !== expected
     let message: string
+    let restart = false
     if (bundle?.installed !== true || versionMismatch) {
       const spec = installSpecOf(bundle, expected)
       const result = await manager.installBundle(spec, {
@@ -149,30 +150,30 @@ export async function installOfficialSideChat(
         enabled: true,
       })
       if (!result.ok) throw new Error(result.error.message)
-      const restart = assertApplied(result.value, t('installFailed'))
+      restart = assertApplied(result.value, t('installFailed'))
       message = restart ? t('installRestart') : t('installSuccess')
     } else {
       // Installed and in sync: distinguish disabled from an enabled bundle
       // whose Remote failed to activate.
       const enabled = await manager.setBundleEnabled(OFFICIAL_PACKAGE, true)
       if (!enabled.ok) throw new Error(enabled.error.message)
-      const restart = assertApplied(enabled.value, t('installFailed'))
+      restart = assertApplied(enabled.value, t('installFailed'))
       message = bundle.enabled
         ? t('installAlreadyEnabled')
         : restart ? t('installRestart') : t('installSuccess')
     }
     officialSideChat.markInstalled()
-    sideChatNotices.show(message)
+    sideChatNotices.show(message, undefined, restart ? 'neutral' : 'success')
     globalThis.setTimeout(() => {
       if (officialSideChat.getSnapshot().status !== 'installed') return
       officialSideChat.markFailed(t('installActivationTimeout'))
-      sideChatNotices.show(t('installActivationTimeout'))
+      sideChatNotices.show(t('installActivationTimeout'), undefined, 'error')
     }, ACTIVATION_WAIT_MS)
     return
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     officialSideChat.markFailed(message)
-    sideChatNotices.show(t('installFailed'))
+    sideChatNotices.show(t('installFailed'), undefined, 'error')
     ctx.logger?.warn(`side-chat: official plugin installation failed (${message})`)
   }
 }

@@ -56,7 +56,9 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly officialActionRefresh: string
   readonly officialChecking: string
   readonly officialManagerUnavailable: string
-  readonly officialChecked: string
+  readonly officialCheckedSuccess: string
+  readonly officialCheckedFailed: string
+  readonly officialCheckedUnknownError: string
 }
 
 /** Chinese copy. */
@@ -112,7 +114,9 @@ export const zh: Dictionary = {
   officialActionRefresh: '重新检测',
   officialChecking: '正在检测…',
   officialManagerUnavailable: 'Plugin Manager 当前不可用',
-  officialChecked: '官方插件状态已更新',
+  officialCheckedSuccess: '检测成功',
+  officialCheckedFailed: '检测失败',
+  officialCheckedUnknownError: '未知错误',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
@@ -168,7 +172,9 @@ export const en: Dictionary = {
   officialActionRefresh: 'Check again',
   officialChecking: 'Checking…',
   officialManagerUnavailable: 'Plugin Manager is unavailable',
-  officialChecked: 'Official plugin status refreshed',
+  officialCheckedSuccess: 'Check succeeded',
+  officialCheckedFailed: 'Check failed',
+  officialCheckedUnknownError: 'unknown error',
 }
 
 /** Dictionaries registered for every built-in locale, English-filled where untranslated. */
