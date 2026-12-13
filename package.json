@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Add a Side chat card to the right sidebar Start page and start multiple side conversations through the official experimental side conversation plugin.",
+  "description": "Side chat extras: add a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and official-plugin version checks.",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",

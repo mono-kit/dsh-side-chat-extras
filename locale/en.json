@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Side chat",
-    "description": "Adds a Side chat card to the right-sidebar Start page; each click opens a new side conversation with the official experimental side-conversation plugin."
+    "title": "Side chat extras",
+    "description": "Side chat extras adds a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and an official-plugin version panel."
   }
 }
