@@ -218,7 +218,7 @@ describe('mountSideChatExtras', () => {
     mountSideChatExtras(ctx)
     expect(slotOptions.some(slot => slot.name === 'settings.general.group.interaction.item' && slot.id === SETTINGS_NAMESPACE)).toBe(true)
     expect(slotOptions.some(slot => slot.name === 'shell.overlay' && slot.id === `${SETTINGS_NAMESPACE}.toast`)).toBe(true)
-    expect(slotOptions.some(slot => slot.name === 'plugins.row.config' && slot.key === `${PLUGIN_ID}#mono-kit-side-chat-extras`)).toBe(true)
+    expect(slotOptions.some(slot => slot.name === 'plugins.bundle.config' && slot.key === PLUGIN_ID)).toBe(true)
   })
 
   it('only offers Ask from main conversations, not from a side chat', () => {

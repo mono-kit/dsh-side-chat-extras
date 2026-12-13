@@ -4,7 +4,7 @@
  */
 
 import { SETTINGS_NAMESPACE } from '../settings-shared.ts';
-import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, PLUGIN_ROW_ID, sidechatSessionOf } from '../types.ts';
+import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, sidechatSessionOf } from '../types.ts';
 import type { ClientContext } from './context.ts';
 import { AskSideChatAction } from './ask.tsx';
 import { installOfficialSideChat } from './install-official.ts';
@@ -148,7 +148,6 @@ function settingsCopy(t: (key: string) => string): SideChatSettingsCopy {
     reuseHint: t('reuseActiveHint'),
     unavailable: t('settingsUnavailable'),
     saveFailed: t('saveFailed'),
-    resetOrdinals: t('resetOrdinals'),
   };
 }
 
@@ -171,14 +170,14 @@ export function mountSideChatShell(ctx: ClientContext): void {
     }),
   }, SideChatSettingsPage)), 'side-chat: General interaction settings');
 
-  ctx.effect(() => ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
-    name: 'plugins.row.config',
-    key: `${PLUGIN_ID}#${PLUGIN_ROW_ID}`,
+  ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+    name: 'plugins.bundle.config',
+    key: PLUGIN_ID,
     inject: () => ({
       store: sideChatSettings,
       copy: { ...settingsCopy(t), summary: t('settingsSummary') },
     }),
-  }, SideChatPluginConfig)), 'side-chat: Plugins row configuration');
+  }, SideChatPluginConfig)), 'side-chat: Plugins bundle configuration');
 
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',

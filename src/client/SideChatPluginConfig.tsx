@@ -13,14 +13,14 @@ export interface SideChatPluginConfigInjected {
   readonly copy: SideChatSettingsCopy & { readonly summary: string };
 }
 
-/** Runtime row-page props plus the injected configuration face. */
+/** Runtime package-page props plus the injected configuration face. */
 export type SideChatPluginConfigProps =
-  PropsRuntime<'plugins.row.config'> & SideChatPluginConfigInjected;
+  PropsRuntime<'plugins.bundle.config'> & SideChatPluginConfigInjected;
 
 /**
- * Render the row summary or the full preference form on the Plugins page.
+ * Render the full preference form on the bundle's Plugins page.
  * @param props - requested view, settings mirror and localized copy.
- * @returns the row one-liner or its configuration page.
+ * @returns the bundle configuration page.
  */
 export function SideChatPluginConfig({ view, store, copy }: SideChatPluginConfigProps): ReactElement {
   if (view === 'summary') return <span>{copy.summary}</span>;
