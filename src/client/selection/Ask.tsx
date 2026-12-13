@@ -1,7 +1,7 @@
 /** Selection action offering the shipped Quote action plus Ask sidechat. */
 import { useState, useSyncExternalStore, type ReactElement } from 'react';
 import type { PropsRuntime } from '../../../types';
-import css from '../guide.module.css';
+import css from './selection.module.css';
 import type { SideChatSettingsStore } from '../settings/store.ts';
 
 /** Ask-specific copy and fork action injected into the selection surface. */

@@ -1,6 +1,6 @@
 /** Start-page card that starts one side conversation. */
 import { useSyncExternalStore, type ReactElement } from 'react';
-import css from '../guide.module.css';
+import css from './guide.module.css';
 import { SideChatIcon } from './icon.tsx';
 import { officialSideChat } from '../official/state.ts';
 

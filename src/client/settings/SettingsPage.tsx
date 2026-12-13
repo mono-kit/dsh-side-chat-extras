@@ -1,7 +1,7 @@
 /** Side chat preferences embedded in General → Interaction. */
 import { useSyncExternalStore, type ReactElement } from 'react';
 import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client';
-import css from '../guide.module.css';
+import css from './settings.module.css';
 import type { SideChatSettingsStore, SideChatSettingsSnapshot } from './store.ts';
 
 /** Localized copy injected by the registering plugin. */

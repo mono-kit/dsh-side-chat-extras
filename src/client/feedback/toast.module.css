@@ -1,0 +1,86 @@
+/* Top-center banner: the shipped Toast surface, kept click-through except actions. */
+.sideChatToast {
+  position: fixed;
+  top: 40px;
+  left: 50%;
+  z-index: 1100;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(640px, calc(100vw - 48px));
+  padding: 12px 16px;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-toast-bg);
+  color: var(--dsw-alias-toast-label);
+  font-size: 14px;
+  line-height: 22px;
+  box-shadow: var(--dsw-shadow-lv3);
+  transform: translateX(-50%);
+  animation: side-chat-toast-in 160ms ease-out;
+}
+
+.sideChatToastText {
+  min-width: 0;
+}
+
+.sideChatToastAction {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-toast-action);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  margin-inline-start: 3px;
+}
+
+.sideChatToastAction:hover {
+  opacity: 0.8;
+}
+
+.sideChatToastIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sideChatToastIconSuccess {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.sideChatToastIconError {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.sideChatToastSuccess {
+  box-shadow:
+    var(--dsw-shadow-lv3),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, transparent);
+}
+
+.sideChatToastError {
+  box-shadow:
+    var(--dsw-shadow-lv3),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-error-primary) 35%, transparent);
+}
+
+@keyframes side-chat-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sideChatToast {
+    animation: none;
+  }
+}

@@ -6,7 +6,7 @@ import {
 import type { PropsRuntime } from '../../../types';
 import type { ClientContext } from '../context.ts';
 import { sideChatNotices } from '../feedback/notices.ts';
-import css from '../guide.module.css';
+import css from './panel.module.css';
 import {
   inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
 } from './install.ts';

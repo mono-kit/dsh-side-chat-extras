@@ -44,26 +44,31 @@
 │       ├── mount.ts              # 各模块注册到 slots / shortcuts 的编排
 │       ├── context.ts            # Client Context 类型别名与 Disposer
 │       ├── locales.ts            # 客户端文案
-│       ├── guide.module.css      # 跨模块共享的 guide/settings/panel/toast 样式
 │       ├── settings/             # 配置域
 │       │   ├── store.ts          # Host 设置的 client mirror 与 mutation 队列
-│       │   └── SettingsPage.tsx  # Settings → General → Interaction 表单
+│       │   ├── SettingsPage.tsx  # Settings → General → Interaction 表单
+│       │   └── settings.module.css
 │       ├── official/             # 官方 Side chat 生命周期域
 │       │   ├── state.ts          # 最低版本、安装状态 store
 │       │   ├── install.ts        # 检测/安装/更新/启用
-│       │   └── Panel.tsx         # 插件页版本与安装状态面板
+│       │   ├── Panel.tsx         # 插件页版本与安装状态面板
+│       │   └── panel.module.css
 │       ├── sidechat/             # 侧聊创建域
 │       │   ├── create.ts         # fork + 打开官方 tab
 │       │   ├── title.ts          # 默认标题与序号账本
 │       │   └── shortcut.ts       # 快捷键 id 与平台按键
-│       ├── selection/Ask.tsx     # 选中文字后的 Ask 动作
+│       ├── selection/            # 选中文字后的 Ask 动作
+│       │   ├── Ask.tsx
+│       │   └── selection.module.css
 │       ├── guide/                # Start 页入口域
 │       │   ├── Guide.tsx         # 侧聊卡片
+│       │   ├── guide.module.css  # 卡片样式
 │       │   └── icon.tsx          # 自绘图标
 │       └── feedback/             # 反馈域
 │           ├── notices.ts        # 共享 notice store
 │           ├── failures.ts       # 失败原因文案映射
-│           └── Toast.tsx         # 顶部 toast 渲染
+│           ├── Toast.tsx         # 顶部 toast 渲染
+│           └── toast.module.css
 ├── types.config.json             # 官方类型来源配置（包名 / 版本 / 类型文件）
 ├── scripts/gen-types.mjs         # 生成 types/（npm install 闭包 → d.ts + node_modules 布局）
 ├── scripts/write-css-module-shim.mjs # tsc-only CSS module shim
@@ -192,4 +197,3 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 - `OFFICIAL_VERSION` 只是 catalog 没有给出目标版本时的回退值。
 
 安装器会拒绝低于 `minimumVersion` 的 catalog 目标版本；插件页同时显示最低版本，低于要求时安装/更新按钮不可用。注意构建会把这个 JSON 的值打包进 `lib/client.js`，修改后需要重新 build/安装。
-
