@@ -17,5 +17,6 @@
         "options": { "goToDefinition": true }
       }
     ]
-  }
+  },
+  "exclude": ["node_modules", ".cache"]
 }
