@@ -1,7 +1,9 @@
 /** Plugins-page installation/version panel for the official side-chat plugin. */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { PropsRuntime } from '../../types';
 import type { ClientContext } from './context.ts';
+import { sideChatNotices } from './notices.ts';
 import css from './guide.module.css';
 import {
   inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
@@ -45,6 +47,7 @@ function actionText(status: OfficialSideChatStatus, t: (key: string) => string):
 export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelProps): ReactElement | null {
   const [status, setStatus] = useState<OfficialSideChatStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async (): Promise<void> => {
@@ -81,6 +84,16 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
   const label = status === null ? t('officialChecking') : unavailable ? t('officialManagerUnavailable') : actionText(status, t);
   const disabled = busy || status === null || unavailable || settled;
 
+  const runCheck = async (): Promise<void> => {
+    setChecking(true);
+    try {
+      await refresh();
+      sideChatNotices.show(t('officialChecked'));
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const runAction = async (): Promise<void> => {
     setBusy(true);
     setError(null);
@@ -96,34 +109,45 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
 
   return (
     <section className={css.officialPanel} aria-label={t('officialPanelTitle')}>
-      <div className={css.officialPanelHead}>
+      <div className={css.officialHeader}>
         <div>
-          <h4 className={css.officialPanelTitle}>{t('officialPanelTitle')}</h4>
-          <p className={css.officialPanelHint}>{t('officialPanelHint')}</p>
+          <h3>{t('officialPanelTitle')}</h3>
+          <p>{t('officialPanelHint')}</p>
         </div>
-        <button type='button' className={css.officialRefresh} onClick={() => { void refresh(); }}>
-          {t('officialActionRefresh')}
-        </button>
+        <Button size='sm' variant='outline' disabled={checking} onClick={() => { void runCheck(); }}>
+          {checking ? t('officialChecking') : t('officialActionRefresh')}
+        </Button>
       </div>
-      <div className={css.officialRow}>
-        <span className={css.officialLabel}>{t('officialExpectedVersion')}</span>
-        <code className={css.officialValue}>{status?.expected ?? '…'}</code>
-      </div>
-      <div className={css.officialRow}>
-        <span className={css.officialLabel}>{t('officialInstalledVersion')}</span>
-        <code className={css.officialValue}>{status?.version ?? (status?.installed === false ? t('officialStatusNotInstalled') : '…')}</code>
-      </div>
-      <div className={css.officialRow}>
-        <span className={css.officialLabel}>{t('officialStatus')}</span>
-        <span className={settled ? css.officialStateOn : css.officialState}>{status === null ? t('officialChecking') : statusText(status, t)}</span>
-      </div>
-      {error === null ? null : <p className={css.settingsError} role='alert'>{error}</p>}
-      {status?.error === undefined ? null : <p className={css.settingsError} role='alert'>{status.error}</p>}
-      <div className={css.officialActions}>
-        <button type='button' className={css.officialAction} disabled={disabled}
-          onClick={() => { void runAction(); }}>
-          {busy ? t('installInstalling') : label}
-        </button>
+      <div className={css.officialCard}>
+        <div className={css.officialRow}>
+          <div className={css.officialRowMain}>
+            <strong className={css.officialLabel}>{t('officialExpectedVersion')}</strong>
+            <span className={css.officialHint}>{t('officialPanelHint')}</span>
+          </div>
+          <code className={css.officialValue}>{status?.expected ?? '…'}</code>
+        </div>
+        <div className={css.officialRow}>
+          <div className={css.officialRowMain}>
+            <strong className={css.officialLabel}>{t('officialInstalledVersion')}</strong>
+          </div>
+          <code className={css.officialValue}>
+            {status?.version ?? (status?.installed === false ? t('officialStatusNotInstalled') : '…')}
+          </code>
+        </div>
+        <div className={css.officialRow}>
+          <div className={css.officialRowMain}>
+            <strong className={css.officialLabel}>{t('officialStatus')}</strong>
+            <span className={settled ? css.officialStateOn : css.officialState}>
+              {status === null ? t('officialChecking') : statusText(status, t)}
+            </span>
+          </div>
+          <Button size='sm' variant={settled || unavailable ? 'outline' : 'primary'} disabled={disabled}
+            onClick={() => { void runAction(); }}>
+            {busy ? t('installInstalling') : label}
+          </Button>
+        </div>
+        {error === null ? null : <p className={css.officialError} role='alert'>{error}</p>}
+        {status?.error === undefined ? null : <p className={css.officialError} role='alert'>{status.error}</p>}
       </div>
     </section>
   );
