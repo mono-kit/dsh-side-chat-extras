@@ -162,3 +162,14 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 `src/types.ts` 里没有手写契约：`SideChatRemote` 取生成的 `TypertRemoteNamespaceMap['sidechat']`，`SessionsService` 取官方 `ISessions`，`RemoteResult` / request / value / `Context` 也都来自生成类型。
 
 升级官方包时改 `types.config.json` 的 `version`，再跑 `pnpm run gen:types`（或直接 `typecheck` / `build`）即可；`types/` 与 `.cache/` 都已 gitignore。
+
+## 官方插件兼容性
+
+本 bundle 当前**没有**在 `package.json` 中声明官方 Side chat 的 peerDependency；`dsh.client.inject` 只负责 Client bundle 激活顺序，不带版本约束。实际的运行时要求是：
+
+- 官方插件版本必须等于当前 DSH catalog 的 `installTarget.version`；
+- `types.config.json` 里的 `0.2.3-alpha.4` 只固定构建期类型；
+- `OFFICIAL_VERSION` 只是 catalog 没有给出目标版本时的回退值。
+
+因此不要把它理解为静态的 `>= 0.2.3-alpha.4`：在 DSH 0.2.3-alpha.4 上，官方 `.3` 会被官方包自身的精确 peerDependencies 拒绝；换成别的 DSH 版本时，目标版本也应由 catalog 决定。
+
