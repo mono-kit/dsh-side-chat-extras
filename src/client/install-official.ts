@@ -2,7 +2,7 @@
 import type { ClientContext } from './context.ts';
 import { sideChatNotices } from './notices.ts';
 import {
-  OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat,
+  OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
 } from './official.ts';
 
 /** Minimal Host plugin-manager surface used by the fallback card. */
@@ -45,6 +45,8 @@ export interface OfficialSideChatStatus {
   readonly version?: string
   /** The version the Host catalog pairs with this DSH build. */
   readonly expected: string
+  /** The minimum declared by the root version file. */
+  readonly minimum: string
   /** Installed version equals the catalog's paired version. */
   readonly inSync: boolean
   readonly error?: string
@@ -80,12 +82,12 @@ export async function inspectOfficialSideChat(ctx: ClientContext): Promise<Offic
   const active = read('remote.sidechat') !== undefined;
   const manager = read('remote.pluginManager') as PluginManagerRemote | undefined;
   if (manager === undefined) {
-    return { manager: false, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, inSync: false };
+    return { manager: false, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false };
   }
   try {
     const listed = await manager.listBundles();
     if (!listed.ok) {
-      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, inSync: false, error: listed.error.message };
+      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false, error: listed.error.message };
     }
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE);
     const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION;
@@ -98,11 +100,12 @@ export async function inspectOfficialSideChat(ctx: ClientContext): Promise<Offic
       active,
       ...(version === undefined ? {} : { version }),
       expected,
+      minimum: OFFICIAL_MIN_VERSION,
       inSync: installed && version === expected,
     };
   } catch (error) {
     return {
-      manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, inSync: false,
+      manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false,
       error: error instanceof Error ? error.message : String(error),
     };
   }
@@ -139,6 +142,12 @@ export async function installOfficialSideChat(
     if (!listed.ok) throw new Error(listed.error.message)
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE)
     const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION
+    if (!officialVersionAtLeast(expected)) {
+      const message = `${t('installBelowMinimum')} (>= ${OFFICIAL_MIN_VERSION})`
+      officialSideChat.markFailed(message)
+      sideChatNotices.show(message, undefined, 'error')
+      return
+    }
     const versionMismatch = bundle?.installed === true
       && bundle.version !== undefined && bundle.version !== expected
     let message: string

@@ -16,7 +16,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "official-sidechat.version.json"
   ],
   "scripts": {
     "build": "node scripts/gen-types.mjs && tsdown --config tsdown.config.ts && tsdown --config tsdown.client.config.ts",

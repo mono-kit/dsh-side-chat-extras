@@ -1,7 +1,9 @@
 /** Explicit official-plugin installation through the plugin-manager Remote. */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { inspectOfficialSideChat, installOfficialSideChat } from '../src/client/install-official.ts'
-import { OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat } from '../src/client/official.ts'
+import {
+  OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
+} from '../src/client/official.ts'
 
 /** Fake Client context exposing only the plugin-manager surface under test. */
 function fakeClient(manager: unknown) {
@@ -16,7 +18,35 @@ const t = (key: string): string => key
 
 beforeEach(() => { officialSideChat.reset() })
 
+describe('official minimum version', () => {
+  it('accepts the minimum and newer versions but rejects older or invalid versions', () => {
+    expect(officialVersionAtLeast(OFFICIAL_MIN_VERSION)).toBe(true)
+    expect(officialVersionAtLeast('0.2.3-alpha.5')).toBe(true)
+    expect(officialVersionAtLeast('0.2.4-alpha.1')).toBe(true)
+    expect(officialVersionAtLeast('0.2.3')).toBe(true)
+    expect(officialVersionAtLeast('0.2.3-alpha.3')).toBe(false)
+    expect(officialVersionAtLeast('not-a-version')).toBe(false)
+  })
+})
+
 describe('installOfficialSideChat', () => {
+  it('refuses to install a catalog target below the minimum version', async () => {
+    const installBundle = vi.fn()
+    await installOfficialSideChat(fakeClient({
+      listBundles: async () => ({
+        ok: true as const,
+        value: [{
+          name: OFFICIAL_PACKAGE, installed: false, enabled: false,
+          installTarget: { spec: OFFICIAL_PACKAGE, version: '0.2.3-alpha.3' },
+        }],
+      }),
+      installBundle,
+    }), t)
+    expect(installBundle).not.toHaveBeenCalled()
+    expect(officialSideChat.getSnapshot().status).toBe('failed')
+    expect(officialSideChat.getSnapshot().error).toContain('installBelowMinimum')
+  })
+
   it('installs and enables the official bundle with the pinned version', async () => {
     const installBundle = vi.fn(async () => ({ ok: true as const, value: { application: 'applied' } }))
     const setBundleEnabled = vi.fn(async () => ({ ok: true as const, value: {} }))

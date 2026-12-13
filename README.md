@@ -165,11 +165,11 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 ## 官方插件兼容性
 
-本 bundle 当前**没有**在 `package.json` 中声明官方 Side chat 的 peerDependency；`dsh.client.inject` 只负责 Client bundle 激活顺序，不带版本约束。实际的运行时要求是：
+最低支持版本放在仓库根目录的 [`official-sidechat.version.json`](./official-sidechat.version.json)，改版本只需改这个文件后重新 `build`。本 bundle **没有**在 `package.json` 中声明官方 Side chat 的 peerDependency；`dsh.client.inject` 只负责 Client bundle 激活顺序，不带版本约束。实际的运行时要求是：
 
 - 官方插件版本必须等于当前 DSH catalog 的 `installTarget.version`；
 - `types.config.json` 里的 `0.2.3-alpha.4` 只固定构建期类型；
 - `OFFICIAL_VERSION` 只是 catalog 没有给出目标版本时的回退值。
 
-因此不要把它理解为静态的 `>= 0.2.3-alpha.4`：在 DSH 0.2.3-alpha.4 上，官方 `.3` 会被官方包自身的精确 peerDependencies 拒绝；换成别的 DSH 版本时，目标版本也应由 catalog 决定。
+安装器会拒绝低于 `minimumVersion` 的 catalog 目标版本；插件页同时显示最低版本，低于要求时安装/更新按钮不可用。注意构建会把这个 JSON 的值打包进 `lib/client.js`，修改后需要重新 build/安装。
 

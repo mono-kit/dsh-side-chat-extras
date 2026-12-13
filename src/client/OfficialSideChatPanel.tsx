@@ -10,7 +10,7 @@ import css from './guide.module.css';
 import {
   inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
 } from './install-official.ts';
-import { OFFICIAL_PACKAGE } from './official.ts';
+import { OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, officialVersionAtLeast } from './official.ts';
 
 /** Injected root context and bundle translator. */
 export interface OfficialSideChatPanelInjected {
@@ -27,6 +27,7 @@ export type OfficialSideChatPanelProps =
 /** Status text for one official-plugin state. */
 function statusText(status: OfficialSideChatStatus, t: (key: string) => string): string {
   if (!status.installed) return t('officialStatusNotInstalled');
+  if (status.version !== undefined && !officialVersionAtLeast(status.version)) return t('officialStatusBelowMinimum');
   if (!status.enabled) return t('officialStatusDisabled');
   if (!status.inSync) return t('officialStatusMismatch');
   if (!status.active) return t('officialStatusPending');
@@ -92,8 +93,15 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
 
   const unavailable = status?.manager === false || error !== null;
   const settled = status !== null && status.active && status.enabled && status.inSync;
-  const label = status === null ? t('officialChecking') : unavailable ? t('officialManagerUnavailable') : actionText(status, t);
-  const disabled = busy || status === null || unavailable || settled;
+  const targetSupported = status === null || officialVersionAtLeast(status.expected);
+  const label = status === null
+    ? t('officialChecking')
+    : unavailable
+      ? t('officialManagerUnavailable')
+      : targetSupported
+        ? actionText(status, t)
+        : t('officialStatusTargetBelowMinimum');
+  const disabled = busy || status === null || unavailable || settled || !targetSupported;
 
   const runCheck = async (): Promise<void> => {
     setChecking(true);
@@ -164,6 +172,12 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
             <strong className={css.officialLabel}>{t('officialExpectedVersion')}</strong>
           </div>
           <code className={css.officialValue}>{status?.expected ?? '…'}</code>
+        </div>
+        <div className={css.officialRow}>
+          <div className={css.officialRowMain}>
+            <strong className={css.officialLabel}>{t('officialMinimumVersion')}</strong>
+          </div>
+          <code className={css.officialValue}>{OFFICIAL_MIN_VERSION}</code>
         </div>
         <div className={css.officialRow}>
           <div className={css.officialRowMain}>

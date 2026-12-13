@@ -56,6 +56,10 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly officialActionRefresh: string
   readonly officialChecking: string
   readonly officialManagerUnavailable: string
+  readonly officialMinimumVersion: string
+  readonly officialStatusBelowMinimum: string
+  readonly officialStatusTargetBelowMinimum: string
+  readonly installBelowMinimum: string
   readonly officialCheckedSuccess: string
   readonly officialCheckedFailed: string
   readonly officialCheckedUnknownError: string
@@ -114,6 +118,10 @@ export const zh: Dictionary = {
   officialActionRefresh: '重新检测',
   officialChecking: '正在检测…',
   officialManagerUnavailable: 'Plugin Manager 当前不可用',
+  officialMinimumVersion: '最低支持版本',
+  officialStatusBelowMinimum: '已安装版本低于最低要求',
+  officialStatusTargetBelowMinimum: '目标版本低于最低要求，已禁止安装',
+  installBelowMinimum: '官方插件版本低于最低要求，已禁止安装',
   officialCheckedSuccess: '检测成功',
   officialCheckedFailed: '检测失败',
   officialCheckedUnknownError: '未知错误',
@@ -172,6 +180,10 @@ export const en: Dictionary = {
   officialActionRefresh: 'Check again',
   officialChecking: 'Checking…',
   officialManagerUnavailable: 'Plugin Manager is unavailable',
+  officialMinimumVersion: 'Minimum supported version',
+  officialStatusBelowMinimum: 'Installed version is below the minimum',
+  officialStatusTargetBelowMinimum: 'Target version is below the minimum; installation blocked',
+  installBelowMinimum: 'The official plugin target is below the minimum version; installation blocked',
   officialCheckedSuccess: 'Check succeeded',
   officialCheckedFailed: 'Check failed',
   officialCheckedUnknownError: 'unknown error',
