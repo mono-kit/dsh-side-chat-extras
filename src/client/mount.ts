@@ -4,11 +4,12 @@
  */
 
 import { SETTINGS_NAMESPACE } from '../settings-shared.ts';
-import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, sidechatSessionOf } from '../types.ts';
+import { OFFICIAL_TAB_KIND, PLUGIN_ID, PLUGIN_KIND, PLUGIN_ROW_ID, sidechatSessionOf } from '../types.ts';
 import type { ClientContext } from './context.ts';
 import { AskSideChatAction } from './ask.tsx';
 import { installOfficialSideChat } from './install-official.ts';
-import { SideChatSettingsPage } from './SideChatSettingsPage.tsx';
+import { SideChatSettingsPage, type SideChatSettingsCopy } from './SideChatSettingsPage.tsx';
+import { SideChatPluginConfig } from './SideChatPluginConfig.tsx';
 import { SideChatToast } from './SideChatToast.tsx';
 import { sideChatNotices } from './notices.ts';
 import { sideChatFailureText } from './failures.ts';
@@ -134,6 +135,24 @@ async function askSideChat(ctx: ClientContext, sourceId: string, text: string): 
 }
 
 /**
+ * Build the localized copy shared by the General Interaction row and the
+ * Plugins-page row configuration.
+ * @param t - bundle translator.
+ * @returns copy for both settings surfaces.
+ */
+function settingsCopy(t: (key: string) => string): SideChatSettingsCopy {
+  return {
+    askEnabled: t('askEnabled'),
+    askHint: t('askHint'),
+    reuseActive: t('reuseActive'),
+    reuseHint: t('reuseActiveHint'),
+    unavailable: t('settingsUnavailable'),
+    saveFailed: t('saveFailed'),
+    resetOrdinals: t('resetOrdinals'),
+  };
+}
+
+/**
  * Register the shell contributions that must render even when the official
  * side-chat plugin is absent: the Start-page card, settings item and toast.
  * @param ctx - Client root with the Sidebar, slots, locale and settings Remote.
@@ -148,16 +167,18 @@ export function mountSideChatShell(ctx: ClientContext): void {
     label: () => t('settingsTitle'),
     inject: () => ({
       store: sideChatSettings,
-      copy: {
-        askEnabled: t('askEnabled'),
-        askHint: t('askHint'),
-        reuseActive: t('reuseActive'),
-        reuseHint: t('reuseActiveHint'),
-        unavailable: t('settingsUnavailable'),
-        saveFailed: t('saveFailed'),
-      },
+      copy: settingsCopy(t),
     }),
   }, SideChatSettingsPage)), 'side-chat: General interaction settings');
+
+  ctx.effect(() => ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
+    name: 'plugins.row.config',
+    key: `${PLUGIN_ID}#${PLUGIN_ROW_ID}`,
+    inject: () => ({
+      store: sideChatSettings,
+      copy: { ...settingsCopy(t), summary: t('settingsSummary') },
+    }),
+  }, SideChatPluginConfig)), 'side-chat: Plugins row configuration');
 
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',

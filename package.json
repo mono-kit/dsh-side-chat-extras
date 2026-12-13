@@ -19,9 +19,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node scripts/gen-types.mjs && node scripts/gen-css-modules.mjs && tsdown --config tsdown.config.ts && tsdown --config tsdown.client.config.ts",
+    "build": "node scripts/gen-types.mjs && tsdown --config tsdown.config.ts && tsdown --config tsdown.client.config.ts",
     "watch": "tsdown --config tsdown.client.config.ts --watch",
-    "typecheck": "node scripts/gen-types.mjs && node scripts/gen-css-modules.mjs && tsc -p tsconfig.client.json && tsc -p tsconfig.host.json",
+    "typecheck": "node scripts/gen-types.mjs && node scripts/write-css-module-shim.mjs && tsc -p tsconfig.client-check.json && tsc -p tsconfig.host.json",
     "test": "vitest run --passWithNoTests",
     "gen:types": "node scripts/gen-types.mjs",
     "check:types": "node scripts/gen-types.mjs --check"

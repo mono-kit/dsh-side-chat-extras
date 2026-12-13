@@ -12,6 +12,9 @@ import type { ISessions, TypertRemoteNamespaceMap } from '../types';
 /** Package identity: Client bundle id and the guide card's slot key. */
 export const PLUGIN_ID = '@mono-kit/dsh-side-chat-extras';
 
+/** Bundle patch row id; the Plugins row config key is `<package>#<row id>`. */
+export const PLUGIN_ROW_ID = 'mono-kit-side-chat-extras'
+
 /** Tab kind of this bundle's guide holder type; the Start-page card performs its own action instead. */
 export const PLUGIN_KIND = 'local-side-chat';
 

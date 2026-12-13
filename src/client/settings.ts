@@ -168,6 +168,12 @@ export class SideChatSettingsStore {
     this.setSourceOrdinals(sourceId, entries)
   }
 
+  /** Clear every persisted ordinal, allowing numbering to restart at 1. */
+  resetOrdinals(): void {
+    this.patch({ ordinals: {} });
+    this.enqueue([{ op: 'set', path: ['ordinals'], value: {} }]);
+  }
+
   /** Read the Host namespace and project its values. */
   private async read(remote: SettingsRemote): Promise<void> {
     try {

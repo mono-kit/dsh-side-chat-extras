@@ -12,6 +12,7 @@ export interface SideChatSettingsCopy {
   readonly reuseHint: string
   readonly unavailable: string
   readonly saveFailed: string
+  readonly resetOrdinals: string
 }
 
 /** Props of the Interaction item: injected mirror and localized copy. */
@@ -47,6 +48,15 @@ export function SideChatSettingsPage({ store, copy }: SideChatSettingsPageProps)
         hint={copy.reuseHint}
         onChange={value => { toggle('reuseActiveSideChat', value); }}
       />
+      <div className={css.generalRow}>
+        <div className={css.settingsText}>
+          <span className={css.settingsLabel}>{copy.resetOrdinals}</span>
+        </div>
+        <button type='button' className={css.settingsButton} disabled={!writable}
+          onClick={() => { store.resetOrdinals(); }}>
+          {copy.resetOrdinals}
+        </button>
+      </div>
       {snapshot.status === 'unavailable' && <p className={css.settingsNotice}>{copy.unavailable}</p>}
       {snapshot.error !== null && (
         <p className={css.settingsError} role='alert'>{copy.saveFailed}: {snapshot.error}</p>
