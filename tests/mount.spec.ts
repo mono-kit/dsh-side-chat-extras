@@ -194,6 +194,32 @@ describe('mountSideChatExtras', () => {
     }
   })
 
+  it('ignores incomplete or already translated key gestures', async () => {
+    for (const gesture of [
+      { meta: false, control: false },
+      { meta: false, control: true },
+      { alt: true },
+      { shift: true },
+      { repeat: true },
+      { composing: true },
+      { defaultPrevented: true },
+    ] as const) {
+      const { ctx, fork, emitKey } = fakeClient()
+      mountSideChatExtras(ctx)
+      const consume = emitKey(gesture)
+      expect(fork).not.toHaveBeenCalled()
+      expect(consume).not.toHaveBeenCalled()
+    }
+  })
+
+  it('accepts the shortcut from an editable region', async () => {
+    const { ctx, fork, emitKey } = fakeClient()
+    mountSideChatExtras(ctx)
+    const consume = emitKey({ region: 'editable' })
+    await vi.waitFor(() => { expect(fork).toHaveBeenCalledOnce() })
+    expect(consume).toHaveBeenCalledOnce()
+  })
+
   it('registers the Ask sidechat interaction and both selection slots', () => {
     const { ctx, interactions, slotOptions } = fakeClient()
     mountSideChatExtras(ctx)

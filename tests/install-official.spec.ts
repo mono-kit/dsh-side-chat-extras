@@ -27,6 +27,13 @@ describe('official minimum version', () => {
     expect(officialVersionAtLeast('0.2.3-alpha.3')).toBe(false)
     expect(officialVersionAtLeast('not-a-version')).toBe(false)
   })
+
+  it('orders prereleases, stable releases and build metadata by SemVer precedence', () => {
+    expect(officialVersionAtLeast('0.2.3-rc.1')).toBe(true)
+    expect(officialVersionAtLeast(`${OFFICIAL_MIN_VERSION}+build.1`)).toBe(true)
+    expect(officialVersionAtLeast('0.2.2')).toBe(false)
+    expect(officialVersionAtLeast('0.2.3-rc.1', '0.2.3')).toBe(false)
+  })
 })
 
 describe('installOfficialSideChat', () => {

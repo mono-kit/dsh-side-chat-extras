@@ -5,7 +5,10 @@ import { apply, Config } from '../src/index.ts'
 type HostContext = Parameters<typeof apply>[0]
 
 /** Build a fake Host context and return its registered session listener. */
-function fakeHost(title: { title: string; source: { kind: string } } | undefined): {
+function fakeHost(
+  title: { title: string; source: { kind: string } } | undefined,
+  settings?: { configure(options: { auto: boolean }): unknown },
+): {
   readonly ctx: HostContext
   readonly refresh: ReturnType<typeof vi.fn>
   readonly warn: ReturnType<typeof vi.fn>
@@ -18,7 +21,7 @@ function fakeHost(title: { title: string; source: { kind: string } } | undefined
   let current = title
   const ctx = {
     sessionTitle: { get: () => current, refresh },
-    get: () => undefined,
+    get: (name: string) => name === 'settings' ? settings : undefined,
     logger: { warn },
     on: (_event: string, listener: (session: { id: string; header: { origin?: string } }, event: { type: string }) => void) => {
       listeners.push(listener)
@@ -41,6 +44,13 @@ describe('side chat Host config', () => {
     expect(config.askInSideChat.get()).toBe(true)
     expect(config.reuseActiveSideChat.get()).toBe(true)
     expect(config.ordinals.get()).toEqual({})
+  })
+
+  it('opts out of the generic settings form when the settings service is present', () => {
+    const configure = vi.fn((_options: { auto: boolean }) => undefined)
+    const host = fakeHost(undefined, { configure })
+    apply(host.ctx)
+    expect(configure).toHaveBeenCalledExactlyOnceWith({ auto: false })
   })
 })
 

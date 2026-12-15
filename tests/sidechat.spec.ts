@@ -4,7 +4,7 @@ import { openNewSideChat, type NewSideChatHost } from '../src/client/sidechat/cr
 import { sideChatSettings } from '../src/client/settings/store.ts'
 import { SETTINGS_NAMESPACE } from '../src/settings-shared.ts'
 import {
-  OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress,
+  OFFICIAL_ADDRESS_PREFIX, OFFICIAL_TAB_KIND, sidechatAddress, sidechatSessionOf,
   type RemoteResult, type SessionsService, type SidechatForkValue,
 } from '../src/types.ts'
 
@@ -45,6 +45,19 @@ function fakeSessions(initialIds: readonly string[] = []): {
 describe('sidechatAddress', () => {
   it('encodes the child Session identity into the official resource address', () => {
     expect(sidechatAddress('session-a/b c')).toBe(`${OFFICIAL_ADDRESS_PREFIX}session-a%2Fb%20c`)
+  })
+})
+
+describe('sidechatSessionOf', () => {
+  it('reads the child Session identity back from an official side-chat address', () => {
+    expect(sidechatSessionOf(sidechatAddress('session-a/b c'))).toBe('session-a/b c')
+  })
+
+  it('rejects foreign, empty, raw-path and malformed addresses', () => {
+    expect(sidechatSessionOf('dsh-resource://sidechat/other/session-a')).toBeUndefined()
+    expect(sidechatSessionOf(OFFICIAL_ADDRESS_PREFIX)).toBeUndefined()
+    expect(sidechatSessionOf(`${OFFICIAL_ADDRESS_PREFIX}session/raw`)).toBeUndefined()
+    expect(sidechatSessionOf(`${OFFICIAL_ADDRESS_PREFIX}%E0%A4%A`)).toBeUndefined()
   })
 })
 
