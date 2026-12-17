@@ -106,8 +106,9 @@ one-time top notice (per browser session) offers the same action.
 ## Requirements and compatibility
 
 - The official `@deepseek-ai/dsh-client-ui-sidechat` plugin must be installed and enabled
-  in the same profile. This bundle's `dsh.client.inject` names it only to order Client
-  bundle activation; inject declarations carry no version constraint.
+  in the same profile for its features to work. This bundle does not list it in
+  `dsh.client.inject`; it detects the official plugin at runtime through the
+  `remote.sidechat` namespace and stays loaded with its install prompt when it is absent.
 - DSH checks this bundle's `engines.dsh` field in `package.json` against the running DSH
   version before loading it. Update that range when the bundle moves to another DSH
   release.
@@ -165,7 +166,7 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
 
 ```
 .
-├── package.json                    # bundle exports, dsh.bundle patch, dsh.client inject, engines.dsh
+├── package.json                    # bundle exports, dsh.bundle patch, dsh.client, engines.dsh
 ├── cordis.patch.yml                # inserts the monozx-sidechat-enhancements Host row
 ├── official-sidechat.version.json  # minimum official Side chat version (read at build time)
 ├── icon.svg                        # plugin icon
@@ -257,9 +258,10 @@ committed, so rebuild it before committing changes.
 4. Run `pnpm run gen:types`, `pnpm run typecheck` and `pnpm test`; fix type or test-mock
    fallout, then `pnpm run build`.
 
-Remember that `dsh.client.inject` is an activation-order declaration, not a version
-constraint; `official-sidechat.version.json` is this bundle's own policy gate, and DSH's
-own compatibility check reads `engines.dsh` (or, without it, DSH peer dependency ranges).
+The official sidechat package is detected at runtime rather than declared in
+`dsh.client.inject`. `official-sidechat.version.json` is this bundle's own policy gate,
+and DSH's own compatibility check reads `engines.dsh` (or, without it, DSH peer
+dependency ranges).
 
 ### Localization
 

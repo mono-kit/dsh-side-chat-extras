@@ -90,8 +90,9 @@ store；带操作按钮的提示停留时间更长。
 
 ## 依赖与兼容性
 
-- 同一个 profile 中必须安装并启用官方 `@deepseek-ai/dsh-client-ui-sidechat` 插件。
-  本插件 `dsh.client.inject` 里对它只有激活顺序的含义，**不带版本约束**。
+- 同一个 profile 中必须安装并启用官方 `@deepseek-ai/dsh-client-ui-sidechat` 插件，
+  其功能才会生效。本插件没有把它列在 `dsh.client.inject` 中，而是在运行时通过
+  `remote.sidechat` 命名空间检测；官方插件缺失时，本插件仍会加载并显示安装引导。
 - DSH 加载本插件前，会用 `package.json` 的 `engines.dsh` 对照当前 DSH 版本；本插件
   切换到新的 DSH 发布线时要同步更新这个范围。
 - 官方 sidechat 包不是本插件的 npm 依赖。运行时会通过
@@ -139,7 +140,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 
 ```
 .
-├── package.json                    # bundle exports、dsh.bundle patch、dsh.client inject、engines.dsh
+├── package.json                    # bundle exports、dsh.bundle patch、dsh.client、engines.dsh
 ├── cordis.patch.yml                # 插入 monozx-sidechat-enhancements Host 行
 ├── official-sidechat.version.json  # 官方 Side chat 最低版本（构建期读取）
 ├── icon.svg                        # 插件图标
@@ -226,7 +227,7 @@ pnpm run check:types   # 重新生成到临时目录并与 types/ 比较
 4. 运行 `pnpm run gen:types`、`pnpm run typecheck`、`pnpm test`，修正类型或测试
    mock，再执行 `pnpm run build`。
 
-注意：`dsh.client.inject` 只是激活顺序声明，不是版本约束；
+官方 sidechat 包通过运行时检测发现，未列在 `dsh.client.inject` 中。
 `official-sidechat.version.json` 是本插件自己的策略门槛；DSH 自己的兼容性检查看
 `engines.dsh`（没有它时则看 DSH peer dependency 范围）。
 
