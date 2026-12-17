@@ -166,7 +166,7 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
 ```
 .
 ├── package.json                    # bundle exports, dsh.bundle patch, dsh.client inject, engines.dsh
-├── cordis.patch.yml                # inserts the mono-kit-side-chat-extras Host row
+├── cordis.patch.yml                # inserts the mnkit-sidechat-enhancements Host row
 ├── official-sidechat.version.json  # minimum official Side chat version (read at build time)
 ├── icon.svg                        # plugin icon
 ├── locale/                         # Plugin Manager metadata, one JSON per language

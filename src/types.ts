@@ -13,7 +13,7 @@ import type { ISessions, TypertRemoteNamespaceMap } from '../types';
 export const PLUGIN_ID = '@mnkit/dsh-sidechat-enhancements';
 
 /** Bundle patch row id; the Plugins row config key is `<package>#<row id>`. */
-export const PLUGIN_ROW_ID = 'mono-kit-side-chat-extras'
+export const PLUGIN_ROW_ID = 'mnkit-sidechat-enhancements'
 
 /** Tab kind of this bundle's guide holder type; the Start-page card performs its own action instead. */
 export const PLUGIN_KIND = 'local-side-chat';

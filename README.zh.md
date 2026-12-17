@@ -140,7 +140,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 ```
 .
 ├── package.json                    # bundle exports、dsh.bundle patch、dsh.client inject、engines.dsh
-├── cordis.patch.yml                # 插入 mono-kit-side-chat-extras Host 行
+├── cordis.patch.yml                # 插入 mnkit-sidechat-enhancements Host 行
 ├── official-sidechat.version.json  # 官方 Side chat 最低版本（构建期读取）
 ├── icon.svg                        # 插件图标
 ├── locale/                         # Plugin Manager 元数据，每种语言一个 JSON

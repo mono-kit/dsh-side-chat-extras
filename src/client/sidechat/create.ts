@@ -166,9 +166,9 @@ async function renameDefault(host: NewSideChatHost, sourceId: string, childId: s
   try {
     const result = await session.rename({ sessionId: childId as SidechatForkRequest['sessionId'], title })
     if (result.ok) assignedTitles.set(childId, title)
-    else host.logger?.warn(`side-chat-extras: default title rename failed (${result.error.code})`)
+    else host.logger?.warn(`sidechat-enhancements: default title rename failed (${result.error.code})`)
   } catch (error) {
-    host.logger?.warn(`side-chat-extras: default title rename failed (${String(error)})`)
+    host.logger?.warn(`sidechat-enhancements: default title rename failed (${String(error)})`)
   }
 }
 

@@ -44,7 +44,7 @@ export function apply(ctx: Context, _config?: Config): void {
   // would otherwise include the internal ordinal ledger.
   const settings = ctx.get('settings')
   if (settings !== undefined) {
-    ctx.effect(() => settings.configure({ auto: false }), 'side-chat-extras: custom settings page')
+    ctx.effect(() => settings.configure({ auto: false }), 'sidechat-enhancements: custom settings page')
   }
   const refreshed = new Set<string>()
   const withUserMessage = new Set<string>()
@@ -61,7 +61,7 @@ export function apply(ctx: Context, _config?: Config): void {
     if (refreshed.has(session.id)) return
     refreshed.add(session.id)
     void ctx.sessionTitle.refresh(session).catch((error: unknown) => {
-      ctx.logger.warn(`side-chat-extras: automatic title refresh failed (${String(error)})`)
+      ctx.logger.warn(`sidechat-enhancements: automatic title refresh failed (${String(error)})`)
     })
-  }), 'side-chat-extras: side chat auto title')
+  }), 'sidechat-enhancements: side chat auto title')
 }

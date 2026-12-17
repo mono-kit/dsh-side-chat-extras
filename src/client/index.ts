@@ -23,7 +23,7 @@ export const inject = [
 ];
 
 /** Session marker so the proactive install banner appears at most once. */
-const INSTALL_PROMPT_KEY = 'side-chat-extras:official-install-prompt';
+const INSTALL_PROMPT_KEY = 'sidechat-enhancements:official-install-prompt';
 
 /**
  * Show a one-time top banner with the install action while the official plugin

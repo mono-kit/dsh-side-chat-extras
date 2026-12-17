@@ -1,6 +1,6 @@
 /** Mounting registers the guide card and the Command+; fixed shortcut. */
 import { describe, expect, it, vi } from 'vitest'
-import { mountSideChatExtras } from '../src/client/mount.ts'
+import { mountSideChatEnhancements } from '../src/client/mount.ts'
 import { SETTINGS_NAMESPACE } from '../src/settings-shared.ts'
 import { PLUGIN_ID, PLUGIN_KIND } from '../src/types.ts'
 
@@ -22,7 +22,7 @@ type FixedInput = {
 
 /** Collect the registrations one mount performs against a fake Client context. */
 function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
-  readonly ctx: Parameters<typeof mountSideChatExtras>[0]
+  readonly ctx: Parameters<typeof mountSideChatEnhancements>[0]
   readonly tabDefinitions: Readonly<Record<string, unknown>>[]
   readonly slotOptions: Readonly<Record<string, unknown>>[]
   readonly fork: ReturnType<typeof vi.fn>
@@ -111,7 +111,7 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
       const dispose = callback()
       if (typeof dispose === 'function') effects.push(dispose)
     },
-  } as unknown as Parameters<typeof mountSideChatExtras>[0]
+  } as unknown as Parameters<typeof mountSideChatEnhancements>[0]
   return {
     ctx, tabDefinitions, slotOptions, fork, rename, openResourceIn, fixedCommands, rows, interactions, insertQuote,
     setActive: (tab) => { activeTab = tab },
@@ -129,10 +129,10 @@ function fakeClient(platform: 'macos' | 'windows' = 'macos'): {
   }
 }
 
-describe('mountSideChatExtras', () => {
+describe('mountSideChatEnhancements', () => {
   it('declares one guide card after New terminal and one fixed Command+; action', () => {
     const { ctx, tabDefinitions, fixedCommands } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     expect(tabDefinitions).toHaveLength(1)
     expect(tabDefinitions[0]).toMatchObject({ id: PLUGIN_ID, kind: PLUGIN_KIND })
     const guide = (tabDefinitions[0] as { guide: readonly { id: string; order: number }[] }).guide
@@ -150,7 +150,7 @@ describe('mountSideChatExtras', () => {
 
   it('starts a side chat from the card, including its default title', async () => {
     const { ctx, slotOptions, fork, rename, openResourceIn } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     const guideSlot = slotOptions.find(slot => slot.name === 'sidebar.right.tab.guide.entry')
     expect(guideSlot).toMatchObject({ name: 'sidebar.right.tab.guide.entry', key: PLUGIN_ID })
 
@@ -172,7 +172,7 @@ describe('mountSideChatExtras', () => {
 
   it('handles Command+; as a fixed input and consumes it', async () => {
     const { ctx, fork, emitKey } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     const consume = emitKey()
     await vi.waitFor(() => { expect(fork).toHaveBeenCalledOnce() })
     expect(consume).toHaveBeenCalledOnce()
@@ -187,7 +187,7 @@ describe('mountSideChatExtras', () => {
     ] as const) {
       const { ctx, fork, emitKey, rows } = fakeClient()
       if (setup === 'blank') rows['session-source'] = { blank: true }
-      mountSideChatExtras(ctx)
+      mountSideChatEnhancements(ctx)
       const consume = emitKey(gesture)
       expect(fork).not.toHaveBeenCalled()
       expect(consume).not.toHaveBeenCalled()
@@ -205,7 +205,7 @@ describe('mountSideChatExtras', () => {
       { defaultPrevented: true },
     ] as const) {
       const { ctx, fork, emitKey } = fakeClient()
-      mountSideChatExtras(ctx)
+      mountSideChatEnhancements(ctx)
       const consume = emitKey(gesture)
       expect(fork).not.toHaveBeenCalled()
       expect(consume).not.toHaveBeenCalled()
@@ -214,7 +214,7 @@ describe('mountSideChatExtras', () => {
 
   it('accepts the shortcut from an editable region', async () => {
     const { ctx, fork, emitKey } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     const consume = emitKey({ region: 'editable' })
     await vi.waitFor(() => { expect(fork).toHaveBeenCalledOnce() })
     expect(consume).toHaveBeenCalledOnce()
@@ -222,7 +222,7 @@ describe('mountSideChatExtras', () => {
 
   it('registers the Ask sidechat interaction and both selection slots', () => {
     const { ctx, interactions, slotOptions } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     expect(interactions[0]).toMatchObject({ id: 'sidechat.ask' })
     const askSlots = slotOptions.filter(slot => slot.name === 'conversation.chat.text-interaction')
     expect(askSlots).toHaveLength(2)
@@ -232,7 +232,7 @@ describe('mountSideChatExtras', () => {
 
   it('falls a selected quote into the new side chat composer', async () => {
     const { ctx, slotOptions, insertQuote } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
     const inject = slot!.inject as (sessionId: string) => { ask: (text: string) => Promise<void> }
     await inject('session-source').ask('quoted text')
@@ -241,7 +241,7 @@ describe('mountSideChatExtras', () => {
 
   it('registers the General interaction settings item and the failure toast', () => {
     const { ctx, slotOptions } = fakeClient()
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     expect(slotOptions.some(slot => slot.name === 'settings.general.group.interaction.item' && slot.id === SETTINGS_NAMESPACE)).toBe(true)
     expect(slotOptions.some(slot => slot.name === 'shell.overlay' && slot.id === `${SETTINGS_NAMESPACE}.toast`)).toBe(true)
     expect(slotOptions.some(slot => slot.name === 'plugins.bundle.config' && slot.key === PLUGIN_ID)).toBe(true)
@@ -250,7 +250,7 @@ describe('mountSideChatExtras', () => {
   it('only offers Ask from main conversations, not from a side chat', () => {
     const { ctx, slotOptions, rows } = fakeClient()
     rows['session-side'] = { blank: false, origin: 'side' }
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
     const inject = slot!.inject as (sessionId: string) => { canAsk: boolean }
     expect(inject('session-source').canAsk).toBe(true)
@@ -260,7 +260,7 @@ describe('mountSideChatExtras', () => {
   it('quotes into the active side chat instead of forking a new one', async () => {
     const { ctx, slotOptions, fork, insertQuote, setActive } = fakeClient()
     setActive({ kind: 'sidechat', contentId: 'dsh-resource://sidechat/session/session-child' })
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     const slot = slotOptions.find(entry => entry.name === 'conversation.chat.text-interaction' && entry.key === 'quote')
     const inject = slot!.inject as (sessionId: string) => { ask: (text: string) => Promise<void> }
     await inject('session-source').ask('quoted text')
@@ -270,7 +270,7 @@ describe('mountSideChatExtras', () => {
 
   it('uses Ctrl on Windows and keeps the keycaps in sync', async () => {
     const { ctx, fixedCommands, fork, emitKey } = fakeClient('windows')
-    mountSideChatExtras(ctx)
+    mountSideChatEnhancements(ctx)
     expect(fixedCommands[0]).toMatchObject({ keys: ['Ctrl', ';'] })
     const consume = emitKey()
     await vi.waitFor(() => { expect(fork).toHaveBeenCalledOnce() })

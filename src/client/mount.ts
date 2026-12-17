@@ -327,7 +327,7 @@ export function mountSideChatOfficialFeatures(ctx: ClientContext): void {
  * test/mount convenience entry; production applies the two halves separately.
  * @param ctx - Client scope owning the official Remote.
  */
-export function mountSideChatExtras(ctx: ClientContext): void {
+export function mountSideChatEnhancements(ctx: ClientContext): void {
   mountSideChatShell(ctx);
   mountSideChatOfficialFeatures(ctx);
 }

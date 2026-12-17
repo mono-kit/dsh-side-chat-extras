@@ -1,7 +1,7 @@
 /** Localized Start-page card copy for the side chat bundle. */
 
 /** Client locale namespace of this bundle. */
-export const NS = 'sideChatExtras'
+export const NS = 'sideChatEnhancements'
 
 /** One language's copy; the index signature is what the locale registry stores. */
 export interface Dictionary extends Readonly<Record<string, string>> {
