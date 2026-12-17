@@ -10,7 +10,7 @@
 import type { ISessions, TypertRemoteNamespaceMap } from '../types';
 
 /** Package identity: Client bundle id and the guide card's slot key. */
-export const PLUGIN_ID = '@mono-kit/dsh-side-chat-extras';
+export const PLUGIN_ID = '@mnkit/dsh-sidechat-enhancements';
 
 /** Bundle patch row id; the Plugins row config key is `<package>#<row id>`. */
 export const PLUGIN_ROW_ID = 'mono-kit-side-chat-extras'

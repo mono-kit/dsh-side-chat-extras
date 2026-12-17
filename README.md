@@ -1,8 +1,8 @@
-# Side chat extras
+# Side chat enhancements
 
 English | [中文](README.zh.md)
 
-Side chat extras is a companion bundle for the official experimental Side chat plugin
+Side chat enhancements is a companion bundle for the official experimental Side chat plugin
 (`@deepseek-ai/dsh-client-ui-sidechat`). The official plugin owns the side conversation
 itself — forking, the right-sidebar tab, the conversation list and the `/side` command.
 This bundle adds entry points and polish around it:
@@ -66,7 +66,7 @@ this bundle stays loaded but inert and offers an explicit install action.
 
 ### Settings
 
-Settings → General → Interaction → Side chat extras provides two switches, both on by
+Settings → General → Interaction → Side chat enhancements provides two switches, both on by
 default:
 
 - **Show Ask in side chat in the text selection surface** — turn it off to keep only the
@@ -87,7 +87,7 @@ with an action stay longer.
 
 ### Official plugin installation and version panel
 
-The Side chat extras bundle page in **Plugins** includes an **Official Side chat plugin**
+The Side chat enhancements bundle page in **Plugins** includes an **Official Side chat plugin**
 panel:
 
 - shows the DSH-paired catalog version, the minimum supported version, the installed
@@ -130,7 +130,7 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-side-chat
 ```
 
 or use **Plugins → Add plugin** with the checkout path. Then confirm that both
-**Side chat extras** and the official **Side chat** plugin are enabled. In a Web profile
+**Side chat enhancements** and the official **Side chat** plugin are enabled. In a Web profile
 the install command is typically:
 
 ```sh
@@ -157,8 +157,8 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
    new side chat is forked from the selected conversation. Review the quote in the
    composer and send it yourself.
 5. Change the Ask toggle or active-side-chat reuse behavior in
-   **Settings → General → Interaction → Side chat extras**.
-6. Use the **Plugins → Side chat extras** page to see whether the official plugin is
+   **Settings → General → Interaction → Side chat enhancements**.
+6. Use the **Plugins → Side chat enhancements** page to see whether the official plugin is
    installed, enabled, active and in sync with the currently paired version.
 
 ## Repository structure
@@ -203,7 +203,7 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
 └── types/                          # generated declarations (gitignored)
 ```
 
-The Host row is `@mono-kit/dsh-side-chat-extras`; the Client bundle is served as
+The Host row is `@mnkit/dsh-sidechat-enhancements`; the Client bundle is served as
 `./client`. `lib/client.js` uses the DSH closure-factory format
 (`window.__ModuleLoader__.load({ id, factory, meta })`): `react`, `react-dom` and
 `@deepseek-ai/dsh-client-ui-primitives/client` resolve from the browser module table,

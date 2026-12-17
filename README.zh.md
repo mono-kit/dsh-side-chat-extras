@@ -1,8 +1,8 @@
-# Side chat extras（侧聊扩展）
+# Side chat enhancements（侧聊增强）
 
 [English](README.md) | 中文
 
-Side chat extras 是官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 的伴生增强层。
+Side chat enhancements 是官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 的伴生增强层。
 官方插件负责侧聊本身——fork、右侧栏 tab、侧聊列表和 `/side` 命令；本插件在它之上
 提供更顺手的入口和体验：
 
@@ -59,7 +59,7 @@ Side chat extras 是官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 的
 
 ### 设置
 
-**Settings → General → Interaction → Side chat extras** 提供两个开关，默认都开启：
+**Settings → General → Interaction → Side chat enhancements** 提供两个开关，默认都开启：
 
 - **在选中文字浮层显示 Ask in side chat**：关闭后只保留官方的 Quote text 操作。
 - **Ask 时优先复用当前 active 的侧聊**：关闭后每次 Ask 都会新建侧聊。
@@ -75,7 +75,7 @@ store；带操作按钮的提示停留时间更长。
 
 ### 官方插件安装与版本面板
 
-**Plugins** 中的 Side chat extras bundle 页面包含 **官方 Side chat 插件** 面板：
+**Plugins** 中的 Side chat enhancements bundle 页面包含 **官方 Side chat 插件** 面板：
 
 - 显示当前 DSH catalog 配对的版本、最低支持版本、已安装版本和当前状态；
 - 区分未安装、已安装未启用、版本不匹配、已启用等待激活、运行中、已安装版本低于
@@ -110,7 +110,7 @@ store；带操作按钮的提示停留时间更长。
 dsh plugin --profile <profile> add /absolute/path/to/dsh-side-chat
 ```
 
-也可以在 **Plugins → Add plugin** 中选择本仓库路径。安装后确认 **Side chat extras**
+也可以在 **Plugins → Add plugin** 中选择本仓库路径。安装后确认 **Side chat enhancements**
 和官方 **Side chat** 两个插件都已启用。Web profile 下通常是：
 
 ```sh
@@ -130,9 +130,9 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
    上面操作会得到 `Side chat 2`、`Side chat 3`…；tab 关闭后序号可被重新使用。
 4. 想针对某段话提问时，在主会话选中文字并点 **Ask in side chat**。有 active 侧聊
    就写入它的输入框，没有就 fork 一个新侧聊；检查引用后自行发送。
-5. 在 **Settings → General → Interaction → Side chat extras** 调整 Ask 开关和是否
+5. 在 **Settings → General → Interaction → Side chat enhancements** 调整 Ask 开关和是否
    复用 active 侧聊。
-6. 在 **Plugins → Side chat extras** 页面查看官方插件是否已安装、已启用、已激活、
+6. 在 **Plugins → Side chat enhancements** 页面查看官方插件是否已安装、已启用、已激活、
    是否与当前 DSH 配对的版本一致。
 
 ## 仓库结构
@@ -177,7 +177,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 └── types/                          # 生成的官方声明（gitignored）
 ```
 
-Host 行是 `@mono-kit/dsh-side-chat-extras`，Client bundle 从 `./client` 提供。
+Host 行是 `@mnkit/dsh-sidechat-enhancements`，Client bundle 从 `./client` 提供。
 `lib/client.js` 使用 DSH 的 closure-factory 格式
 （`window.__ModuleLoader__.load({ id, factory, meta })`）：`react`、`react-dom` 和
 `@deepseek-ai/dsh-client-ui-primitives/client` 从浏览器模块表解析，其余客户端代码

@@ -1,9 +1,8 @@
 {
-  "name": "@mono-kit/dsh-side-chat-extras",
+  "name": "@mnkit/dsh-sidechat-enhancements",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Side chat extras: add a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and official-plugin version checks.",
+  "description": "Side chat enhancements: add a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and official-plugin version checks.",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
@@ -30,6 +29,9 @@
   },
   "engines": {
     "dsh": "^0.2.3-alpha.4"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dsh": {
     "bundle": {

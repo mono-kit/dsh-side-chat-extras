@@ -1,8 +1,8 @@
-# Bundle patch layer for @mono-kit/dsh-side-chat-extras.
+# Bundle patch layer for @mnkit/dsh-sidechat-enhancements.
 #
 # The row mounts the package's Host half (`lib/index.js`); the Web runtime loads
 # the package's Client half (`lib/client.js`) as a Client bundle. No config is
 # accepted: the bundle only contributes browser UI.
 - insert:
     - id: mono-kit-side-chat-extras
-      name: '@mono-kit/dsh-side-chat-extras'
+      name: '@mnkit/dsh-sidechat-enhancements'
