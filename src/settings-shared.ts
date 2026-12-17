@@ -1,7 +1,7 @@
 /** Settings namespace and value shapes shared by the Host Config and browser page. */
 
 /** Profile entry id that owns this bundle's live configuration. */
-export const SETTINGS_NAMESPACE = 'mnkit-sidechat-enhancements'
+export const SETTINGS_NAMESPACE = 'monozx-sidechat-enhancements'
 
 /** Defaults applied before the Host's Settings namespace is read. */
 export const DEFAULT_SETTINGS = {

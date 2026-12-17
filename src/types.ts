@@ -10,10 +10,10 @@
 import type { ISessions, TypertRemoteNamespaceMap } from '../types';
 
 /** Package identity: Client bundle id and the guide card's slot key. */
-export const PLUGIN_ID = '@mnkit/dsh-sidechat-enhancements';
+export const PLUGIN_ID = '@monozx/dsh-sidechat-enhancements';
 
 /** Bundle patch row id; the Plugins row config key is `<package>#<row id>`. */
-export const PLUGIN_ROW_ID = 'mnkit-sidechat-enhancements'
+export const PLUGIN_ROW_ID = 'monozx-sidechat-enhancements'
 
 /** Tab kind of this bundle's guide holder type; the Start-page card performs its own action instead. */
 export const PLUGIN_KIND = 'local-side-chat';

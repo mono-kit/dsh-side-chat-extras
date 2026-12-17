@@ -140,7 +140,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 ```
 .
 ├── package.json                    # bundle exports、dsh.bundle patch、dsh.client inject、engines.dsh
-├── cordis.patch.yml                # 插入 mnkit-sidechat-enhancements Host 行
+├── cordis.patch.yml                # 插入 monozx-sidechat-enhancements Host 行
 ├── official-sidechat.version.json  # 官方 Side chat 最低版本（构建期读取）
 ├── icon.svg                        # 插件图标
 ├── locale/                         # Plugin Manager 元数据，每种语言一个 JSON
@@ -177,7 +177,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 └── types/                          # 生成的官方声明（gitignored）
 ```
 
-Host 行是 `@mnkit/dsh-sidechat-enhancements`，Client bundle 从 `./client` 提供。
+Host 行是 `@monozx/dsh-sidechat-enhancements`，Client bundle 从 `./client` 提供。
 `lib/client.js` 使用 DSH 的 closure-factory 格式
 （`window.__ModuleLoader__.load({ id, factory, meta })`）：`react`、`react-dom` 和
 `@deepseek-ai/dsh-client-ui-primitives/client` 从浏览器模块表解析，其余客户端代码

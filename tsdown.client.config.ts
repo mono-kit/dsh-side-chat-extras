@@ -10,7 +10,7 @@
 import { defineConfig } from 'tsdown'
 import { cssModules } from './tsdown.css-modules.ts'
 
-const ID = '@mnkit/dsh-sidechat-enhancements'
+const ID = '@monozx/dsh-sidechat-enhancements'
 
 export default defineConfig({
   entry: { client: 'src/client/index.ts' },

@@ -166,7 +166,7 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
 ```
 .
 ├── package.json                    # bundle exports, dsh.bundle patch, dsh.client inject, engines.dsh
-├── cordis.patch.yml                # inserts the mnkit-sidechat-enhancements Host row
+├── cordis.patch.yml                # inserts the monozx-sidechat-enhancements Host row
 ├── official-sidechat.version.json  # minimum official Side chat version (read at build time)
 ├── icon.svg                        # plugin icon
 ├── locale/                         # Plugin Manager metadata, one JSON per language
@@ -203,7 +203,7 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
 └── types/                          # generated declarations (gitignored)
 ```
 
-The Host row is `@mnkit/dsh-sidechat-enhancements`; the Client bundle is served as
+The Host row is `@monozx/dsh-sidechat-enhancements`; the Client bundle is served as
 `./client`. `lib/client.js` uses the DSH closure-factory format
 (`window.__ModuleLoader__.load({ id, factory, meta })`): `react`, `react-dom` and
 `@deepseek-ai/dsh-client-ui-primitives/client` resolve from the browser module table,

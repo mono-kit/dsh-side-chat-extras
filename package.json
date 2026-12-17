@@ -1,5 +1,5 @@
 {
-  "name": "@mnkit/dsh-sidechat-enhancements",
+  "name": "@monozx/dsh-sidechat-enhancements",
   "version": "0.1.0",
   "type": "module",
   "description": "Side chat enhancements: add a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and official-plugin version checks.",
