@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Melhorias de conversas laterais",
-    "description": "Adiciona uma entrada de conversa lateral à página inicial da barra lateral direita, com Ask, títulos automáticos e um painel de versão/status de instalação do plugin oficial."
+    "description": "Melhorias para conversas laterais: atualiza automaticamente o título da sessão após a primeira mensagem do usuário e adiciona um painel de instalação e versão do plugin oficial."
   }
 }

@@ -1,29 +1,30 @@
-/** Default side conversation titles shared by the Client and Host halves. */
+/**
+ * Host-side detection of the default titles the official plugin assigns to
+ * side conversations. These are the labels for the plugin's supported UI
+ * locales plus the legacy English label used before 0.3.
+ */
+export const SIDE_CHAT_TITLE_PREFIXES = [
+  'Side conversation',
+  'Side chat',
+  '侧边对话',
+  'サイド会話',
+  'Conversación lateral',
+  'Conversation latérale',
+  'Seitengespräch',
+  'Боковой разговор',
+  'Conversa lateral',
+] as const
 
-/** First default title; later ones append their one-based index. */
-export const SIDE_CHAT_TITLE = 'Side chat'
-
-/** The pattern a side chat keeps until its first user message gets a generated title. */
-export const SIDE_CHAT_TITLE_PATTERN = /^Side chat(?: (\d+))?$/u
+const SIDE_CHAT_TITLE_PREFIXES_PATTERN = SIDE_CHAT_TITLE_PREFIXES
+  .map(prefix => prefix.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'))
+  .join('|')
 
 /**
- * Build the default title for one creation index.
- * @param index - one-based side chat index within the source Session.
- * @returns `Side chat` for the first, `Side chat N` afterwards.
+ * Match an official localized default initial title: the bare label for the
+ * first local side conversation, ` (n)` for the following ones, or the legacy
+ * `Side chat N` form.
  */
-export function sideChatTitleForIndex(index: number): string {
-  return index <= 1 ? SIDE_CHAT_TITLE : `${SIDE_CHAT_TITLE} ${index}`
-}
-
-/**
- * Read a default title's one-based index.
- * @param title - candidate title.
- * @returns the index, or undefined when the title is not one of the defaults.
- */
-export function defaultSideChatIndex(title: string | undefined): number | undefined {
-  if (title === undefined) return undefined
-  const match = SIDE_CHAT_TITLE_PATTERN.exec(title)
-  if (match === null) return undefined
-  const index = match[1]
-  return index === undefined ? 1 : Number(index)
-}
+export const SIDE_CHAT_TITLE_PATTERN = new RegExp(
+  `^(?:${SIDE_CHAT_TITLE_PREFIXES_PATTERN})(?: \\(\\d+\\)| \\d+)?$`,
+  'u',
+)

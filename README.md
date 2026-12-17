@@ -3,105 +3,56 @@
 English | [中文](README.zh.md)
 
 Side chat enhancements is a companion bundle for the official experimental Side chat plugin
-(`@deepseek-ai/dsh-client-ui-sidechat`). The official plugin owns the side conversation
-itself — forking, the right-sidebar tab, the conversation list and the `/side` command.
-This bundle adds entry points and polish around it:
+(`@deepseek-ai/dsh-client-ui-sidechat`). The official plugin owns side conversations,
+including their Start-page and text-selection entries, shortcut, `/side` command, forking,
+right-sidebar tab and conversation list.
 
-- a **Side chat** card on the right-sidebar Start page;
-- a `Command+;` (macOS) / `Ctrl+;` shortcut for a new side chat;
-- numbered default titles and automatic session naming after the first user message;
-- **Ask in side chat** for selected text;
-- settings for the Ask behavior and side-chat reuse;
-- clear failure notices;
-- an installation and version panel for the official plugin it builds on.
+This bundle keeps only enhancements the official plugin does not provide:
 
-It is an enhancement layer, not a fork: it does not modify the official plugin and
-requires that plugin to be installed and enabled in the same DSH profile. Without it,
-this bundle stays loaded but inert and offers an explicit install action.
+- automatic session naming after the first user message;
+- a wider minimum for right-sidebar tab chips so numbered side-conversation titles stay readable;
+- an installation and version panel for the official plugin, with a one-time install prompt and
+  feedback toast.
+
+It is an enhancement layer, not a fork: it does not modify the official plugin and requires that
+plugin to be installed and enabled in the same DSH profile.
 
 ## Features
 
-### Start-page card
+### Automatic naming after the first user message
 
-- Adds a **Side chat** card to the right-sidebar **Start** page, after
-  Workspace files and New terminal (guide order 30).
-- Shows the current shortcut keycaps.
-- Clicks start a side conversation for the currently mounted main conversation.
-- Hidden when that conversation cannot be a source: blank conversations, subagent
-  conversations and side conversations.
-- Without the official side-chat plugin the card shows an installation hint and an
-  **Install official plugin** action instead. Installation only starts after the user
-  clicks; it never installs silently.
+The official plugin gives a side conversation a localized default title such as
+`Side conversation` or `Side conversation (1)` (other locales use their own labels). That title
+has a user source, which otherwise pins it and prevents the normal title provider from naming the
+conversation. After the first user message in a side conversation, the Host asks
+`sessionTitle` to refresh once, then stops watching that Session.
 
-### Keyboard shortcut
+The Host recognizes the official plugin's localized default labels and their numbered forms,
+plus the legacy `Side chat` / `Side chat N` labels. Edited and provider-generated titles are left
+alone.
 
-- `Command+;` on macOS, `Ctrl+;` on other platforms.
-- Works only when the mounted main conversation is non-blank and is not a subagent or
-  side conversation. The shortcut is ignored in modals and in terminals, and ignores key
-  repeats, IME composition and keys that were already handled.
-- The Start-page card displays these keycaps.
+### Right-sidebar tab width
 
-### Default titles and automatic naming
-
-- New side chats are titled `Side chat`, `Side chat 2`, … in order. The next creation
-  takes the smallest free ordinal among the source conversation's open side-chat tabs.
-- An open tab keeps its ordinal after its title is auto-generated or edited; closing the
-  tab releases the number.
-- The ordinal ledger is stored per source conversation in the Host profile config
-  (`askInSideChat`, `reuseActiveSideChat`, `ordinals`), so numbers survive a page reload.
-- After the first user message in a side chat, the Host asks `sessionTitle` to refresh
-  once, releasing the default title so the normal session title provider can name the
-  conversation. The refresh is attempted at most once per side-chat session.
-
-### Ask from selected text
-
-- Selecting text in a main conversation shows the shipped **Quote text** action and an
-  additional **Ask in side chat** action.
-- **Ask in side chat** puts the selection into a side-chat composer as a quote. It reuses
-  the active side chat when there is one; with no active side chat (or with reuse turned
-  off) it forks a new side chat first. The text is left in the composer and is **not
-  sent automatically**.
-- In a side conversation itself, selected text only offers the shipped Quote text action.
-- If creating the side chat or inserting the quote fails, a toast explains what happened.
-
-### Settings
-
-Settings → General → Interaction → Side chat enhancements provides two switches, both on by
-default:
-
-- **Show Ask in side chat in the text selection surface** — turn it off to keep only the
-  shipped Quote text action.
-- **Reuse the active side chat when asking** — turn it off so every Ask forks a new side
-  chat.
-
-The switches write live values to the Host profile config; no restart is required. If
-Host settings are unavailable, the UI keeps the change on the current page only and says
-so.
-
-### Failure feedback
-
-The shell overlay shows a toast for creation and quote failures, for example when a
-conversation has no started turn, when its source is invalid, when the source session is
-gone, or when the official plugin is not active. There is one shared toast store; notices
-with an action stay longer.
+Right-sidebar tab chips have a 136px minimum width so longer side-conversation titles and
+two-digit numbers remain readable beside the tab icon and close control.
 
 ### Official plugin installation and version panel
 
 The Side chat enhancements bundle page in **Plugins** includes an **Official Side chat plugin**
 panel:
 
-- shows the DSH-paired catalog version, the minimum supported version, the installed
-  version and the current status;
-- states it distinguishes: not installed, installed but disabled, version mismatch,
-  enabled while waiting for activation, running, installed below the minimum, and a
-  catalog target below the minimum;
-- offers the matching action — install paired version, enable, update to the paired
-  version or reactivate — and a **Check again** button with success/failure feedback;
-- reads the installed state through the plugin-manager Remote (`listBundles`) and
-  listens for `plugin-manager/changed`; it also polls every five seconds as a fallback.
+- shows the DSH-paired catalog version, the minimum supported version, the installed version and
+  the current status;
+- distinguishes: not installed, installed but disabled, version mismatch, enabled while waiting
+  for activation, running, installed below the minimum, and a catalog target below the minimum;
+- offers the matching action — install paired version, enable, update to the paired version or
+  reactivate — and a **Check again** button with success/failure feedback;
+- reads the installed state through the plugin-manager Remote (`listBundles`) and listens for
+  `plugin-manager/changed`; it also polls every five seconds as a fallback.
 
-If the official plugin is missing, the Start-page card shows the install guide, and a
-one-time top notice (per browser session) offers the same action.
+If the official plugin is missing, a one-time top notice per browser session offers the install
+action; the Plugins-page status panel remains available as well. The install flows report their
+progress and failures with the bundle's overlay toast.
 
 ## Requirements and compatibility
 
@@ -138,29 +89,20 @@ the install command is typically:
 dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 ```
 
-If the official plugin is not installed yet, open the Start page's Side chat card and
-use its install action, or install and enable it from **Plugins**. The bundle is served
-from this repository (`link:` install), so rebuild after changing `src/` — see
+If the official plugin is not installed yet, use the install action in the one-time top
+notice, the Plugins-page status panel, or **Plugins** itself. The bundle is served from
+this repository (`link:` install), so rebuild after changing `src/` — see
 [Development](#development).
 
 ## Usage
 
-1. Open a main conversation that has at least one message, and open the right sidebar's
-   **Start** page.
-2. Click **Side chat**, or press `Command+;` (`Ctrl+;` outside macOS). A new side-chat tab
-   opens with a numbered default title.
-3. Send a message in the side chat. After its first user message it receives an
-   automatically generated title through the normal session title provider. Repeating
-   the action creates `Side chat 2`, `Side chat 3`, …; the smallest free number is reused
-   after a tab is closed.
-4. To ask about a passage, select text in a main conversation and choose
-   **Ask in side chat**. If an active side chat exists it receives the quote; otherwise a
-   new side chat is forked from the selected conversation. Review the quote in the
-   composer and send it yourself.
-5. Change the Ask toggle or active-side-chat reuse behavior in
-   **Settings → General → Interaction → Side chat enhancements**.
-6. Use the **Plugins → Side chat enhancements** page to see whether the official plugin is
-   installed, enabled, active and in sync with the currently paired version.
+1. Open a side conversation through the official **Side conversation** entry (card,
+   shortcut, text selection action or `/side`). The official plugin owns those entry
+   points.
+2. After the side conversation's first user message, the enhancement asks
+   `sessionTitle` to refresh so the conversation receives a generated title.
+3. Use the **Plugins → Side chat enhancements** page to see whether the official plugin is
+   installed, enabled, active and in sync with the currently paired version, or to install it.
 
 ## Repository structure
 
@@ -176,20 +118,16 @@ from this repository (`link:` install), so rebuild after changing `src/` — see
 │   ├── ja.json  es.json  fr.json  de.json  ru.json  pt.json
 ├── src/
 │   ├── index.ts                    # Host half: automatic title refresh after the first user message
-│   ├── title.ts                    # shared default-title constant, pattern and index helpers
+│   ├── title.ts                    # matches official localized default side-chat titles
 │   ├── types.ts                    # plugin identity plus official Side chat surface names/types
-│   ├── settings-shared.ts          # shared settings namespace and preference shapes
 │   └── client/
-│       ├── index.ts                # Client apply: locale registration, settings load, lifecycle
-│       ├── mount.ts                # registers the card, settings row, Ask slot, toast and shortcut
+│       ├── index.ts                # Client apply: locale registration, availability tracking, install prompt
+│       ├── mount.ts                # registers the status panel and feedback toast
 │       ├── context.ts              # generated official Context alias and Disposer type
 │       ├── locales.ts              # Dictionary type and all eight client dictionaries
-│       ├── guide/                  # Start-page card component, styles and icon
-│       ├── sidechat/               # fork + default title + ordinal ledger + shortcut keys
-│       ├── selection/              # selection action UI (Quote text | Ask in side chat)
-│       ├── settings/               # settings store (Host mirror + mutation queue) and settings UI
+│       ├── sidechat/               # right-sidebar tab width stylesheet
 │       ├── official/               # official plugin availability/status, install logic and panel
-│       └── feedback/               # shared notice store, Toast component and failure-message mapping
+│       └── feedback/               # shared notice store and toast component
 ├── tests/                          # vitest specs and the browser primitives stub
 ├── scripts/
 │   ├── gen-types.mjs               # generates types/ from types.config.json
@@ -277,8 +215,7 @@ dependency ranges).
 
 ### Tests
 
-The vitest suite covers the Host title listener, client mount/apply wiring, settings
-store, side-chat title numbering, fork/quote flows, failure-message mapping, the notice
+The vitest suite covers the Host title listener, client mount/apply wiring, the notice
 store, locale dictionaries and Plugin Manager metadata, and the official-plugin install
 and version logic. Use `pnpm test`. The browser Primitives module is aliased to a local
 stub in `vitest.config.ts` so the tests run in Node.

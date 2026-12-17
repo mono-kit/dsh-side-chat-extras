@@ -3,75 +3,34 @@
 [English](README.md) | 中文
 
 Side chat enhancements 是官方实验插件 `@deepseek-ai/dsh-client-ui-sidechat` 的伴生增强层。
-官方插件负责侧聊本身——fork、右侧栏 tab、侧聊列表和 `/side` 命令；本插件在它之上
-提供更顺手的入口和体验：
+官方插件负责侧聊本身，包括 Start 页和文字选区入口、快捷键、`/side` 命令、fork、右侧栏
+tab 与侧聊列表。
 
-- 右侧栏 Start 页的 **Side chat** 卡片；
-- `Command+;`（macOS）/ `Ctrl+;`（其他平台）新建侧聊；
-- `Side chat`、`Side chat 2`… 默认标题，以及首条用户消息后的自动命名；
-- 选中文字的 **Ask in side chat**；
-- Ask 行为和侧聊复用方式的设置项；
-- 创建/写入引用的失败提示；
-- 官方插件的安装引导以及版本/状态面板。
+本插件只保留官方插件没有提供的增强：
 
-本插件是增强层而不是 fork：不修改官方插件，并要求官方插件在同一个 DSH profile 中
-已安装并启用。官方插件缺失时，本插件保持加载但不显示侧聊入口（惰性），同时提供
-显式的安装引导。
+- 首条用户消息后的会话自动命名；
+- 加宽右侧栏 tab 标签的最小宽度，让带编号的侧聊标题仍然可读；
+- 官方插件的安装与版本状态面板，以及一次性安装提示和反馈 toast。
+
+本插件是增强层而不是 fork：不修改官方插件，并要求官方插件在同一个 DSH profile 中已安装
+并启用。
 
 ## 功能
 
-### Start 页入口卡片
+### 首条用户消息后的自动命名
 
-- 在右侧栏 **Start** 页、Workspace files 和 New terminal 之后，增加一个
-  **Side chat** 卡片（guide 顺序 30）。
-- 卡片右侧显示当前平台的快捷键键帽。
-- 点击后为当前挂载的主会话新建侧聊。
-- 不能作为源会话时自动隐藏：空白会话、subagent 会话和侧聊都不可作为源。
-- 官方侧聊插件缺失时，卡片显示安装提示和 **安装官方插件** 操作。安装只在用户点击后
-  发起，绝不静默安装。
+官方插件会为侧聊分配本地化的默认初始标题，例如 `Side conversation`、`Side conversation (1)`
+（其他语言使用各自的标签）。这个标题的来源是 user，正常会被固定住，普通标题 provider 无法
+自动命名。因此侧聊的首条用户消息之后，Host 会让 `sessionTitle` 刷新一次，随后停止监听该
+会话。
 
-### 快捷键
+匹配范围包括官方插件的各语言默认标题及其编号形式，也兼容旧版的 `Side chat` / `Side chat N`。
+已手动修改或由 provider 生成的标题不会被动到。
 
-- macOS 为 `Command+;`，其他平台为 `Ctrl+;`。
-- 仅当当前挂载的主会话非空，且不是 subagent 或侧聊时生效；弹窗和终端里不拦截，
-  忽略按键重复、输入法组合和已被处理的按键。
-- Start 页卡片会展示对应的键帽。
+### 右侧栏 tab 宽度
 
-### 默认标题与自动命名
-
-- 新侧聊按顺序默认命名 `Side chat`、`Side chat 2`…；每次创建都取源会话当前打开的
-  侧聊 tab 中最小的空号。
-- tab 打开期间即使标题被自动生成或手动改写，仍占用原序号；关闭 tab 后才释放该序号。
-- 序号账本按源会话保存在 Host profile 配置中（`askInSideChat`、
-  `reuseActiveSideChat`、`ordinals`），刷新页面后仍能接着补最小空号。
-- 侧聊的首条用户消息之后，Host 会让 `sessionTitle` 刷新一次，解除默认标题的固定，
-  交给正常的会话标题 provider 自动命名。每个侧聊会话最多尝试刷新一次。
-
-### 选中文字 Ask
-
-- 在主会话选中文字后，弹层同时提供官方的 **Quote text** 和新增的
-  **Ask in side chat**。
-- **Ask in side chat** 会把选中文字作为引用写入侧聊输入框：有 active 的侧聊时优先
-  复用；没有 active 侧聊（或关闭了复用）时，先从当前会话 fork 一个新侧聊。引用只会
-  留在输入框里，**不会自动发送**。
-- 在侧聊内部选中文字时，只保留官方的 Quote text 操作。
-- 创建侧聊或写入引用失败时，会用 toast 说明原因。
-
-### 设置
-
-**Settings → General → Interaction → Side chat enhancements** 提供两个开关，默认都开启：
-
-- **在选中文字浮层显示 Ask in side chat**：关闭后只保留官方的 Quote text 操作。
-- **Ask 时优先复用当前 active 的侧聊**：关闭后每次 Ask 都会新建侧聊。
-
-开关通过 Host 的 profile 配置实时持久化，无需重启。Host 设置服务不可用时，修改只
-保存在当前页面，并在界面上明确提示。
-
-### 失败反馈
-
-创建侧聊、写入引用失败时，shell overlay 会显示 toast：例如源会话还没有已开始的
-轮次、源会话类型不合法、源会话已不存在、官方插件未激活等。所有提示共用一个 toast
-store；带操作按钮的提示停留时间更长。
+右侧栏 tab 标签的最小宽度为 136px，让更长的侧聊标题和两位数编号能显示在图标和关闭按钮
+旁边。
 
 ### 官方插件安装与版本面板
 
@@ -85,8 +44,9 @@ store；带操作按钮的提示停留时间更长。
 - 通过 plugin-manager Remote 的 `listBundles` 读取安装状态，监听
   `plugin-manager/changed` 事件，并以每 5 秒轮询作为兜底。
 
-官方插件缺失时，Start 页卡片显示安装引导；每个浏览器会话首次遇到该情况时，还会在
-顶部显示一次带安装操作的提示。
+官方插件缺失时，每个浏览器会话首次遇到该情况会在顶部显示一次带安装操作的提示；
+Plugins 页面的状态面板也仍然可用。安装流程的进行中状态和失败信息通过本插件的 overlay
+toast 反馈。
 
 ## 依赖与兼容性
 
@@ -118,23 +78,18 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-side-chat
 dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 ```
 
-如果官方插件还没装，可以打开 Start 页的 Side chat 卡片点击安装操作，或到 **Plugins**
-里安装并启用它。开发时本插件以 `link:` 方式从仓库加载，修改 `src/` 后要先
-`pnpm run build`，详见[开发](#开发)。
+如果官方插件还没装，可以使用一次性顶部提示里的安装操作、Plugins 页面里的状态面板，
+或直接到 **Plugins** 里安装并启用它。开发时本插件以 `link:` 方式从仓库加载，修改
+`src/` 后要先 `pnpm run build`，详见[开发](#开发)。
 
 ## 使用
 
-1. 打开一个至少发过一条消息的主会话，并打开右侧栏的 **Start** 页。
-2. 点击 **Side chat**，或按 `Command+;`（非 macOS 为 `Ctrl+;`）。会新开一个带默认
-   编号标题的侧聊 tab。
-3. 在侧聊里发送消息。首条用户消息之后，它会被正常会话标题 provider 自动命名。重复
-   上面操作会得到 `Side chat 2`、`Side chat 3`…；tab 关闭后序号可被重新使用。
-4. 想针对某段话提问时，在主会话选中文字并点 **Ask in side chat**。有 active 侧聊
-   就写入它的输入框，没有就 fork 一个新侧聊；检查引用后自行发送。
-5. 在 **Settings → General → Interaction → Side chat enhancements** 调整 Ask 开关和是否
-   复用 active 侧聊。
-6. 在 **Plugins → Side chat enhancements** 页面查看官方插件是否已安装、已启用、已激活、
-   是否与当前 DSH 配对的版本一致。
+1. 通过官方的 **Side conversation** 入口（卡片、快捷键、文字选区操作或 `/side`）
+   打开侧聊。这些入口由官方插件提供。
+2. 侧聊的首条用户消息之后，本增强会请求 `sessionTitle` 刷新，让会话获得自动生成的
+   标题。
+3. 在 **Plugins → Side chat enhancements** 页面查看官方插件是否已安装、已启用、已激活、
+   是否与当前 DSH 配对的版本一致，也可以在这里安装它。
 
 ## 仓库结构
 
@@ -150,20 +105,16 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 │   ├── ja.json  es.json  fr.json  de.json  ru.json  pt.json
 ├── src/
 │   ├── index.ts                    # Host 半边：首条用户消息后自动刷新标题
-│   ├── title.ts                    # 共用默认标题常量、匹配模式和序号换算
+│   ├── title.ts                    # 匹配官方本地化默认侧聊标题
 │   ├── types.ts                    # 插件标识与官方 Side chat 接口名/类型
-│   ├── settings-shared.ts          # 共用设置命名空间与偏好类型
-│   └── client/
-│       ├── index.ts                # Client apply：注册语言、加载设置、挂载生命周期
-│       ├── mount.ts                # 注册卡片、设置项、Ask slot、toast 和快捷键
+│   │   └── client/
+│       ├── index.ts                # Client apply：注册语言、跟踪可用性、安装提示
+│       ├── mount.ts                # 注册状态面板和反馈 toast
 │       ├── context.ts              # 生成的官方 Context 别名和 Disposer 类型
 │       ├── locales.ts              # Dictionary 类型和 8 种语言的客户端文案
-│       ├── guide/                  # Start 页卡片组件、样式与图标
-│       ├── sidechat/               # fork + 默认标题 + 序号账本 + 快捷键键帽
-│       ├── selection/              # 选中文字后的操作界面（Quote text | Ask in side chat）
-│       ├── settings/               # 设置 store（Host 镜像 + 写入队列）与设置 UI
+│       ├── sidechat/               # 右侧栏 tab 宽度样式
 │       ├── official/               # 官方插件可用性/版本状态、安装逻辑与面板
-│       └── feedback/               # 共用 notice store、Toast 组件和失败文案映射
+│       └── feedback/               # 共用 notice store 和 Toast
 ├── tests/                          # vitest 测试和浏览器 primitives stub
 ├── scripts/
 │   ├── gen-types.mjs               # 按 types.config.json 生成 types/
@@ -245,7 +196,6 @@ pnpm run check:types   # 重新生成到临时目录并与 types/ 比较
 
 ### 测试
 
-vitest 用例覆盖 Host 标题监听、Client mount/apply 装配、设置 store、侧聊序号分配、
-fork/引用流程、失败文案映射、notice store、语言字典与 Plugin Manager 元数据，以及
-官方插件的安装和版本逻辑。运行 `pnpm test`。`vitest.config.ts` 把浏览器 Primitives
+vitest 用例覆盖 Host 标题监听、Client mount/apply 装配、notice store、语言字典与
+Plugin Manager 元数据，以及官方插件的安装和版本逻辑。运行 `pnpm test`。`vitest.config.ts` 把浏览器 Primitives
 模块指到本地 stub，测试可直接在 Node 中运行。

@@ -1,22 +1,31 @@
-/** apply registers copy and mounts the UI only after the official Remote activates. */
-import { describe, expect, it, vi } from 'vitest'
+/** apply registers copy and the remaining shell UI, and tracks official availability. */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apply } from '../src/client/index.ts'
+import { officialSideChat } from '../src/client/official/state.ts'
 import type { ClientContext } from '../src/client/context.ts'
 
-/** Build a fake root whose scoped injection runs immediately. */
-function fakeRoot(mountOfficial = true): {
+/** Build a fake root with the minimal services that apply consumes. */
+function fakeRoot(hasOfficial = true): {
   readonly ctx: ClientContext
   readonly registeredLocales: string[]
-  readonly tabDefinitions: Readonly<Record<string, unknown>>[]
+  readonly slotOptions: Readonly<Record<string, unknown>>[]
+  readonly disposeRemote: ReturnType<typeof vi.fn>
 } {
   const registeredLocales: string[] = []
-  const tabDefinitions: Record<string, unknown>[] = []
+  const slotOptions: Record<string, unknown>[] = []
+  const disposeRemote = vi.fn(() => () => {})
   const ctx = {
-    get: (name: string) => name === 'remote.sidechat' ? {} : undefined,
-    remote: { sidechat: { fork: vi.fn() }, session: { rename: vi.fn() } },
+    get: (name: string) => name === 'remote.sidechat' && hasOfficial ? {} : undefined,
+    remote: { $on: disposeRemote },
     slots: {
-      inject: () => () => {},
-      register: () => () => {},
+      inject: (_key: string, callback: () => () => void) => {
+        callback()
+        return () => {}
+      },
+      register: (options: Record<string, unknown>) => {
+        slotOptions.push(options)
+        return () => {}
+      },
     },
     locale: {
       register: (_namespace: string, locale: string) => {
@@ -25,50 +34,30 @@ function fakeRoot(mountOfficial = true): {
       },
       bind: () => (key: string) => key,
     },
-    sidebarRightTabs: {
-      register: (definition: Record<string, unknown>) => {
-        tabDefinitions.push(definition)
-        return () => {}
-      },
-    },
-    sessions: {
-      list: {
-        getSnapshot: () => ({ byId: {} }),
-        subscribe: () => () => {},
-      },
-      binding: () => undefined,
-    },
-    uiConversation: { interactions: { register: () => () => {} } },
-    conversation: { input: { for: () => ({ insertQuote: () => true, state: { getSnapshot: () => ({ phase: 'plain' }) } }) } },
-    shortcuts: {
-      platform: 'macos',
-      registerFixed: () => () => {},
-      observeFixedInput: () => () => {},
-    },
-    sidebarRight: { openResource: vi.fn(), openResourceIn: vi.fn(), mounted: { getSnapshot: () => undefined } },
     effect: (callback: () => (() => void) | void) => { callback() },
-    inject: (dependencies: readonly string[], callback: (scope: ClientContext) => void) => {
-      expect(dependencies).toEqual(['remote.sidechat', 'remote.session'])
-      if (mountOfficial) callback(ctx)
-      return Object.assign(Promise.resolve(), { dispose: async () => {} })
-    },
+    logger: { warn: vi.fn() },
   } as unknown as ClientContext
-  return { ctx, registeredLocales, tabDefinitions }
+  return { ctx, registeredLocales, slotOptions, disposeRemote }
 }
 
+beforeEach(() => { officialSideChat.reset() })
+
 describe('apply', () => {
-  it('mounts the fallback shell when the official plugin never arrives', async () => {
-    const { ctx, tabDefinitions } = fakeRoot(false)
+  it('mounts only the status panel and feedback toast while the official plugin is absent', async () => {
+    const { ctx, slotOptions } = fakeRoot(false)
     const dispose = await apply(ctx)
-    expect(tabDefinitions).toHaveLength(1)
+    expect(slotOptions.map(slot => slot.name).sort()).toEqual(['plugins.bundle.config', 'shell.overlay'])
+    expect(slotOptions.some(slot => slot.name === 'conversation.chat.selection-actions')).toBe(false)
+    expect(slotOptions.some(slot => slot.name === 'settings.general.group.interaction.item')).toBe(false)
     await dispose()
   })
 
-  it('registers every locale dictionary and mounts the guide card', async () => {
-    const { ctx, registeredLocales, tabDefinitions } = fakeRoot()
+  it('registers every locale dictionary and marks the official Remote available', async () => {
+    const { ctx, registeredLocales, disposeRemote } = fakeRoot()
     const dispose = await apply(ctx)
     expect(registeredLocales).toEqual(['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'])
-    expect(tabDefinitions).toHaveLength(1)
+    expect(disposeRemote).toHaveBeenCalledWith('plugin-manager/changed', expect.any(Function))
+    expect(officialSideChat.getSnapshot().status).toBe('available')
     await dispose()
   })
 })

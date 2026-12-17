@@ -1,44 +1,19 @@
-/** Localized Start-page card copy for the side chat bundle. */
+/** Localized copy for the official-plugin status and install UI. */
 
 /** Client locale namespace of this bundle. */
 export const NS = 'sideChatEnhancements'
 
 /** One language's copy; the index signature is what the locale registry stores. */
 export interface Dictionary extends Readonly<Record<string, string>> {
-  readonly title: string
-  readonly description: string
-  readonly openFailed: string
-  readonly shortcutNew: string
-  readonly askSideChat: string
-  readonly quoteText: string
-  readonly settingsTitle: string
-  readonly settingsIntro: string
-  readonly askEnabled: string
-  readonly askHint: string
-  readonly reuseActive: string
-  readonly reuseActiveHint: string
-  readonly reuseHint: string
-  readonly settingsUnavailable: string
-  readonly saveFailed: string
-  readonly createFailed: string
-  readonly askFailed: string
-  readonly close: string
   readonly installHint: string
   readonly installAction: string
   readonly installInstalling: string
-  readonly installActivating: string
   readonly installSuccess: string
   readonly installRestart: string
   readonly installFailed: string
   readonly installUnavailable: string
   readonly installAlreadyEnabled: string
-  readonly installVersionMismatch: string
   readonly installActivationTimeout: string
-  readonly forkUnavailable: string
-  readonly forkBadSource: string
-  readonly workspaceAttachFailed: string
-  readonly sourceNotFound: string
-  readonly officialInactive: string
   readonly officialPanelTitle: string
   readonly officialPanelHint: string
   readonly officialExpectedVersion: string
@@ -67,40 +42,15 @@ export interface Dictionary extends Readonly<Record<string, string>> {
 
 /** Chinese copy. */
 export const zh: Dictionary = {
-  title: '侧边聊天',
-  description: '新开一个侧边对话，在右侧栏继续',
-  openFailed: '无法创建侧边对话，请稍后再试',
-  shortcutNew: '新建侧边聊天',
-  askSideChat: '在侧聊中提问',
-  quoteText: '引用文本',
-  settingsTitle: '侧聊增强',
-  settingsIntro: '配置侧聊入口、Ask 行为与序号记录。',
-  askEnabled: '在选中文字浮层显示 Ask in side chat',
-  askHint: '关闭后只保留官方的 Quote text。',
-  reuseActive: 'Ask 时优先复用当前 active 的侧聊',
-  reuseActiveHint: '关闭后每次 Ask 都会新建侧聊。',
-  reuseHint: '关闭后每次 Ask 都会新建一个侧聊。',
-  settingsUnavailable: 'Host 设置服务当前不可用；修改只能保存在当前页面。',
-  saveFailed: '设置保存失败',
-  createFailed: '无法创建侧边对话，请稍后再试。',
-  askFailed: '无法把引用写入侧聊。',
-  close: '关闭',
   installHint: '需要先安装官方 Side chat 插件',
   installAction: '安装官方插件',
   installInstalling: '正在安装…',
-  installActivating: '已安装，正在激活…',
   installSuccess: '官方 Side chat 插件已安装',
   installRestart: '已安装/启用；如未生效请重启 DSH',
   installFailed: '安装官方 Side chat 插件失败',
   installUnavailable: '当前 profile 不支持自动安装，请到 Plugins 安装官方 Side chat 插件',
   installAlreadyEnabled: '已安装并启用；若未生效请重启 DSH',
-  installVersionMismatch: '已安装的官方插件版本与当前 DSH 不匹配，请到 Plugins 更新',
   installActivationTimeout: '安装/启用已完成，但官方插件未激活；请重启 DSH 后重试',
-  forkUnavailable: '当前会话没有可用的已开始轮次，无法创建侧聊；先发送一条消息后再试。',
-  forkBadSource: '当前会话不能创建侧聊（subagent 或 side 会话不可作为源）。',
-  workspaceAttachFailed: '侧聊已创建，但无法加入当前 Workspace。',
-  sourceNotFound: '源会话不存在，请刷新后重试。',
-  officialInactive: '官方 Side chat 插件未激活；请在 Plugins 启用或重启 DSH。',
   officialPanelTitle: '官方 Side chat 插件',
   officialPanelHint: '检测安装版本是否与当前 DSH 构建匹配，并安装 catalog 对应版本。',
   officialExpectedVersion: 'DSH 对应版本',
@@ -129,40 +79,15 @@ export const zh: Dictionary = {
 
 /** English copy; every other built-in locale falls back to it for now. */
 export const en: Dictionary = {
-  title: 'Side chat',
-  description: 'Start a new side conversation in the right sidebar',
-  openFailed: 'Could not start a side conversation. Try again later.',
-  shortcutNew: 'New side chat',
-  askSideChat: 'Ask in side chat',
-  quoteText: 'Quote text',
-  settingsTitle: 'Side chat enhancements',
-  settingsIntro: 'Configure the side chat entry, Ask behavior and numbering.',
-  askEnabled: 'Show Ask in side chat in the text selection surface',
-  askHint: 'When off, only the shipped Quote text action remains.',
-  reuseActive: 'Reuse the active side chat when asking',
-  reuseActiveHint: 'When off, every Ask forks a new side chat.',
-  reuseHint: 'When off, every Ask forks a new side chat.',
-  settingsUnavailable: 'Host settings are unavailable; changes stay in this page only.',
-  saveFailed: 'Could not save settings',
-  createFailed: 'Could not create a side chat. Try again.',
-  askFailed: 'Could not add the quote to the side chat.',
-  close: 'Close',
   installHint: 'The official Side chat plugin is required',
   installAction: 'Install official plugin',
   installInstalling: 'Installing…',
-  installActivating: 'Installed, activating…',
   installSuccess: 'Official Side chat plugin installed',
   installRestart: 'Installed/enabled; restart DSH if it does not appear',
   installFailed: 'Could not install the official Side chat plugin',
   installUnavailable: 'This profile cannot install it automatically; use Plugins to install the official Side chat plugin',
   installAlreadyEnabled: 'Installed and enabled; restart DSH if it does not appear',
-  installVersionMismatch: 'The installed official plugin version does not match this DSH; update it in Plugins',
   installActivationTimeout: 'Installed/enabled, but the official plugin did not activate; restart DSH and retry',
-  forkUnavailable: 'This conversation has no started turn to fork; send a message first, then try again.',
-  forkBadSource: 'This conversation cannot start a side chat (subagent or side conversations are not valid sources).',
-  workspaceAttachFailed: 'The side chat was created but could not join the current workspace.',
-  sourceNotFound: 'The source conversation no longer exists; refresh and retry.',
-  officialInactive: 'The official Side chat plugin is not active; enable it in Plugins or restart DSH.',
   officialPanelTitle: 'Official Side chat plugin',
   officialPanelHint: 'Check whether the installed version matches this DSH build, and install the paired catalog version.',
   officialExpectedVersion: 'DSH-paired version',
@@ -191,40 +116,15 @@ export const en: Dictionary = {
 
 /** Japanese copy. */
 export const ja: Dictionary = {
-  title: 'サイド会話',
-  description: '右サイドバーで新しいサイド会話を始める',
-  openFailed: 'サイド会話を開始できませんでした。後でもう一度お試しください。',
-  shortcutNew: '新しいサイド会話',
-  askSideChat: 'サイド会話で質問',
-  quoteText: 'テキストを引用',
-  settingsTitle: 'サイド会話の拡張',
-  settingsIntro: 'サイド会話の入口、質問の動作、番号付けを設定します。',
-  askEnabled: 'テキスト選択時に「サイド会話で質問」を表示する',
-  askHint: 'オフにすると、標準の「テキストを引用」のみ表示されます。',
-  reuseActive: '質問時にアクティブなサイド会話を再利用する',
-  reuseActiveHint: 'オフにすると、質問のたびに新しいサイド会話を作成します。',
-  reuseHint: 'オフにすると、質問のたびに新しいサイド会話を作成します。',
-  settingsUnavailable: 'ホスト設定サービスが利用できません。変更はこのページにのみ保存されます。',
-  saveFailed: '設定を保存できませんでした',
-  createFailed: 'サイド会話を作成できませんでした。もう一度お試しください。',
-  askFailed: '引用をサイド会話に追加できませんでした。',
-  close: '閉じる',
   installHint: '公式のサイド会話プラグインが必要です',
   installAction: '公式プラグインをインストール',
   installInstalling: 'インストール中…',
-  installActivating: 'インストール済み、有効化中…',
   installSuccess: '公式のサイド会話プラグインをインストールしました',
   installRestart: 'インストール／有効化しました。表示されない場合は DSH を再起動してください',
   installFailed: '公式のサイド会話プラグインをインストールできませんでした',
   installUnavailable: 'このプロファイルでは自動インストールできません。Plugins から公式のサイド会話プラグインをインストールしてください',
   installAlreadyEnabled: 'インストール済みで有効です。表示されない場合は DSH を再起動してください',
-  installVersionMismatch: 'インストール済みの公式プラグインのバージョンがこの DSH と一致しません。Plugins で更新してください',
   installActivationTimeout: 'インストール／有効化は完了しましたが、公式プラグインが有効になりませんでした。DSH を再起動して再試行してください',
-  forkUnavailable: 'この会話には分岐できる開始済みのターンがありません。先にメッセージを送信してから再試行してください。',
-  forkBadSource: 'この会話からはサイド会話を作成できません（サブエージェントやサイド会話は作成元にできません）。',
-  workspaceAttachFailed: 'サイド会話は作成されましたが、現在のワークスペースに追加できませんでした。',
-  sourceNotFound: '元の会話が存在しません。更新して再試行してください。',
-  officialInactive: '公式のサイド会話プラグインが有効になっていません。Plugins で有効にするか、DSH を再起動してください。',
   officialPanelTitle: '公式のサイド会話プラグイン',
   officialPanelHint: 'インストール済みのバージョンが現在の DSH ビルドと一致するかを確認し、カタログの対応バージョンをインストールします。',
   officialExpectedVersion: 'DSH の対応バージョン',
@@ -253,40 +153,15 @@ export const ja: Dictionary = {
 
 /** Spanish copy. */
 export const es: Dictionary = {
-  title: 'Conversación lateral',
-  description: 'Inicia una nueva conversación lateral en la barra lateral derecha',
-  openFailed: 'No se pudo iniciar la conversación lateral. Inténtalo de nuevo más tarde.',
-  shortcutNew: 'Nueva conversación lateral',
-  askSideChat: 'Preguntar en la conversación lateral',
-  quoteText: 'Texto de cotización',
-  settingsTitle: 'Mejoras de conversaciones laterales',
-  settingsIntro: 'Configura la entrada de conversación lateral, el comportamiento de Ask y la numeración.',
-  askEnabled: 'Mostrar «Preguntar en la conversación lateral» al seleccionar texto',
-  askHint: 'Si se desactiva, solo queda la acción «Texto de cotización» incluida.',
-  reuseActive: 'Reutilizar la conversación lateral activa al preguntar',
-  reuseActiveHint: 'Si se desactiva, cada pregunta crea una nueva conversación lateral.',
-  reuseHint: 'Si se desactiva, cada pregunta crea una nueva conversación lateral.',
-  settingsUnavailable: 'El servicio de configuración del host no está disponible; los cambios solo se guardan en esta página.',
-  saveFailed: 'No se pudo guardar la configuración',
-  createFailed: 'No se pudo crear la conversación lateral. Inténtalo de nuevo.',
-  askFailed: 'No se pudo añadir la cita a la conversación lateral.',
-  close: 'Cerrar',
   installHint: 'Se requiere el plugin oficial de conversaciones laterales',
   installAction: 'Instalar el plugin oficial',
   installInstalling: 'Instalando…',
-  installActivating: 'Instalado, activando…',
   installSuccess: 'Plugin oficial de conversaciones laterales instalado',
   installRestart: 'Instalado/activado; reinicia DSH si no aparece',
   installFailed: 'No se pudo instalar el plugin oficial de conversaciones laterales',
   installUnavailable: 'Este perfil no puede instalarlo automáticamente; usa Plugins para instalar el plugin oficial de conversaciones laterales',
   installAlreadyEnabled: 'Instalado y activado; reinicia DSH si no aparece',
-  installVersionMismatch: 'La versión del plugin oficial instalada no coincide con este DSH; actualízalo en Plugins',
   installActivationTimeout: 'Instalado/activado, pero el plugin oficial no se activó; reinicia DSH e inténtalo de nuevo',
-  forkUnavailable: 'Esta conversación no tiene ningún turno iniciado para bifurcar; envía primero un mensaje y vuelve a intentarlo.',
-  forkBadSource: 'Esta conversación no puede iniciar una conversación lateral (las conversaciones de subagente o laterales no son fuentes válidas).',
-  workspaceAttachFailed: 'Se creó la conversación lateral, pero no se pudo añadir al espacio de trabajo actual.',
-  sourceNotFound: 'La conversación de origen ya no existe; actualiza y vuelve a intentarlo.',
-  officialInactive: 'El plugin oficial de conversaciones laterales no está activo; actívalo en Plugins o reinicia DSH.',
   officialPanelTitle: 'Plugin oficial de conversaciones laterales',
   officialPanelHint: 'Comprueba si la versión instalada coincide con esta compilación de DSH e instala la versión correspondiente del catálogo.',
   officialExpectedVersion: 'Versión correspondiente de DSH',
@@ -315,40 +190,15 @@ export const es: Dictionary = {
 
 /** French copy. */
 export const fr: Dictionary = {
-  title: 'Conversation latérale',
-  description: 'Démarrez une nouvelle conversation latérale dans la barre latérale droite',
-  openFailed: 'Impossible de démarrer la conversation latérale. Réessayez plus tard.',
-  shortcutNew: 'Nouvelle conversation latérale',
-  askSideChat: 'Demander dans la conversation latérale',
-  quoteText: 'Texte de citation',
-  settingsTitle: 'Améliorations des conversations latérales',
-  settingsIntro: 'Configurez l’entrée de conversation latérale, le comportement de Ask et la numérotation.',
-  askEnabled: 'Afficher « Demander dans la conversation latérale » lors de la sélection de texte',
-  askHint: 'Si cette option est désactivée, seule l’action « Texte de citation » fournie reste disponible.',
-  reuseActive: 'Réutiliser la conversation latérale active lors d’une demande',
-  reuseActiveHint: 'Si cette option est désactivée, chaque demande crée une nouvelle conversation latérale.',
-  reuseHint: 'Si cette option est désactivée, chaque demande crée une nouvelle conversation latérale.',
-  settingsUnavailable: 'Le service de paramètres de l’hôte est indisponible ; les modifications restent sur cette page uniquement.',
-  saveFailed: 'Impossible d’enregistrer les paramètres',
-  createFailed: 'Impossible de créer la conversation latérale. Réessayez.',
-  askFailed: 'Impossible d’ajouter la citation à la conversation latérale.',
-  close: 'Fermer',
   installHint: 'Le plugin officiel des conversations latérales est requis',
   installAction: 'Installer le plugin officiel',
   installInstalling: 'Installation…',
-  installActivating: 'Installé, activation…',
   installSuccess: 'Plugin officiel des conversations latérales installé',
   installRestart: 'Installé/activé ; redémarrez DSH s’il n’apparaît pas',
   installFailed: 'Impossible d’installer le plugin officiel des conversations latérales',
   installUnavailable: 'Ce profil ne peut pas l’installer automatiquement ; utilisez Plugins pour installer le plugin officiel des conversations latérales',
   installAlreadyEnabled: 'Installé et activé ; redémarrez DSH s’il n’apparaît pas',
-  installVersionMismatch: 'La version du plugin officiel installée ne correspond pas à ce DSH ; mettez-la à jour dans Plugins',
   installActivationTimeout: 'Installé/activé, mais le plugin officiel ne s’est pas activé ; redémarrez DSH et réessayez',
-  forkUnavailable: 'Cette conversation n’a aucun tour commencé à bifurquer ; envoyez d’abord un message, puis réessayez.',
-  forkBadSource: 'Cette conversation ne peut pas démarrer de conversation latérale (les conversations de sous-agent ou latérales ne sont pas des sources valides).',
-  workspaceAttachFailed: 'La conversation latérale a été créée, mais n’a pas pu rejoindre l’espace de travail actuel.',
-  sourceNotFound: 'La conversation source n’existe plus ; actualisez et réessayez.',
-  officialInactive: 'Le plugin officiel des conversations latérales n’est pas actif ; activez-le dans Plugins ou redémarrez DSH.',
   officialPanelTitle: 'Plugin officiel des conversations latérales',
   officialPanelHint: 'Vérifiez si la version installée correspond à cette version de DSH et installez la version associée du catalogue.',
   officialExpectedVersion: 'Version associée à DSH',
@@ -377,40 +227,15 @@ export const fr: Dictionary = {
 
 /** German copy. */
 export const de: Dictionary = {
-  title: 'Seitengespräch',
-  description: 'Starte ein neues Seitengespräch in der rechten Seitenleiste',
-  openFailed: 'Das Seitengespräch konnte nicht gestartet werden. Versuche es später erneut.',
-  shortcutNew: 'Neues Seitengespräch',
-  askSideChat: 'Im Seitengespräch fragen',
-  quoteText: 'Zitattext',
-  settingsTitle: 'Verbesserungen für Seitengespräche',
-  settingsIntro: 'Konfiguriere den Seitengespräch-Einstieg, das Ask-Verhalten und die Nummerierung.',
-  askEnabled: '„Im Seitengespräch fragen“ bei Textauswahl anzeigen',
-  askHint: 'Wenn deaktiviert, bleibt nur die mitgelieferte Aktion „Zitattext“.',
-  reuseActive: 'Beim Fragen das aktive Seitengespräch wiederverwenden',
-  reuseActiveHint: 'Wenn deaktiviert, erstellt jede Anfrage ein neues Seitengespräch.',
-  reuseHint: 'Wenn deaktiviert, erstellt jede Anfrage ein neues Seitengespräch.',
-  settingsUnavailable: 'Der Host-Einstellungsdienst ist nicht verfügbar; Änderungen bleiben nur auf dieser Seite.',
-  saveFailed: 'Einstellungen konnten nicht gespeichert werden',
-  createFailed: 'Das Seitengespräch konnte nicht erstellt werden. Versuche es erneut.',
-  askFailed: 'Das Zitat konnte nicht zum Seitengespräch hinzugefügt werden.',
-  close: 'Schließen',
   installHint: 'Das offizielle Seitengespräche-Plugin ist erforderlich',
   installAction: 'Offizielles Plugin installieren',
   installInstalling: 'Wird installiert…',
-  installActivating: 'Installiert, wird aktiviert…',
   installSuccess: 'Offizielles Seitengespräche-Plugin installiert',
   installRestart: 'Installiert/aktiviert; starte DSH neu, falls es nicht erscheint',
   installFailed: 'Das offizielle Seitengespräche-Plugin konnte nicht installiert werden',
   installUnavailable: 'Dieses Profil kann es nicht automatisch installieren; installiere das offizielle Seitengespräche-Plugin über Plugins',
   installAlreadyEnabled: 'Installiert und aktiviert; starte DSH neu, falls es nicht erscheint',
-  installVersionMismatch: 'Die installierte Version des offiziellen Plugins passt nicht zu diesem DSH; aktualisiere sie in Plugins',
   installActivationTimeout: 'Installiert/aktiviert, aber das offizielle Plugin wurde nicht aktiv; starte DSH neu und versuche es erneut',
-  forkUnavailable: 'Dieses Gespräch hat noch keinen gestarteten Zug zum Abzweigen; sende zuerst eine Nachricht und versuche es erneut.',
-  forkBadSource: 'Dieses Gespräch kann kein Seitengespräch starten (Subagent- oder Seitengespräche sind keine gültigen Quellen).',
-  workspaceAttachFailed: 'Das Seitengespräch wurde erstellt, konnte aber nicht zum aktuellen Arbeitsbereich hinzugefügt werden.',
-  sourceNotFound: 'Das Quellgespräch existiert nicht mehr; aktualisiere und versuche es erneut.',
-  officialInactive: 'Das offizielle Seitengespräche-Plugin ist nicht aktiv; aktiviere es in Plugins oder starte DSH neu.',
   officialPanelTitle: 'Offizielles Seitengespräche-Plugin',
   officialPanelHint: 'Prüfe, ob die installierte Version zu diesem DSH-Build passt, und installiere die passende Katalogversion.',
   officialExpectedVersion: 'Passende DSH-Version',
@@ -439,40 +264,15 @@ export const de: Dictionary = {
 
 /** Russian copy. */
 export const ru: Dictionary = {
-  title: 'Боковой разговор',
-  description: 'Начните новый боковой разговор в правой боковой панели',
-  openFailed: 'Не удалось начать боковой разговор. Повторите попытку позже.',
-  shortcutNew: 'Новый боковой разговор',
-  askSideChat: 'Спросить в боковом разговоре',
-  quoteText: 'Текст цитаты',
-  settingsTitle: 'Улучшения для боковых разговоров',
-  settingsIntro: 'Настройте вход в боковой разговор, поведение Ask и нумерацию.',
-  askEnabled: 'Показывать «Спросить в боковом разговоре» при выделении текста',
-  askHint: 'Если отключено, останется только встроенное действие «Текст цитаты».',
-  reuseActive: 'Использовать активный боковой разговор при вопросе',
-  reuseActiveHint: 'Если отключено, каждый вопрос создаёт новый боковой разговор.',
-  reuseHint: 'Если отключено, каждый вопрос создаёт новый боковой разговор.',
-  settingsUnavailable: 'Служба настроек хоста недоступна; изменения сохраняются только на этой странице.',
-  saveFailed: 'Не удалось сохранить настройки',
-  createFailed: 'Не удалось создать боковой разговор. Повторите попытку.',
-  askFailed: 'Не удалось добавить цитату в боковой разговор.',
-  close: 'Закрыть',
   installHint: 'Требуется официальный плагин боковых разговоров',
   installAction: 'Установить официальный плагин',
   installInstalling: 'Установка…',
-  installActivating: 'Установлен, активация…',
   installSuccess: 'Официальный плагин боковых разговоров установлен',
   installRestart: 'Установлен/включён; перезапустите DSH, если он не появился',
   installFailed: 'Не удалось установить официальный плагин боковых разговоров',
   installUnavailable: 'Этот профиль не может установить его автоматически; установите официальный плагин боковых разговоров через Plugins',
   installAlreadyEnabled: 'Установлен и включён; перезапустите DSH, если он не появился',
-  installVersionMismatch: 'Установленная версия официального плагина не соответствует этому DSH; обновите её в Plugins',
   installActivationTimeout: 'Установлен/включён, но официальный плагин не активировался; перезапустите DSH и повторите попытку',
-  forkUnavailable: 'В этом разговоре нет начатого хода для ветвления; сначала отправьте сообщение, затем повторите попытку.',
-  forkBadSource: 'Из этого разговора нельзя начать боковой разговор (разговоры субагентов и боковые разговоры не могут быть источником).',
-  workspaceAttachFailed: 'Боковой разговор создан, но не удалось добавить его в текущее рабочее пространство.',
-  sourceNotFound: 'Исходный разговор больше не существует; обновите страницу и повторите попытку.',
-  officialInactive: 'Официальный плагин боковых разговоров не активен; включите его в Plugins или перезапустите DSH.',
   officialPanelTitle: 'Официальный плагин боковых разговоров',
   officialPanelHint: 'Проверьте, соответствует ли установленная версия этой сборке DSH, и установите соответствующую версию из каталога.',
   officialExpectedVersion: 'Версия, соответствующая DSH',
@@ -501,40 +301,15 @@ export const ru: Dictionary = {
 
 /** Portuguese copy. */
 export const pt: Dictionary = {
-  title: 'Conversa lateral',
-  description: 'Inicie uma nova conversa lateral na barra lateral direita',
-  openFailed: 'Não foi possível iniciar a conversa lateral. Tente novamente mais tarde.',
-  shortcutNew: 'Nova conversa lateral',
-  askSideChat: 'Perguntar na conversa lateral',
-  quoteText: 'Citação de texto',
-  settingsTitle: 'Melhorias de conversas laterais',
-  settingsIntro: 'Configure a entrada de conversa lateral, o comportamento do Ask e a numeração.',
-  askEnabled: 'Mostrar «Perguntar na conversa lateral» ao selecionar texto',
-  askHint: 'Quando desativado, apenas a ação «Citação de texto» permanece.',
-  reuseActive: 'Reutilizar a conversa lateral ativa ao perguntar',
-  reuseActiveHint: 'Quando desativado, cada Ask cria uma nova conversa lateral.',
-  reuseHint: 'Quando desativado, cada Ask cria uma nova conversa lateral.',
-  settingsUnavailable: 'O serviço de configurações do host está indisponível; as alterações ficam apenas nesta página.',
-  saveFailed: 'Não foi possível salvar as configurações',
-  createFailed: 'Não foi possível criar a conversa lateral. Tente novamente.',
-  askFailed: 'Não foi possível adicionar a citação à conversa lateral.',
-  close: 'Fechar',
   installHint: 'O plugin oficial de conversas laterais é necessário',
   installAction: 'Instalar plugin oficial',
   installInstalling: 'Instalando…',
-  installActivating: 'Instalado, ativando…',
   installSuccess: 'Plugin oficial de conversas laterais instalado',
   installRestart: 'Instalado/ativado; reinicie o DSH se não aparecer',
   installFailed: 'Não foi possível instalar o plugin oficial de conversas laterais',
   installUnavailable: 'Este perfil não pode instalá-lo automaticamente; use Plugins para instalar o plugin oficial de conversas laterais',
   installAlreadyEnabled: 'Instalado e ativado; reinicie o DSH se não aparecer',
-  installVersionMismatch: 'A versão instalada do plugin oficial não corresponde a este DSH; atualize-a em Plugins',
   installActivationTimeout: 'Instalado/ativado, mas o plugin oficial não foi ativado; reinicie o DSH e tente novamente',
-  forkUnavailable: 'Esta conversa não tem nenhum turno iniciado para ramificar; envie uma mensagem primeiro e tente novamente.',
-  forkBadSource: 'Esta conversa não pode iniciar uma conversa lateral (conversas de subagente ou laterais não são fontes válidas).',
-  workspaceAttachFailed: 'A conversa lateral foi criada, mas não pôde entrar no espaço de trabalho atual.',
-  sourceNotFound: 'A conversa de origem não existe mais; atualize e tente novamente.',
-  officialInactive: 'O plugin oficial de conversas laterais não está ativo; ative-o em Plugins ou reinicie o DSH.',
   officialPanelTitle: 'Plugin oficial de conversas laterais',
   officialPanelHint: 'Verifique se a versão instalada corresponde a esta compilação do DSH e instale a versão correspondente do catálogo.',
   officialExpectedVersion: 'Versão correspondente do DSH',

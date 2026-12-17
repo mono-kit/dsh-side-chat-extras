@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Side chat enhancements",
-    "description": "Side chat enhancements adds a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and an official-plugin version panel."
+    "description": "Side chat enhancements: automatic session titles after the first user message, plus an official-plugin installation and version status panel."
   }
 }

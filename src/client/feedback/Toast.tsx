@@ -1,4 +1,4 @@
-/** Failure toast for side-chat creation and quote insertion. */
+/** Toast for official-plugin installation and status feedback. */
 import { useEffect, useSyncExternalStore, type ReactElement } from 'react';
 import { IconCheckCircleOutlineRegular, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import css from './toast.module.css';

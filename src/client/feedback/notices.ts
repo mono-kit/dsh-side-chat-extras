@@ -1,4 +1,4 @@
-/** One shared, dismissible failure notice rendered through the shell overlay. */
+/** One shared, dismissible notice rendered through the shell overlay. */
 
 /** Visual tone of one notice. */
 export type SideChatNoticeTone = 'neutral' | 'success' | 'error'
@@ -23,7 +23,7 @@ export interface SideChatNotice {
   readonly tone: SideChatNoticeTone
 }
 
-/** Tiny observable store for creation/insertion failures. */
+/** Tiny observable store for install and official-plugin feedback. */
 class SideChatNoticeStore {
   private current: SideChatNotice | null = null
   private serial = 0

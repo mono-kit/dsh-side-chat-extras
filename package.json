@@ -2,7 +2,7 @@
   "name": "@monozx/dsh-sidechat-enhancements",
   "version": "0.1.0",
   "type": "module",
-  "description": "Side chat enhancements: add a Side chat entry to the right-sidebar Start page, with Ask, automatic titles and official-plugin version checks.",
+  "description": "Side chat enhancements: automatic session titles after the first user message, plus official-plugin installation and version checks.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -42,7 +42,7 @@
     "check:types": "node scripts/gen-types.mjs --check"
   },
   "engines": {
-    "dsh": "^0.2.3-alpha.4"
+    "dsh": "^0.3.0-rc.2"
   },
   "publishConfig": {
     "access": "public"
@@ -57,7 +57,6 @@
   },
   "devDependencies": {
     "@deepseek-ai/dsh-client-ui-primitives": "0.2.3-alpha.4",
-    "@deepseek-ai/schemastery": "3.20.0-alpha.3",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.3",
     "lightningcss": "^1.33.0",

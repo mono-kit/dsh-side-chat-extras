@@ -69,7 +69,7 @@ export function officialVersionAtLeast(version: string, minimum: string = OFFICI
   return compared !== null && compared >= 0;
 }
 
-/** Availability lifecycle shown by the fallback guide card. */
+/** Availability lifecycle shown by the official-plugin status UI. */
 export type OfficialSideChatStatus = 'unknown' | 'missing' | 'available' | 'installing' | 'installed' | 'failed'
 
 /** One observable availability snapshot. */

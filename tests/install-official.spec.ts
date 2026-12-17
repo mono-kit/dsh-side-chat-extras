@@ -21,18 +21,18 @@ beforeEach(() => { officialSideChat.reset() })
 describe('official minimum version', () => {
   it('accepts the minimum and newer versions but rejects older or invalid versions', () => {
     expect(officialVersionAtLeast(OFFICIAL_MIN_VERSION)).toBe(true)
-    expect(officialVersionAtLeast('0.2.3-alpha.5')).toBe(true)
-    expect(officialVersionAtLeast('0.2.4-alpha.1')).toBe(true)
-    expect(officialVersionAtLeast('0.2.3')).toBe(true)
-    expect(officialVersionAtLeast('0.2.3-alpha.3')).toBe(false)
+    expect(officialVersionAtLeast('0.3.0-rc.3')).toBe(true)
+    expect(officialVersionAtLeast('0.3.0')).toBe(true)
+    expect(officialVersionAtLeast('0.3.1-alpha.1')).toBe(true)
+    expect(officialVersionAtLeast('0.3.0-rc.1')).toBe(false)
+    expect(officialVersionAtLeast('0.2.3')).toBe(false)
     expect(officialVersionAtLeast('not-a-version')).toBe(false)
   })
 
   it('orders prereleases, stable releases and build metadata by SemVer precedence', () => {
-    expect(officialVersionAtLeast('0.2.3-rc.1')).toBe(true)
     expect(officialVersionAtLeast(`${OFFICIAL_MIN_VERSION}+build.1`)).toBe(true)
-    expect(officialVersionAtLeast('0.2.2')).toBe(false)
-    expect(officialVersionAtLeast('0.2.3-rc.1', '0.2.3')).toBe(false)
+    expect(officialVersionAtLeast('0.3.0-rc.1', '0.3.0')).toBe(false)
+    expect(officialVersionAtLeast('0.3.0', '0.3.0-rc.2')).toBe(true)
   })
 })
 
@@ -62,7 +62,7 @@ describe('installOfficialSideChat', () => {
         ok: true as const,
         value: [{
           name: OFFICIAL_PACKAGE, installed: false, enabled: false,
-          installTarget: { spec: '@deepseek-ai/dsh-client-ui-sidechat@0.2.3-alpha.4', version: OFFICIAL_VERSION },
+          installTarget: { spec: `${OFFICIAL_PACKAGE}@${OFFICIAL_VERSION}`, version: OFFICIAL_VERSION },
         }],
       }),
       installBundle,
@@ -70,7 +70,7 @@ describe('installOfficialSideChat', () => {
     }
     await installOfficialSideChat(fakeClient(manager), t)
     expect(installBundle).toHaveBeenCalledWith(
-      '@deepseek-ai/dsh-client-ui-sidechat@0.2.3-alpha.4',
+      `${OFFICIAL_PACKAGE}@${OFFICIAL_VERSION}`,
       { expected: { name: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION }, enabled: true },
     )
     expect(officialSideChat.getSnapshot().status).toBe('installed')
@@ -110,7 +110,7 @@ describe('installOfficialSideChat', () => {
       listBundles: async () => ({
         ok: true as const,
         value: [{
-          name: OFFICIAL_PACKAGE, installed: true, enabled: true, version: '0.2.3-alpha.3',
+          name: OFFICIAL_PACKAGE, installed: true, enabled: true, version: '0.3.0-rc.1',
           installTarget: { spec: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION },
         }],
       }),

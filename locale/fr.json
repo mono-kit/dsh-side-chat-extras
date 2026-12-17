@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Améliorations des conversations latérales",
-    "description": "Ajoute une entrée de conversation latérale à la page de démarrage de la barre latérale droite, avec Ask, des titres automatiques et un panneau de version/état d’installation du plugin officiel."
+    "description": "Améliorations des conversations latérales : actualise automatiquement le titre de la session après le premier message de l’utilisateur et ajoute un panneau d’installation et de version du plugin officiel."
   }
 }
