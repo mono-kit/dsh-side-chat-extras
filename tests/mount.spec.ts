@@ -31,15 +31,4 @@ describe('mountSideChatEnhancements', () => {
     expect(slotOptions.map(slot => slot.name)).toEqual(['sidebar.right.tab.add.actions'])
     expect(slotOptions[0]).toMatchObject({ id: 'sidechat.closed-history', order: 10 })
   })
-
-  it('leaves the install guide and legacy contributions to their own features', () => {
-    const { ctx, slotOptions } = fakeClient()
-    mountSideChatEnhancements(ctx)
-    const names = slotOptions.map(slot => slot.name)
-    expect(names).not.toContain('plugins.bundle.config')
-    expect(names).not.toContain('shell.overlay')
-    expect(names).not.toContain('sidebar.right.tab.guide.entry')
-    expect(names).not.toContain('settings.general.group.interaction.item')
-    expect(names).not.toContain('conversation.chat.selection-actions')
-  })
 })
