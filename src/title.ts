@@ -16,15 +16,16 @@ export const SIDE_CHAT_TITLE_PREFIXES = [
 ] as const
 
 const SIDE_CHAT_TITLE_PREFIXES_PATTERN = SIDE_CHAT_TITLE_PREFIXES
+  .filter(prefix => prefix !== 'Side chat')
   .map(prefix => prefix.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'))
   .join('|')
 
 /**
  * Match an official localized default initial title: the bare label for the
- * first local side conversation, ` (n)` for the following ones, or the legacy
- * `Side chat N` form.
+ * first local side conversation or ` (n)` for the following ones. The legacy
+ * English label also has its old unparenthesized `Side chat N` form.
  */
 export const SIDE_CHAT_TITLE_PATTERN = new RegExp(
-  `^(?:${SIDE_CHAT_TITLE_PREFIXES_PATTERN})(?: \\(\\d+\\)| \\d+)?$`,
+  `^(?:(?:${SIDE_CHAT_TITLE_PREFIXES_PATTERN})(?: \\(\\d+\\))?|Side chat(?: \\(\\d+\\)| \\d+)?)$`,
   'u',
 )
