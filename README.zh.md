@@ -10,7 +10,7 @@ tab 与侧聊列表。
 
 - 首条用户消息后的会话自动命名；
 - 加宽右侧栏 tab 标签的最小宽度，让带编号的侧聊标题仍然可读；
-- 加号菜单：列出关闭且未归档的侧聊，底部固定 Start 页面入口；
+- 加号菜单：列出关闭且未归档的侧聊，按条件在底部提供 Start 页面入口；
 - 官方插件的安装与版本状态面板，以及一次性安装提示和反馈 toast。
 
 本插件是增强层而不是 fork：不修改官方插件，并要求官方插件在同一个 DSH profile 中已安装
@@ -63,6 +63,9 @@ toast 反馈。
   `remote.sidechat` 命名空间检测；官方插件缺失时，本插件仍会加载并显示安装引导。
 - DSH 加载本插件前，会用 `package.json` 的 `engines.dsh` 对照当前 DSH 版本；本插件
   切换到新的 DSH 发布线时要同步更新这个范围。
+- 加号菜单依赖 DSH 的右侧栏添加扩展点：菜单行使用
+  `sidebar.right.tab.add.actions`，自定义添加控件使用 dock kit 的 `renderAddTab` 钩子。
+  DSH 构建没有这些扩展点时，其余功能仍会加载，但加号菜单不可用。
 - 官方 sidechat 包不是本插件的 npm 依赖。运行时会通过
   `pluginManager.listBundles()` 读取它的实际版本：`version` 是已安装版本，
   `installTarget.version` 是当前 DSH 构建配对的版本。本插件允许的最低官方版本写在
@@ -96,7 +99,10 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
    打开侧聊。这些入口由官方插件提供。
 2. 侧聊的首条用户消息之后，本增强会请求 `sessionTitle` 刷新，让会话获得自动生成的
    标题。
-3. 在 **Plugins → Side chat enhancements** 页面查看官方插件是否已安装、已启用、已激活、
+3. 使用右侧栏的加号菜单：它列出关闭且未归档的侧聊，点击即可在当前格重新打开；
+   当前格没有 Start 页面时，Start 页面入口固定在菜单底部。没有关闭的侧聊时按原生路径
+   直接打开 Start 页面；已有 Start 页面且没有关闭的侧聊时，不显示加号。
+4. 在 **Plugins → Side chat enhancements** 页面查看官方插件是否已安装、已启用、已激活、
    是否与当前 DSH 配对的版本一致，也可以在这里安装它。
 
 ## 仓库结构
@@ -115,9 +121,9 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 │   ├── index.ts                    # Host 半边：首条用户消息后自动刷新标题
 │   ├── title.ts                    # 匹配官方本地化默认侧聊标题
 │   ├── types.ts                    # 插件标识与官方 Side chat 接口名/类型
-│   │   └── client/
+│   └── client/
 │       ├── index.ts                # Client apply：注册语言、跟踪可用性、安装提示
-│       ├── mount.ts                # 注册状态面板和反馈 toast
+│       ├── mount.ts                # 注册状态面板、反馈 toast 和加号菜单行
 │       ├── context.ts              # 生成的官方 Context 别名和 Disposer 类型
 │       ├── locales.ts              # Dictionary 类型和 8 种语言的客户端文案
 │       ├── sidechat/               # 加号菜单侧聊列表和右侧栏 tab 宽度样式
@@ -205,5 +211,5 @@ pnpm run check:types   # 重新生成到临时目录并与 types/ 比较
 ### 测试
 
 vitest 用例覆盖 Host 标题监听、Client mount/apply 装配、notice store、语言字典与
-Plugin Manager 元数据，以及官方插件的安装和版本逻辑。运行 `pnpm test`。`vitest.config.ts` 把浏览器 Primitives
+Plugin Manager 元数据、加号菜单 slot 注册，以及官方插件的安装和版本逻辑。运行 `pnpm test`。`vitest.config.ts` 把浏览器 Primitives
 模块指到本地 stub，测试可直接在 Node 中运行。

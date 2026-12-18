@@ -11,7 +11,7 @@ This bundle keeps only enhancements the official plugin does not provide:
 
 - automatic session naming after the first user message;
 - a wider minimum for right-sidebar tab chips so numbered side-conversation titles stay readable;
-- a plus menu listing closed, unarchived side conversations, with a fixed Start-page action at the bottom;
+- a plus menu listing closed, unarchived side conversations, with a conditional Start-page action at the bottom;
 - an installation and version panel for the official plugin, with a one-time install prompt and
   feedback toast.
 
@@ -75,6 +75,10 @@ progress and failures with the bundle's overlay toast.
 - DSH checks this bundle's `engines.dsh` field in `package.json` against the running DSH
   version before loading it. Update that range when the bundle moves to another DSH
   release.
+- The add-tab menu relies on DSH's sidebar add-tab extension points:
+  `sidebar.right.tab.add.actions` for the rows and the dock kit's `renderAddTab` hook
+  for the custom add control. On a DSH build without those extensions the rest of the
+  bundle still loads, but the plus menu is unavailable.
 - The official sidechat package is not an npm dependency of this bundle. Its installed
   version is read at runtime from `pluginManager.listBundles()` — `version` is the
   installed version and `installTarget.version` is the version paired with the current
@@ -113,7 +117,11 @@ this repository (`link:` install), so rebuild after changing `src/` — see
    points.
 2. After the side conversation's first user message, the enhancement asks
    `sessionTitle` to refresh so the conversation receives a generated title.
-3. Use the **Plugins → Side chat enhancements** page to see whether the official plugin is
+3. Use the right-sidebar add control: it lists closed, unarchived side conversations
+   and reopens one in that pane; the Start-page action is kept at the bottom only while
+   the pane has no Start tab. With no closed side chats it takes the normal path to the
+   Start page, and it is hidden once the pane has both a Start tab and no closed side chats.
+4. Use the **Plugins → Side chat enhancements** page to see whether the official plugin is
    installed, enabled, active and in sync with the currently paired version, or to install it.
 
 ## Repository structure
@@ -134,7 +142,7 @@ this repository (`link:` install), so rebuild after changing `src/` — see
 │   ├── types.ts                    # plugin identity plus official Side chat surface names/types
 │   └── client/
 │       ├── index.ts                # Client apply: locale registration, availability tracking, install prompt
-│       ├── mount.ts                # registers the status panel and feedback toast
+│       ├── mount.ts                # registers the status panel, feedback toast and add-tab menu rows
 │       ├── context.ts              # generated official Context alias and Disposer type
 │       ├── locales.ts              # Dictionary type and all eight client dictionaries
 │       ├── sidechat/               # add-tab menu rows and right-sidebar tab width stylesheet
@@ -228,6 +236,6 @@ dependency ranges).
 ### Tests
 
 The vitest suite covers the Host title listener, client mount/apply wiring, the notice
-store, locale dictionaries and Plugin Manager metadata, and the official-plugin install
-and version logic. Use `pnpm test`. The browser Primitives module is aliased to a local
+store, locale dictionaries and Plugin Manager metadata, the add-tab menu slot registration,
+and the official-plugin install and version logic. Use `pnpm test`. The browser Primitives module is aliased to a local
 stub in `vitest.config.ts` so the tests run in Node.
