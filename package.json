@@ -1,12 +1,17 @@
 {
   "name": "@monozx/dsh-sidechat-enhancements",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Side chat enhancements: automatic session titles after the first user message, a closed-sidechat add-tab menu, and official-plugin installation and version checks.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mono-kit/dsh-sidechat-enhancements.git"
+  },
+  "author": {
+    "name": "mono",
+    "email": "monoasefect@gmail.com",
+    "url": "https://github.com/mono-kit"
   },
   "keywords": [
     "dsh-plugin",
@@ -31,6 +36,7 @@
     "LICENSE",
     "README.md",
     "README.zh.md",
+    "docs/screenshots",
     "official-sidechat.version.json"
   ],
   "scripts": {
