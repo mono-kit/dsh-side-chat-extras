@@ -58,7 +58,7 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
 
   const refresh = useCallback(async (): Promise<{ ok: boolean; status?: OfficialSideChatStatus; error?: string }> => {
     try {
-      const next = await inspectOfficialSideChat(ctx);
+      const next = await inspectOfficialSideChat(ctx, t);
       setStatus(next);
       setError(null);
       if (!next.manager) return { ok: false, error: t('officialManagerUnavailable') };

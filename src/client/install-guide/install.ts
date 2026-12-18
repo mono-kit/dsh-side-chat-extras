@@ -1,5 +1,6 @@
 /** Explicit user-consented installation/activation of the official side-chat plugin. */
 import type { ClientContext } from '../context.ts';
+import { en } from '../locales.ts';
 import type { BundleInfo, ChangeResult, TypertRemoteNamespaceMap } from '../../../types';
 import { sideChatNotices } from './notices.ts';
 import {
@@ -42,19 +43,19 @@ export function officialSideChatReady(status: OfficialSideChatStatus): boolean {
 }
 
 /** Render the human-readable part of a plugin-manager or Remote failure. */
-function managementErrorText(error: {
+function managementErrorText(t: (key: string) => string, error: {
   readonly code?: string
   readonly message?: string
   readonly diagnostic?: string
 }): string {
-  return error.diagnostic?.trim() || error.message?.trim() || error.code || 'plugin-manager request failed'
+  return error.diagnostic?.trim() || error.message?.trim() || error.code || t('officialManagerRequestFailed')
 }
 
 /** Throw when a change was accepted as a request but failed to apply. */
-function assertApplied(change: ChangeResult, fallback: string): boolean {
+function assertApplied(change: ChangeResult, fallback: string, t: (key: string) => string): boolean {
   const { application } = change
   if (application === 'failed' || application === 'overridden' || application === 'cancelled') {
-    throw new Error(change.error === undefined ? fallback : managementErrorText(change.error))
+    throw new Error(change.error === undefined ? fallback : managementErrorText(t, change.error))
   }
   return application === 'restart-required'
 }
@@ -70,9 +71,13 @@ function installSpecOf(bundle: BundleInfo | undefined, version: string): string 
 /**
  * Read the official bundle's install/enable/version state without changing it.
  * @param ctx - Client context carrying the plugin-manager Remote.
+ * @param t - bundle translator for the fallback error text.
  * @returns the current status, including a missing-manager or list error.
  */
-export async function inspectOfficialSideChat(ctx: ClientContext): Promise<OfficialSideChatStatus> {
+export async function inspectOfficialSideChat(
+  ctx: ClientContext,
+  t: (key: string) => string = (key) => en[key],
+): Promise<OfficialSideChatStatus> {
   const read = ctx.get.bind(ctx) as (name: string) => unknown;
   const active = read('remote.sidechat') !== undefined;
   const manager = read('remote.pluginManager') as PluginManagerRemote | undefined;
@@ -82,7 +87,7 @@ export async function inspectOfficialSideChat(ctx: ClientContext): Promise<Offic
   try {
     const listed = await manager.listBundles({ names: [OFFICIAL_PACKAGE] });
     if (!listed.ok) {
-      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false, error: managementErrorText(listed.error) };
+      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false, error: managementErrorText(t, listed.error) };
     }
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE);
     const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION;
@@ -134,7 +139,7 @@ export async function installOfficialSideChat(
   officialSideChat.beginInstall()
   try {
     const listed = await manager.listBundles({ names: [OFFICIAL_PACKAGE] })
-    if (!listed.ok) throw new Error(managementErrorText(listed.error))
+    if (!listed.ok) throw new Error(managementErrorText(t, listed.error))
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE)
     const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION
     if (!officialVersionAtLeast(expected)) {
@@ -153,15 +158,15 @@ export async function installOfficialSideChat(
         expected: { name: OFFICIAL_PACKAGE, version: expected },
         enabled: true,
       })
-      if (!result.ok) throw new Error(managementErrorText(result.error))
-      restart = assertApplied(result.value, t('installFailed'))
+      if (!result.ok) throw new Error(managementErrorText(t, result.error))
+      restart = assertApplied(result.value, t('installFailed'), t)
       message = restart ? t('installRestart') : t('installSuccess')
     } else {
       // Installed and in sync: distinguish disabled from an enabled bundle
       // whose Remote failed to activate.
       const enabled = await manager.setBundleEnabled(OFFICIAL_PACKAGE, true)
-      if (!enabled.ok) throw new Error(managementErrorText(enabled.error))
-      restart = assertApplied(enabled.value, t('installFailed'))
+      if (!enabled.ok) throw new Error(managementErrorText(t, enabled.error))
+      restart = assertApplied(enabled.value, t('installFailed'), t)
       message = bundle.enabled
         ? t('installAlreadyEnabled')
         : restart ? t('installRestart') : t('installSuccess')

@@ -238,4 +238,11 @@ describe('inspectOfficialSideChat failure reporting', () => {
     const status = await inspectOfficialSideChat(ctx)
     expect(status).toMatchObject({ manager: true, active: true, error: 'catalog unavailable' })
   })
+
+  it('uses translated fallback copy when a plugin-manager error has no detail', async () => {
+    const status = await inspectOfficialSideChat(fakeClient({
+      listBundles: async () => ({ ok: false as const, error: {} }),
+    }), key => `<${key}>`)
+    expect(status.error).toBe('<officialManagerRequestFailed>')
+  })
 })

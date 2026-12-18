@@ -150,7 +150,7 @@ export function startInstallGuideFeature(ctx: ClientContext, t: (key: string) =>
   const detectOfficialIssue = async (): Promise<void> => {
     const ticket = ++detection;
     try {
-      const status = await inspectOfficialSideChat(ctx);
+      const status = await inspectOfficialSideChat(ctx, t);
       if (disposed || ticket !== detection) return;
       const issue = officialSideChatIssue(status);
       officialSideChatHealth.set(issue);

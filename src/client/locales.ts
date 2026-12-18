@@ -31,6 +31,7 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly officialActionRefresh: string
   readonly officialChecking: string
   readonly officialManagerUnavailable: string
+  readonly officialManagerRequestFailed: string
   readonly officialMinimumVersion: string
   readonly officialStatusBelowMinimum: string
   readonly officialStatusTargetBelowMinimum: string
@@ -49,6 +50,12 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly installGuideOpenPlugins: string
   readonly installGuideDone: string
   readonly installGuideClose: string
+  readonly installGuideEntryTitle: string
+  readonly installGuideEntryDescription: string
+  readonly installGuideEntryAction: string
+  readonly installGuideReadyTitle: string
+  readonly installGuideReadyDescription: string
+  readonly installGuideManualToggle: string
   readonly renameSideChat: string
   readonly renameSideChatField: string
   readonly saveSideChatRename: string
@@ -91,6 +98,7 @@ export const zh: Dictionary = {
   officialActionRefresh: '重新检测',
   officialChecking: '正在检测…',
   officialManagerUnavailable: 'Plugin Manager 当前不可用',
+  officialManagerRequestFailed: 'Plugin Manager 请求失败',
   officialMinimumVersion: '最低支持版本',
   officialStatusBelowMinimum: '已安装版本低于最低要求',
   officialStatusTargetBelowMinimum: '目标版本低于最低要求，已禁止安装',
@@ -130,7 +138,7 @@ export const zh: Dictionary = {
   installGuideActivateTitle: '激活官方 Side chat 插件',
 }
 
-/** English copy; every other built-in locale falls back to it for now. */
+/** English copy. */
 export const en: Dictionary = {
   installHint: 'The official Side chat plugin is required',
   installAction: 'Open installation guide',
@@ -158,6 +166,7 @@ export const en: Dictionary = {
   officialActionRefresh: 'Check again',
   officialChecking: 'Checking…',
   officialManagerUnavailable: 'Plugin Manager is unavailable',
+  officialManagerRequestFailed: 'Plugin Manager request failed',
   officialMinimumVersion: 'Minimum supported version',
   officialStatusBelowMinimum: 'Installed version is below the minimum',
   officialStatusTargetBelowMinimum: 'Target version is below the minimum; installation blocked',
@@ -225,6 +234,7 @@ export const ja: Dictionary = {
   officialActionRefresh: '再確認',
   officialChecking: '確認中…',
   officialManagerUnavailable: 'Plugin Manager が利用できません',
+  officialManagerRequestFailed: 'Plugin Manager のリクエストに失敗しました',
   officialMinimumVersion: '最低サポートバージョン',
   officialStatusBelowMinimum: 'インストール済みバージョンが最低要件を下回っています',
   officialStatusTargetBelowMinimum: 'ターゲットバージョンが最低要件を下回っているため、インストールできません',
@@ -292,6 +302,7 @@ export const es: Dictionary = {
   officialActionRefresh: 'Comprobar de nuevo',
   officialChecking: 'Comprobando…',
   officialManagerUnavailable: 'Plugin Manager no está disponible',
+  officialManagerRequestFailed: 'La solicitud a Plugin Manager falló',
   officialMinimumVersion: 'Versión mínima admitida',
   officialStatusBelowMinimum: 'La versión instalada es inferior al mínimo',
   officialStatusTargetBelowMinimum: 'La versión de destino es inferior al mínimo; instalación bloqueada',
@@ -359,6 +370,7 @@ export const fr: Dictionary = {
   officialActionRefresh: 'Vérifier à nouveau',
   officialChecking: 'Vérification…',
   officialManagerUnavailable: 'Plugin Manager est indisponible',
+  officialManagerRequestFailed: 'La requête à Plugin Manager a échoué',
   officialMinimumVersion: 'Version minimale prise en charge',
   officialStatusBelowMinimum: 'La version installée est inférieure au minimum',
   officialStatusTargetBelowMinimum: 'La version cible est inférieure au minimum ; installation bloquée',
@@ -426,6 +438,7 @@ export const de: Dictionary = {
   officialActionRefresh: 'Erneut prüfen',
   officialChecking: 'Wird geprüft…',
   officialManagerUnavailable: 'Plugin Manager ist nicht verfügbar',
+  officialManagerRequestFailed: 'Plugin-Manager-Anfrage fehlgeschlagen',
   officialMinimumVersion: 'Mindestversion',
   officialStatusBelowMinimum: 'Die installierte Version liegt unter der Mindestversion',
   officialStatusTargetBelowMinimum: 'Die Zielversion liegt unter der Mindestversion; Installation blockiert',
@@ -493,6 +506,7 @@ export const ru: Dictionary = {
   officialActionRefresh: 'Проверить снова',
   officialChecking: 'Проверка…',
   officialManagerUnavailable: 'Plugin Manager недоступен',
+  officialManagerRequestFailed: 'Запрос к Plugin Manager завершился ошибкой',
   officialMinimumVersion: 'Минимальная поддерживаемая версия',
   officialStatusBelowMinimum: 'Установленная версия ниже минимальной',
   officialStatusTargetBelowMinimum: 'Целевая версия ниже минимальной; установка заблокирована',
@@ -560,6 +574,7 @@ export const pt: Dictionary = {
   officialActionRefresh: 'Verificar novamente',
   officialChecking: 'Verificando…',
   officialManagerUnavailable: 'Plugin Manager indisponível',
+  officialManagerRequestFailed: 'A solicitação ao Plugin Manager falhou',
   officialMinimumVersion: 'Versão mínima suportada',
   officialStatusBelowMinimum: 'A versão instalada está abaixo do mínimo',
   officialStatusTargetBelowMinimum: 'A versão de destino está abaixo do mínimo; instalação bloqueada',

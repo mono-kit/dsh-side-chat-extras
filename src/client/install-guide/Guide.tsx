@@ -60,7 +60,7 @@ export function OfficialSideChatGuide({ ctx, t }: OfficialSideChatGuideProps): R
 
   const refresh = useCallback(async (): Promise<boolean> => {
     try {
-      const next = await inspectOfficialSideChat(ctx);
+      const next = await inspectOfficialSideChat(ctx, t);
       setStatus(next);
       setError(null);
       return next.manager && next.error === undefined;
@@ -68,7 +68,7 @@ export function OfficialSideChatGuide({ ctx, t }: OfficialSideChatGuideProps): R
       setError(cause instanceof Error ? cause.message : String(cause));
       return false;
     }
-  }, [ctx]);
+  }, [ctx, t]);
 
   useEffect(() => {
     if (!open) return;

@@ -27,6 +27,16 @@ describe('locale dictionaries', () => {
     }
   })
 
+  it('does not reuse English copy for a non-English locale', () => {
+    // "Status" is the normal spelling in German and Portuguese.
+    const universal = new Set(['officialStatus'])
+    for (const locale of LOCALES) {
+      if (locale === 'en') continue
+      const identical = Object.keys(en).filter(key => dictionaries[locale][key] === en[key])
+      expect(identical.filter(key => !universal.has(key)), locale).toEqual([])
+    }
+  })
+
   it('ships Plugin Manager metadata for every built-in locale', () => {
     const directory = new URL('../locale/', import.meta.url)
     expect(readdirSync(directory).sort()).toEqual(LOCALES.map(id => `${id}.json`).sort())
