@@ -7,16 +7,22 @@ Side chat enhancements is a companion bundle for the official experimental Side 
 including their Start-page and text-selection entries, shortcut, `/side` command, forking,
 right-sidebar tab and conversation list.
 
-This bundle keeps only enhancements the official plugin does not provide:
+This bundle adds:
 
-- automatic session naming after the first user message;
+- a one-time request to refresh the official default title after a side conversation's first
+  user message, so the normal title provider can name it;
 - a wider minimum for right-sidebar tab chips so numbered side-conversation titles stay readable;
-- a plus menu listing closed, unarchived side conversations, with a conditional Start-page action at the bottom;
+- a plus control that becomes a menu when the current main conversation has closed, unarchived
+  side conversations: the menu lists those conversations and reopens one in that pane. The
+  Start-page action stays at the bottom only while the pane has no Start tab; with no closed
+  conversations the add control keeps its native direct way to the Start page, and it is hidden
+  when the pane has both a Start tab and nothing to list;
 - an installation and version panel for the official plugin, with a one-time install prompt and
   feedback toast.
 
-It is an enhancement layer, not a fork: it does not modify the official plugin and requires that
-plugin to be installed and enabled in the same DSH profile.
+It is an enhancement layer, not a fork: it does not replace the official plugin, which must be
+installed and enabled in the same DSH profile. The add-tab menu additionally needs the DSH
+sidebar extension points listed under [Requirements and compatibility](#requirements-and-compatibility).
 
 ## Features
 
