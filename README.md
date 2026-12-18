@@ -17,8 +17,8 @@ This bundle adds:
   Start-page action stays at the bottom only while the pane has no Start tab; with no closed
   conversations the add control keeps its native direct way to the Start page, and it is hidden
   when the pane has both a Start tab and nothing to list;
-- an installation and version panel for the official plugin, with a one-time install prompt and
-  feedback toast.
+- an installation guide and version panel for the official plugin, with a one-time install prompt
+  and feedback toast.
 
 It is an enhancement layer, not a fork: it does not replace the official plugin, which must be
 installed and enabled in the same DSH profile. The add-tab menu additionally needs the DSH
@@ -34,9 +34,25 @@ has a user source, which otherwise pins it and prevents the normal title provide
 conversation. After the first user message in a side conversation, the Host asks
 `sessionTitle` to refresh once, then stops watching that Session.
 
+A side-chat fork inherits the main conversation's user messages in its seeded log. The Host
+therefore limits the registered title provider's input during that refresh to messages from
+`session.inheritedEventCount` onward, so the title is based on the side chat's own first message,
+not the main conversation. If the registered provider is an all-prompts provider, the successful
+title is then pinned so later messages cannot re-title it from the inherited history.
+
 The Host recognizes the official plugin's localized default labels and their numbered forms,
 plus the legacy `Side chat` / `Side chat N` labels. Edited and provider-generated titles are left
 alone.
+
+### Sidechat shortcut on Web macOS
+
+Chrome consumes the official Side conversation default `Option+Command+S` before the page
+receives it. On Web macOS this bundle therefore uses DSH's public `shortcuts.edit` API at
+runtime to change the official `sidechat.new` binding to `Command+Shift+;`. The change is
+written to DSH's shortcut preferences, so the settings row and the guide-card keycaps show
+the new combination. The migration only runs while the command still has its unmodified
+default binding; a user-selected shortcut or a user override of the default is left alone.
+DSH Web does not allow the single-modifier form `Command+;`, so that combination is not used.
 
 ### Right-sidebar tab width
 
@@ -111,10 +127,15 @@ the install command is typically:
 dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 ```
 
-If the official plugin is not installed yet, use the install action in the one-time top
-notice, the Plugins-page status panel, or **Plugins** itself. The bundle is served from
-this repository (`link:` install), so rebuild after changing `src/` — see
-[Development](#development).
+After startup and after plugin-manager changes the bundle inspects the official plugin, not
+just whether `remote.sidechat` exists. It prompts once per browser session for each detected
+problem: not installed, installed but disabled, a version mismatch, or enabled but not active.
+The one-time top notice opens an installation guide whose heading and primary action follow
+that state — install, enable, update to the paired version, or activate. It also links to the
+official package in **Plugins** and falls back to manual instructions when automatic
+installation is unavailable. The guide can be reopened at any time from the Plugins-page status
+panel or from the **Side chat setup guide** card on the right-sidebar Start page. The bundle is served from this repository (`link:` install), so rebuild after
+changing `src/` — see [Development](#development).
 
 ## Usage
 
@@ -127,8 +148,10 @@ this repository (`link:` install), so rebuild after changing `src/` — see
    and reopens one in that pane; the Start-page action is kept at the bottom only while
    the pane has no Start tab. With no closed side chats it takes the normal path to the
    Start page, and it is hidden once the pane has both a Start tab and no closed side chats.
-4. Use the **Plugins → Side chat enhancements** page to see whether the official plugin is
-   installed, enabled, active and in sync with the currently paired version, or to install it.
+4. If the official plugin is missing, disabled, or out of date, use the state-specific
+   one-time notice or the **Plugins → Side chat enhancements** page to open the installation
+   guide; that page also shows whether the plugin is installed, enabled, active and in sync
+   with the currently paired version.
 
 ## Repository structure
 
@@ -147,13 +170,21 @@ this repository (`link:` install), so rebuild after changing `src/` — see
 │   ├── title.ts                    # matches official localized default side-chat titles
 │   ├── types.ts                    # plugin identity plus official Side chat surface names/types
 │   └── client/
-│       ├── index.ts                # Client apply: locale registration, availability tracking, install prompt
-│       ├── mount.ts                # registers the status panel, feedback toast and add-tab menu rows
+│       ├── index.ts                # Client apply: locale registration and feature mounting
+│       ├── mount.ts                # registers the add-tab menu rows and tab-width stylesheet
 │       ├── context.ts              # generated official Context alias and Disposer type
 │       ├── locales.ts              # Dictionary type and all eight client dictionaries
-│       ├── sidechat/               # add-tab menu rows and right-sidebar tab width stylesheet
-│       ├── official/               # official plugin availability/status, install logic and panel
-│       └── feedback/               # shared notice store and toast component
+│       ├── install-guide/          # self-contained install guide feature (see below)
+│       │   ├── index.ts            # only public entry: registers the feature and starts health checks
+│       │   ├── health.ts           # missing / disabled / outdated / pending classification
+│       │   ├── install.ts          # inspect and install through the plugin-manager Remote
+│       │   ├── state.ts            # official-plugin availability and version helpers
+│       │   ├── Guide.tsx           # installation dialog
+│       │   ├── GuideEntry.tsx      # conditional Start-page guide callout
+│       │   ├── Panel.tsx           # Plugins-page status/install panel
+│       │   ├── Toast.tsx           # install feedback toast
+│       │   └── notices.ts          # notice store used by that toast
+│       └── sidechat/               # add-tab menu rows and right-sidebar tab width stylesheet
 ├── tests/                          # vitest specs and the browser primitives stub
 ├── scripts/
 │   ├── gen-types.mjs               # generates types/ from types.config.json
@@ -174,6 +205,16 @@ The Host row is `@monozx/dsh-sidechat-enhancements`; the Client bundle is served
 `@deepseek-ai/dsh-client-ui-primitives/client` resolve from the browser module table,
 while the rest of the client code — including CSS Modules — is bundled. The Host half is
 a normal ESM module.
+
+### Install-guide feature boundary
+
+The complete official-plugin installation guide is isolated in `src/client/install-guide/`.
+`index.ts` exports a single entry point, `startInstallGuideFeature(ctx, t)`, which owns the
+health detection (missing / disabled / version mismatch / pending), the one-time notice, the
+dialog, the conditional Start-page callout, the Plugins-page panel and their timers. The rest
+of the Client entry only registers that feature and calls it; the guide does not import the
+automatic-title or add-menu code. Its state classes and status presentation live with the
+feature so changes to other enhancements cannot alter the guide's mounting or visibility.
 
 ## Development
 
@@ -241,7 +282,7 @@ dependency ranges).
 
 ### Tests
 
-The vitest suite covers the Host title listener, client mount/apply wiring, the notice
+The vitest suite covers the Host title listener and its fork-boundary input filter, client mount/apply wiring, the notice
 store, locale dictionaries and Plugin Manager metadata, the add-tab menu slot registration,
-and the official-plugin install and version logic. Use `pnpm test`. The browser Primitives module is aliased to a local
+the official-plugin install and version logic, and the sidechat shortcut migration. Use `pnpm test`. The browser Primitives module is aliased to a local
 stub in `vitest.config.ts` so the tests run in Node.
