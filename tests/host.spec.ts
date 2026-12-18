@@ -64,19 +64,6 @@ describe('side chat auto title host half', () => {
     expect(renamed.refresh).not.toHaveBeenCalled()
   })
 
-  it('refreshes when the client rename lands after the first user message', () => {
-    const host = fakeHost(undefined)
-    apply(host.ctx)
-    const session = { id: 'child', header: { origin: 'side' } }
-    host.emit(session, 'user/message')
-    expect(host.refresh).not.toHaveBeenCalled()
-    host.setTitle({ title: 'Side conversation (1)', source: { kind: 'user' } })
-    host.emit(session, 'session/title')
-    expect(host.refresh).toHaveBeenCalledExactlyOnceWith(session)
-    host.emit(session, 'user/message')
-    expect(host.refresh).toHaveBeenCalledOnce()
-  })
-
   it('waits for the first user message when the default title already exists', () => {
     const host = fakeHost({ title: 'Side conversation', source: { kind: 'user' } })
     apply(host.ctx)

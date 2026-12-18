@@ -10,6 +10,7 @@ tab 与侧聊列表。
 
 - 首条用户消息后的会话自动命名；
 - 加宽右侧栏 tab 标签的最小宽度，让带编号的侧聊标题仍然可读；
+- 加号菜单：列出关闭且未归档的侧聊，底部固定 Start 页面入口；
 - 官方插件的安装与版本状态面板，以及一次性安装提示和反馈 toast。
 
 本插件是增强层而不是 fork：不修改官方插件，并要求官方插件在同一个 DSH profile 中已安装
@@ -32,6 +33,13 @@ tab 与侧聊列表。
 右侧栏 tab 标签的最小宽度为 136px，让更长的侧聊标题和两位数编号能显示在图标和关闭按钮
 旁边。
 
+### 加号菜单里的已关闭侧聊
+
+右侧栏的加号弹窗列出当前主会话下关闭且未归档的侧聊，每项沿用对应 tab 标题的对话图标和运行/等待
+状态点；点击即可在该格重新打开。当前格没有 Start 页面时，原来的 Start 页面入口固定在菜单底部；
+已有 Start 页面时不再显示这个选项。若当前格已有 Start 页面且没有关闭的未归档侧聊，加号本身也
+不显示。既没有关闭的侧聊、也没有 Start 页面时，加号保持原生行为，直接打开 Start 页面。
+
 ### 官方插件安装与版本面板
 
 **Plugins** 中的 Side chat enhancements bundle 页面包含 **官方 Side chat 插件** 面板：
@@ -41,8 +49,8 @@ tab 与侧聊列表。
   最低要求、catalog 目标版本低于最低要求；
 - 提供对应操作——安装对应版本、启用、更新到对应版本、重新激活——以及带成功/失败
   反馈的 **重新检测** 按钮；
-- 通过 plugin-manager Remote 的 `listBundles` 读取安装状态，监听
-  `plugin-manager/changed` 事件，并以每 5 秒轮询作为兜底。
+- 通过 plugin-manager Remote 的 `listBundles`（只查询官方包）读取安装状态，在
+  `plugin-manager/changed` 后以及 `connection/reset` 后刷新；不再定时轮询。
 
 官方插件缺失时，每个浏览器会话首次遇到该情况会在顶部显示一次带安装操作的提示；
 Plugins 页面的状态面板也仍然可用。安装流程的进行中状态和失败信息通过本插件的 overlay
@@ -112,7 +120,7 @@ dsh plugin --profile web add /Users/mono/code/dsh-side-chat
 │       ├── mount.ts                # 注册状态面板和反馈 toast
 │       ├── context.ts              # 生成的官方 Context 别名和 Disposer 类型
 │       ├── locales.ts              # Dictionary 类型和 8 种语言的客户端文案
-│       ├── sidechat/               # 右侧栏 tab 宽度样式
+│       ├── sidechat/               # 加号菜单侧聊列表和右侧栏 tab 宽度样式
 │       ├── official/               # 官方插件可用性/版本状态、安装逻辑与面板
 │       └── feedback/               # 共用 notice store 和 Toast
 ├── tests/                          # vitest 测试和浏览器 primitives stub

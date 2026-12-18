@@ -1,38 +1,13 @@
 /** Explicit user-consented installation/activation of the official side-chat plugin. */
 import type { ClientContext } from '../context.ts';
+import type { BundleInfo, ChangeResult, TypertRemoteNamespaceMap } from '../../../types';
 import { sideChatNotices } from '../feedback/notices.ts';
 import {
   OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
 } from './state.ts';
 
-/** Minimal Host plugin-manager surface used by the fallback card. */
-interface PluginManagerRemote {
-  listBundles(): Promise<Envelope<readonly BundleInfo[]>>
-  setBundleEnabled(name: string, enabled: boolean): Promise<Envelope<ChangeOutcome>>
-  installBundle(spec: string, options: {
-    readonly expected: { readonly name: string; readonly version: string }
-    readonly enabled: boolean
-  }): Promise<Envelope<ChangeOutcome>>
-}
-
-/** Outcome fields this action reads from every change request. */
-interface ChangeOutcome {
-  readonly application?: 'applied' | 'restart-required' | 'overridden' | 'failed' | 'cancelled'
-  readonly changed?: boolean
-  readonly error?: { readonly message?: string }
-}
-
-/** Remote result envelope. */
-type Envelope<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: { readonly message: string } }
-
-/** The fields of one plugin-manager bundle row this action reads. */
-interface BundleInfo {
-  readonly name: string
-  readonly installed: boolean
-  readonly enabled: boolean
-  readonly version?: string
-  readonly installTarget?: { readonly spec: string; readonly version: string }
-}
+/** Official generated Host plugin-manager Remote used by the fallback card. */
+type PluginManagerRemote = TypertRemoteNamespaceMap['pluginManager'];
 
 /** The installation facts the bundle page renders for the official plugin. */
 export interface OfficialSideChatStatus {
@@ -55,11 +30,20 @@ export interface OfficialSideChatStatus {
 /** Wait this long for the official client Remote after a successful change. */
 const ACTIVATION_WAIT_MS = 4500
 
+/** Render the human-readable part of a plugin-manager or Remote failure. */
+function managementErrorText(error: {
+  readonly code?: string
+  readonly message?: string
+  readonly diagnostic?: string
+}): string {
+  return error.diagnostic?.trim() || error.message?.trim() || error.code || 'plugin-manager request failed'
+}
+
 /** Throw when a change was accepted as a request but failed to apply. */
-function assertApplied(change: ChangeOutcome, fallback: string): boolean {
+function assertApplied(change: ChangeResult, fallback: string): boolean {
   const { application } = change
   if (application === 'failed' || application === 'overridden' || application === 'cancelled') {
-    throw new Error(change.error?.message ?? fallback)
+    throw new Error(change.error === undefined ? fallback : managementErrorText(change.error))
   }
   return application === 'restart-required'
 }
@@ -85,9 +69,9 @@ export async function inspectOfficialSideChat(ctx: ClientContext): Promise<Offic
     return { manager: false, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false };
   }
   try {
-    const listed = await manager.listBundles();
+    const listed = await manager.listBundles({ names: [OFFICIAL_PACKAGE] });
     if (!listed.ok) {
-      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false, error: listed.error.message };
+      return { manager: true, installed: false, enabled: false, active, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: false, error: managementErrorText(listed.error) };
     }
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE);
     const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION;
@@ -138,8 +122,8 @@ export async function installOfficialSideChat(
   sideChatNotices.dismiss()
   officialSideChat.beginInstall()
   try {
-    const listed = await manager.listBundles()
-    if (!listed.ok) throw new Error(listed.error.message)
+    const listed = await manager.listBundles({ names: [OFFICIAL_PACKAGE] })
+    if (!listed.ok) throw new Error(managementErrorText(listed.error))
     const bundle = listed.value.find(entry => entry.name === OFFICIAL_PACKAGE)
     const expected = bundle?.installTarget?.version ?? OFFICIAL_VERSION
     if (!officialVersionAtLeast(expected)) {
@@ -158,14 +142,14 @@ export async function installOfficialSideChat(
         expected: { name: OFFICIAL_PACKAGE, version: expected },
         enabled: true,
       })
-      if (!result.ok) throw new Error(result.error.message)
+      if (!result.ok) throw new Error(managementErrorText(result.error))
       restart = assertApplied(result.value, t('installFailed'))
       message = restart ? t('installRestart') : t('installSuccess')
     } else {
       // Installed and in sync: distinguish disabled from an enabled bundle
       // whose Remote failed to activate.
       const enabled = await manager.setBundleEnabled(OFFICIAL_PACKAGE, true)
-      if (!enabled.ok) throw new Error(enabled.error.message)
+      if (!enabled.ok) throw new Error(managementErrorText(enabled.error))
       restart = assertApplied(enabled.value, t('installFailed'))
       message = bundle.enabled
         ? t('installAlreadyEnabled')

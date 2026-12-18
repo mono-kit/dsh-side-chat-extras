@@ -1,0 +1,9 @@
+/* A block-level, sized anchor lets Tooltip's onlyWhenClipped measure the
+   truncation; the parent menu item label supplies the row's ellipsis. */
+.label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

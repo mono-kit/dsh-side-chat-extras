@@ -1,8 +1,8 @@
 {
   "name": "@monozx/dsh-sidechat-enhancements",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Side chat enhancements: automatic session titles after the first user message, plus official-plugin installation and version checks.",
+  "description": "Side chat enhancements: automatic session titles after the first user message, a closed-sidechat add-tab menu, and official-plugin installation and version checks.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -56,7 +56,7 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.2",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.3",
     "lightningcss": "^1.33.0",

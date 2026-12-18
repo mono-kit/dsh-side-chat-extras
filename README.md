@@ -11,6 +11,7 @@ This bundle keeps only enhancements the official plugin does not provide:
 
 - automatic session naming after the first user message;
 - a wider minimum for right-sidebar tab chips so numbered side-conversation titles stay readable;
+- a plus menu listing closed, unarchived side conversations, with a fixed Start-page action at the bottom;
 - an installation and version panel for the official plugin, with a one-time install prompt and
   feedback toast.
 
@@ -36,6 +37,16 @@ alone.
 Right-sidebar tab chips have a 136px minimum width so longer side-conversation titles and
 two-digit numbers remain readable beside the tab icon and close control.
 
+### Closed side chats in the add-tab menu
+
+The right-sidebar add control lists the current main conversation's closed, unarchived side
+conversations, each with the same conversation glyph and warning/running status mark as its tab
+title; selecting one reopens it in that pane. While the pane has no Start tab, the original Start
+page action stays pinned at the bottom of the menu. If the pane already has a Start tab, that
+action is omitted; the add control itself is hidden when the pane has a Start tab and there are no
+closed unarchived side chats to show. With no closed sidechats and no Start tab, the add control
+keeps its native behavior and opens the Start page directly.
+
 ### Official plugin installation and version panel
 
 The Side chat enhancements bundle page in **Plugins** includes an **Official Side chat plugin**
@@ -47,8 +58,9 @@ panel:
   for activation, running, installed below the minimum, and a catalog target below the minimum;
 - offers the matching action — install paired version, enable, update to the paired version or
   reactivate — and a **Check again** button with success/failure feedback;
-- reads the installed state through the plugin-manager Remote (`listBundles`) and listens for
-  `plugin-manager/changed`; it also polls every five seconds as a fallback.
+- reads the installed state through the plugin-manager Remote (`listBundles`, filtered to the
+  official package) and refreshes on `plugin-manager/changed` and after a `connection/reset`;
+  it does not poll.
 
 If the official plugin is missing, a one-time top notice per browser session offers the install
 action; the Plugins-page status panel remains available as well. The install flows report their
@@ -125,7 +137,7 @@ this repository (`link:` install), so rebuild after changing `src/` — see
 │       ├── mount.ts                # registers the status panel and feedback toast
 │       ├── context.ts              # generated official Context alias and Disposer type
 │       ├── locales.ts              # Dictionary type and all eight client dictionaries
-│       ├── sidechat/               # right-sidebar tab width stylesheet
+│       ├── sidechat/               # add-tab menu rows and right-sidebar tab width stylesheet
 │       ├── official/               # official plugin availability/status, install logic and panel
 │       └── feedback/               # shared notice store and toast component
 ├── tests/                          # vitest specs and the browser primitives stub

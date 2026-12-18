@@ -12,6 +12,7 @@ export const inject = [
   'remote',
   'slots',
   'locale',
+  'sidebarRight',
 ];
 
 /** Session marker so the proactive install banner appears at most once. */
@@ -66,17 +67,12 @@ export async function apply(ctx: ClientContext): Promise<Disposer> {
     setTimeout(syncAvailability, 1500);
   };
   syncAvailability();
-  // The sanctioned cross-plugin signal: the same forwarded Host event the
-  // Plugin Manager UI refreshes from. A remote event is not guaranteed in a
-  // profile without the plugin-manager client, so a slow poll stays as a
-  // fallback for that composition.
+  // The same forwarded Host event the official plugin manager refreshes from,
+  // plus a reconnect refresh for changes missed while disconnected.
   ctx.effect(() => {
-    try {
-      return ctx.remote.$on('plugin-manager/changed', syncAvailabilitySoon);
-    } catch (error) {
-      ctx.logger?.warn(`side-chat: plugin-manager event subscription failed (${String(error)})`);
-      return () => {};
-    }
+    const offChanged = ctx.remote.$on('plugin-manager/changed', syncAvailabilitySoon);
+    const offReset = ctx.on('connection/reset', syncAvailabilitySoon);
+    return () => { offChanged(); offReset(); };
   }, 'side-chat: plugin manager availability events');
   const missingTimer = setTimeout(() => {
     syncAvailability();
@@ -85,10 +81,8 @@ export async function apply(ctx: ClientContext): Promise<Disposer> {
       showInstallPrompt(ctx, t);
     }
   }, 1500);
-  const availabilityPoll = setInterval(syncAvailability, 5000);
   return () => {
     disposed = true;
     clearTimeout(missingTimer);
-    clearInterval(availabilityPoll);
   };
 }

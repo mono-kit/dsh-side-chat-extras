@@ -94,7 +94,7 @@ describe('installOfficialSideChat', () => {
   it('reports a failed application instead of marking it installed', async () => {
     const installBundle = vi.fn(async () => ({
       ok: true as const,
-      value: { application: 'failed' as const, error: { message: 'registry mismatch' } },
+      value: { application: 'failed' as const, error: { code: 'operation-error', diagnostic: 'registry mismatch' } },
     }))
     await installOfficialSideChat(fakeClient({
       listBundles: async () => ({ ok: true as const, value: [{ name: OFFICIAL_PACKAGE, installed: false, enabled: false }] }),
@@ -122,6 +122,12 @@ describe('installOfficialSideChat', () => {
       { expected: { name: OFFICIAL_PACKAGE, version: OFFICIAL_VERSION }, enabled: true },
     )
     expect(setBundleEnabled).not.toHaveBeenCalled()
+  })
+
+  it('asks the plugin manager only for the official bundle', async () => {
+    const listBundles = vi.fn(async () => ({ ok: true as const, value: [] }))
+    await inspectOfficialSideChat(fakeClient({ listBundles }))
+    expect(listBundles).toHaveBeenCalledExactlyOnceWith({ names: [OFFICIAL_PACKAGE] })
   })
 
   it('reports install/version/activation state without changing it', async () => {

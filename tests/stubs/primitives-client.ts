@@ -14,3 +14,32 @@ export function Switch(_props: {
 }): ReactElement | null {
   return null;
 }
+
+
+/** Minimal menu row stub used while tests only assert registrations. */
+export function MenuItemButton(props: {
+  children?: unknown
+  icon?: unknown
+  onSelect?: () => void
+}): ReactElement | null {
+  void props;
+  return null;
+}
+
+/** Conversation glyph stub for the closed-sidechat menu rows. */
+export function IconQueueOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}
+
+
+/** Minimal state-dot stub for status-bearing menu rows. */
+export function StateDot(_props: { state: string }): ReactElement | null {
+  return null;
+}
+
+
+/** Minimal tooltip stub for menu labels. */
+export function Tooltip(props: { children?: unknown; label?: unknown }): ReactElement | null {
+  void props;
+  return null;
+}

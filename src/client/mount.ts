@@ -5,6 +5,7 @@ import type { ClientContext } from './context.ts';
 import { OfficialSideChatPanel } from './official/Panel.tsx';
 import { SideChatToast } from './feedback/Toast.tsx';
 import { NS } from './locales.ts';
+import { SideChatAddTabMenu } from './sidechat/add-tab-menu.tsx';
 import './sidechat/tabs.module.css';
 
 /** Stable overlay id for the install and official-plugin feedback toast. */
@@ -29,4 +30,11 @@ export function mountSideChatEnhancements(ctx: ClientContext): void {
     name: 'shell.overlay',
     id: TOAST_ID,
   }, SideChatToast)), 'side-chat: feedback toast');
+
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.add.actions', () => ctx.slots.register({
+    name: 'sidebar.right.tab.add.actions',
+    id: 'sidechat.closed-history',
+    order: 10,
+    inject: () => ({ ctx }),
+  }, SideChatAddTabMenu)), 'side-chat: closed sidechat menu rows');
 }

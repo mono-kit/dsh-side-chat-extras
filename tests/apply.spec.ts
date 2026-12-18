@@ -10,10 +10,12 @@ function fakeRoot(hasOfficial = true): {
   readonly registeredLocales: string[]
   readonly slotOptions: Readonly<Record<string, unknown>>[]
   readonly disposeRemote: ReturnType<typeof vi.fn>
+  readonly onConnectionReset: ReturnType<typeof vi.fn>
 } {
   const registeredLocales: string[] = []
   const slotOptions: Record<string, unknown>[] = []
   const disposeRemote = vi.fn(() => () => {})
+  const onConnectionReset = vi.fn((_event: string, _listener: () => void) => () => {})
   const ctx = {
     get: (name: string) => name === 'remote.sidechat' && hasOfficial ? {} : undefined,
     remote: { $on: disposeRemote },
@@ -35,28 +37,30 @@ function fakeRoot(hasOfficial = true): {
       bind: () => (key: string) => key,
     },
     effect: (callback: () => (() => void) | void) => { callback() },
+    on: onConnectionReset,
     logger: { warn: vi.fn() },
   } as unknown as ClientContext
-  return { ctx, registeredLocales, slotOptions, disposeRemote }
+  return { ctx, registeredLocales, slotOptions, disposeRemote, onConnectionReset }
 }
 
 beforeEach(() => { officialSideChat.reset() })
 
 describe('apply', () => {
-  it('mounts only the status panel and feedback toast while the official plugin is absent', async () => {
+  it('mounts the status panel, feedback toast and add-menu rows while the official plugin is absent', async () => {
     const { ctx, slotOptions } = fakeRoot(false)
     const dispose = await apply(ctx)
-    expect(slotOptions.map(slot => slot.name).sort()).toEqual(['plugins.bundle.config', 'shell.overlay'])
+    expect(slotOptions.map(slot => slot.name).sort()).toEqual(['plugins.bundle.config', 'shell.overlay', 'sidebar.right.tab.add.actions'])
     expect(slotOptions.some(slot => slot.name === 'conversation.chat.selection-actions')).toBe(false)
     expect(slotOptions.some(slot => slot.name === 'settings.general.group.interaction.item')).toBe(false)
     await dispose()
   })
 
   it('registers every locale dictionary and marks the official Remote available', async () => {
-    const { ctx, registeredLocales, disposeRemote } = fakeRoot()
+    const { ctx, registeredLocales, disposeRemote, onConnectionReset } = fakeRoot()
     const dispose = await apply(ctx)
     expect(registeredLocales).toEqual(['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'])
     expect(disposeRemote).toHaveBeenCalledWith('plugin-manager/changed', expect.any(Function))
+    expect(onConnectionReset).toHaveBeenCalledWith('connection/reset', expect.any(Function))
     expect(officialSideChat.getSnapshot().status).toBe('available')
     await dispose()
   })

@@ -27,13 +27,17 @@ function fakeClient(): {
 }
 
 describe('mountSideChatEnhancements', () => {
-  it('registers only the official-plugin status panel and feedback toast', () => {
+  it('registers the status panel, feedback toast and closed-sidechat add-menu rows', () => {
     const { ctx, slotOptions } = fakeClient()
     mountSideChatEnhancements(ctx)
-    expect(slotOptions.map(slot => slot.name).sort()).toEqual(['plugins.bundle.config', 'shell.overlay'])
+    expect(slotOptions.map(slot => slot.name).sort()).toEqual(['plugins.bundle.config', 'shell.overlay', 'sidebar.right.tab.add.actions'])
     expect(slotOptions.find(slot => slot.name === 'plugins.bundle.config')).toMatchObject({ key: PLUGIN_ID })
     expect(slotOptions.find(slot => slot.name === 'shell.overlay')).toMatchObject({
       id: 'monozx-sidechat-enhancements.toast',
+    })
+    expect(slotOptions.find(slot => slot.name === 'sidebar.right.tab.add.actions')).toMatchObject({
+      id: 'sidechat.closed-history',
+      order: 10,
     })
   })
 

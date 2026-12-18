@@ -75,17 +75,12 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
     let disposed = false;
     const run = (): void => { if (!disposed) void refresh(); };
     run();
-    let off = (): void => {};
-    try {
-      off = ctx.remote.$on('plugin-manager/changed', run);
-    } catch {
-      // The slow poll below still covers a profile without the remote event.
-    }
-    const poll = window.setInterval(run, 5000);
+    const offChanged = ctx.remote.$on('plugin-manager/changed', run);
+    const offReset = ctx.on('connection/reset', run);
     return () => {
       disposed = true;
-      off();
-      window.clearInterval(poll);
+      offChanged();
+      offReset();
     };
   }, [ctx, refresh]);
 

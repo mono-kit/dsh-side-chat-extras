@@ -19,20 +19,15 @@ export const inject = ['sessionTitle']
  * @param ctx - Host context carrying the title service and event bus.
  */
 export function apply(ctx: Context): void {
-  const refreshed = new Set<string>()
-  const withUserMessage = new Set<string>()
+  // The official Host writes the default initial title before the child is
+  // published, so only the first user message needs to be observed.
+  const refreshed = new WeakSet<object>()
   ctx.effect(() => ctx.on('session/event', (session, event) => {
-    if (session.header.origin !== 'side') return
-    if (event.type === 'user/message') withUserMessage.add(session.id)
-    else if (event.type !== 'session/title') return
+    if (session.header.origin !== 'side' || event.type !== 'user/message') return
+    if (refreshed.has(session)) return
     const title = ctx.sessionTitle.get(session)
     if (title === undefined || title.source.kind !== 'user' || !SIDE_CHAT_TITLE_PATTERN.test(title.title)) return
-    // The first user message can land before the official plugin's initial
-    // title does. A later title event still refreshes when the Session already
-    // has its own user message.
-    if (event.type === 'session/title' && !withUserMessage.has(session.id)) return
-    if (refreshed.has(session.id)) return
-    refreshed.add(session.id)
+    refreshed.add(session)
     void ctx.sessionTitle.refresh(session).catch((error: unknown) => {
       ctx.logger.warn(`sidechat-enhancements: automatic title refresh failed (${String(error)})`)
     })
