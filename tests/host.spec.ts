@@ -1,6 +1,7 @@
 /** Host half: refresh default-titled side chats after their first user message. */
 import { describe, expect, it, vi } from 'vitest'
 import { apply } from '../src/index.ts'
+import { createSideChatTitleRefresher } from '../src/title-refresh.ts'
 
 type HostContext = Parameters<typeof apply>[0]
 
@@ -81,5 +82,62 @@ describe('side chat auto title host half', () => {
     host.emit({ id: 'child', header: { origin: 'side' } }, 'user/message')
     await vi.waitFor(() => { expect(host.warn).toHaveBeenCalledOnce() })
     expect(host.warn.mock.calls[0]?.[0]).toContain('automatic title refresh failed')
+  })
+})
+
+
+describe('side chat title input boundary', () => {
+  it('passes only messages after the fork boundary to the registered provider', async () => {
+    const seen: { seq: number; text: string }[][] = []
+    const original = vi.fn(async (request: { messages: { seq: number; text: string }[] }) => {
+      seen.push(request.messages)
+      return { title: 'Side input title', messageSeqs: [request.messages[0]!.seq] }
+    })
+    const provider = { id: 'first-prompt', automatic: 'first-prompt', generate: original }
+    const session = { id: 'child', header: { origin: 'side' }, inheritedEventCount: 4 }
+    const refresh = vi.fn(async (target: unknown) => {
+      const result = await provider.generate({
+        session: target,
+        messages: [
+          { seq: 1, text: 'main conversation input' },
+          { seq: 4, text: 'side conversation input' },
+          { seq: 5, text: 'later side input' },
+        ],
+      } as never)
+      return { title: result.title, source: { kind: 'provider' } }
+    })
+    const ctx = {
+      sessionTitle: { registration: { provider }, refresh, rename: vi.fn() },
+    } as never
+    const refresher = createSideChatTitleRefresher(ctx)
+    await refresher.refresh(session as never)
+    expect(seen).toEqual([[
+      { seq: 4, text: 'side conversation input' },
+      { seq: 5, text: 'later side input' },
+    ]])
+    expect(refresh).toHaveBeenCalledWith(session)
+    expect(ctx).toBeDefined()
+    refresher.dispose()
+    expect(provider.generate).toBe(original)
+  })
+
+  it('pins an all-prompts title after the filtered refresh so later messages cannot re-title from inherited history', async () => {
+    const provider = {
+      id: 'all-prompts',
+      automatic: 'all-prompts',
+      generate: vi.fn(async () => ({ title: 'Side input title', messageSeqs: [4] })),
+    }
+    const rename = vi.fn()
+    const ctx = {
+      sessionTitle: {
+        registration: { provider },
+        refresh: async () => ({ title: 'Side input title', source: { kind: 'provider' } }),
+        rename,
+      },
+    } as never
+    const refresher = createSideChatTitleRefresher(ctx)
+    await refresher.refresh({ inheritedEventCount: 4 } as never)
+    expect(rename).toHaveBeenCalledWith({ inheritedEventCount: 4 }, 'Side input title')
+    refresher.dispose()
   })
 })

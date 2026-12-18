@@ -9,6 +9,7 @@
 
 import type { Context } from '../types'
 import { SIDE_CHAT_TITLE_PATTERN } from './title.ts'
+import { createSideChatTitleRefresher } from './title-refresh.ts'
 
 /** Services required before the Host half runs. */
 export const inject = ['sessionTitle']
@@ -21,6 +22,8 @@ export const inject = ['sessionTitle']
 export function apply(ctx: Context): void {
   // The official Host writes the default initial title before the child is
   // published, so only the first user message needs to be observed.
+  const titleRefresher = createSideChatTitleRefresher(ctx)
+  ctx.effect(() => () => { titleRefresher.dispose() }, 'sidechat-enhancements: restore title providers')
   const refreshed = new WeakSet<object>()
   ctx.effect(() => ctx.on('session/event', (session, event) => {
     if (session.header.origin !== 'side' || event.type !== 'user/message') return
@@ -28,7 +31,7 @@ export function apply(ctx: Context): void {
     const title = ctx.sessionTitle.get(session)
     if (title === undefined || title.source.kind !== 'user' || !SIDE_CHAT_TITLE_PATTERN.test(title.title)) return
     refreshed.add(session)
-    void ctx.sessionTitle.refresh(session).catch((error: unknown) => {
+    void titleRefresher.refresh(session).catch((error: unknown) => {
       ctx.logger.warn(`sidechat-enhancements: automatic title refresh failed (${String(error)})`)
     })
   }), 'sidechat-enhancements: side chat auto title')
