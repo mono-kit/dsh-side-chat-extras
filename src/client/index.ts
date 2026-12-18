@@ -9,11 +9,13 @@ import { startInstallGuideFeature } from './install-guide/index.ts';
 /** Services required before this bundle's UI can mount. */
 export const inject = [
   'remote',
+  'remote.session',
   'slots',
   'locale',
   'sidebarRight',
   'sidebarRightTabs',
   'shortcuts',
+  'contextMenus',
 ];
 
 /**
@@ -28,7 +30,7 @@ export async function apply(ctx: ClientContext): Promise<Disposer> {
   }
   const t = ctx.locale.bind(NS);
   const disposeGuide = startInstallGuideFeature(ctx, t);
-  mountSideChatEnhancements(ctx);
+  mountSideChatEnhancements(ctx, t);
   installSidechatShortcutSetting(ctx);
   return disposeGuide;
 }

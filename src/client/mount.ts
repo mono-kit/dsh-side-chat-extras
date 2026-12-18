@@ -10,11 +10,11 @@ import './sidechat/tabs.module.css';
  * guide is mounted separately by its own feature module.
  * @param ctx - Client root carrying slots and the right sidebar.
  */
-export function mountSideChatEnhancements(ctx: ClientContext): void {
+export function mountSideChatEnhancements(ctx: ClientContext, t: (key: string) => string): void {
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.add.actions', () => ctx.slots.register({
     name: 'sidebar.right.tab.add.actions',
     id: 'sidechat.closed-history',
     order: 10,
-    inject: () => ({ ctx }),
+    inject: () => ({ ctx, t }),
   }, SideChatAddTabMenu)), 'side-chat: closed sidechat menu rows');
 }

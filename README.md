@@ -69,6 +69,28 @@ action is omitted; the add control itself is hidden when the pane has a Start ta
 closed unarchived side chats to show. With no closed sidechats and no Start tab, the add control
 keeps its native behavior and opens the Start page directly.
 
+The row list is five rows tall (newest first) and scrolls through every closed sidechat. It keeps a
+stable scrollbar gutter and fades the top/bottom edge only while more rows continue that way. The
+menu is slightly wider (236px), and the Start-page footer stays pinned.
+
+Hovering or keyboard-focusing a row overlays its Rename and Archive icons over the end of the
+label rather than reserving layout space; a gradient leads into the solid action surface so the
+title stays masked under the icons. Arrow keys move only between sidechat rows; Tab moves through
+the row actions and the other menu controls without activating the row. The Rename icon turns that
+row into an inline editor that keeps the same 34px row height and text origin; its rounded field frame is
+painted behind the text and does not affect layout. Enter or the save icon commits and closes the editor immediately; Escape or the cancel icon reverts,
+and a changed title is also saved on blur. A rejected save reopens the editor with its inline error and restores the previous label. The submitted title is shown optimistically until the session summary refreshes, so the row does not flash the old label. After editing ends, the row's restored focus is treated as automatic and its hover presentation is reset
+until the pointer next moves, so the hover-only actions do not remain visible. The committed title uses the same Host
+`session/rename` Remote as the official dialog.
+
+Archiving runs the official sidechat Archive action (including its running-work confirmation and
+undo notice) and leaves the add-tab menu open, so several sidechats can be archived in a row.
+
+The popup chrome is its own module: `src/client/popup-menu/` exports `PopupMenuList` with the
+`PopupMenuRow`, `PopupMenuAction` and `PopupMenuRename` types. It owns the five-row scroller, edge
+fades, hover/focus action overlay, keyboard loop and inline editor. `SideChatAddTabMenu` only maps
+closed sidechat summaries and localized callbacks into those rows.
+
 ### Official plugin installation and version panel
 
 The Side chat enhancements bundle page in **Plugins** includes an **Official Side chat plugin**
@@ -99,8 +121,10 @@ progress and failures with the bundle's overlay toast.
   release.
 - The add-tab menu relies on DSH's sidebar add-tab extension points:
   `sidebar.right.tab.add.actions` for the rows and the dock kit's `renderAddTab` hook
-  for the custom add control. On a DSH build without those extensions the rest of the
-  bundle still loads, but the plus menu is unavailable.
+  for the custom add control. Archive uses DSH's `contextMenus` service and the official
+  sidechat context-menu contribution; inline rename uses the `remote.session` namespace.
+  On a DSH build without these extensions the rest of the bundle still loads, but the plus
+  menu is unavailable.
 - The official sidechat package is not an npm dependency of this bundle. Its installed
   version is read at runtime from `pluginManager.listBundles()` — `version` is the
   installed version and `installTarget.version` is the version paired with the current

@@ -105,3 +105,31 @@ export function IconCheckCircleOutlineRegular(_props: { size?: number }): ReactE
 export function IconWarningOutlineRegular(_props: { size?: number }): ReactElement | null {
   return null;
 }
+
+
+/** Archive action icon stub. */
+export function IconArchiveOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}
+
+/** Rename action icon stub. */
+export function IconEditOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}
+
+
+/** Save-rename icon stub. */
+export function IconCheckOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}
+
+/** Cancel-rename icon stub. */
+export function IconCloseOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}
+
+
+/** Automatic focus helper stub. */
+export function focusWithoutRing(element: HTMLElement, options?: FocusOptions): void {
+  element.focus(options);
+}

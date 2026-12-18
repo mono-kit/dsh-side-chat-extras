@@ -27,7 +27,7 @@ function fakeClient(): {
 describe('mountSideChatEnhancements', () => {
   it('registers only the closed-sidechat add-menu rows', () => {
     const { ctx, slotOptions } = fakeClient()
-    mountSideChatEnhancements(ctx)
+    mountSideChatEnhancements(ctx, key => key)
     expect(slotOptions.map(slot => slot.name)).toEqual(['sidebar.right.tab.add.actions'])
     expect(slotOptions[0]).toMatchObject({ id: 'sidechat.closed-history', order: 10 })
   })

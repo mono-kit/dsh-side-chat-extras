@@ -11,6 +11,12 @@ interface Fixture {
   readonly props: SideChatAddMenuProps
   readonly dismiss: ReturnType<typeof vi.fn>
   readonly openResourceIn: ReturnType<typeof vi.fn>
+  readonly contextMenus: {
+    readonly resolve: ReturnType<typeof vi.fn>
+  }
+  readonly selectAction: ReturnType<typeof vi.fn>
+  readonly disposeResolution: ReturnType<typeof vi.fn>
+  readonly renameRemote: ReturnType<typeof vi.fn>
 }
 
 function instanceText(node: ReactTestInstance | string): string {
@@ -21,13 +27,29 @@ function instanceText(node: ReactTestInstance | string): string {
 function fixture(): Fixture {
   const dismiss = vi.fn()
   const openResourceIn = vi.fn()
+  const selectAction = vi.fn()
+  const disposeResolution = vi.fn()
+  const renameRemote = vi.fn(async ({ title }: { sessionId: string; title: string }) => ({
+    ok: true, value: { title, seq: 1 },
+  }))
+  const contextMenus = {
+    resolve: vi.fn(() => ({
+      ready: Promise.resolve(),
+      source: { getSnapshot: () => [
+        { id: 'sidechat.rename/rename' },
+        { id: 'sidechat.archive/archive' },
+      ] },
+      select: selectAction,
+      dispose: disposeResolution,
+    })),
+  }
   const sessions = {
     projectionsBySession: { main: { values: { sideConversations: ['a', 'b', 'c', 'd', 'missing'] } } },
     byId: {
-      a: { displayTitle: 'alpha', updatedAt: 10, running: true },
-      b: { displayTitle: 'beta', updatedAt: 20, running: true },
-      c: { displayTitle: 'gamma', updatedAt: 30, running: false },
-      d: { displayTitle: 'delta', updatedAt: 40, running: false },
+      a: { title: 'alpha stored title', displayTitle: 'alpha', updatedAt: 10, running: true },
+      b: { title: 'beta stored title', displayTitle: 'beta', updatedAt: 20, running: true },
+      c: { title: 'gamma stored title', displayTitle: 'gamma', updatedAt: 30, running: false },
+      d: { title: 'delta stored title', displayTitle: 'delta', updatedAt: 40, running: false },
     },
   }
   const openTabs = [
@@ -41,9 +63,11 @@ function fixture(): Fixture {
     },
   ]
   const sidebar = { openTabs: { getSnapshot: () => openTabs, subscribe: () => () => {} }, openResourceIn }
-  const ctx = { sidebarRight: sidebar } as unknown as ClientContext
+  const ctx = {
+    sidebarRight: sidebar, contextMenus, remote: { session: { rename: renameRemote } },
+  } as unknown as ClientContext
   const props = {
-    ctx, sessionId: 'main', dismiss,
+    ctx, sessionId: 'main', dismiss, t: (key: string) => key,
     useSessions: (select: (value: typeof sessions) => unknown) => select(sessions),
     useWorkspaces: (select: (value: { archivedSessionIds: readonly string[] }) => unknown) =>
       select({ archivedSessionIds: ['d'] }),
@@ -53,7 +77,7 @@ function fixture(): Fixture {
         ['c', { pendingInteraction: { kind: 'plan-review' }, running: false }],
       ])),
   } as unknown as SideChatAddMenuProps
-  return { props, dismiss, openResourceIn }
+  return { props, dismiss, openResourceIn, contextMenus, selectAction, disposeResolution, renameRemote }
 }
 
 describe('SideChatAddTabMenu', () => {
@@ -92,6 +116,108 @@ describe('SideChatAddTabMenu', () => {
     await act(async () => { root = create(<SideChatAddTabMenu {...crowded} />) })
     expect(root!.toJSON()).toBeNull()
     await act(async () => { root!.unmount() })
+  })
+})
+
+describe('row actions', () => {
+  async function render(props: SideChatAddMenuProps) {
+    let root: ReturnType<typeof create> | undefined
+    await act(async () => { root = create(<SideChatAddTabMenu {...props} />) })
+    return root!
+  }
+
+  function actionButton(root: ReturnType<typeof create>, label: string): ReactTestInstance {
+    const button = root.root.findAll(node => node.type === 'button' && node.props['aria-label'] === label)[0]
+    if (button === undefined) throw new Error(`missing button ${label}`)
+    return button
+  }
+
+  it('archives through the official action and keeps the menu open', async () => {
+    const h = fixture()
+    const root = await render(h.props)
+    const stopPropagation = vi.fn()
+    await act(async () => {
+      actionButton(root, 'archiveSideChat: gamma').props.onClick({ stopPropagation })
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(stopPropagation).toHaveBeenCalledOnce()
+    expect(h.dismiss).not.toHaveBeenCalled()
+    expect(h.contextMenus.resolve).toHaveBeenCalledWith({
+      kind: 'sidechat',
+      value: { sessionId: 'c', title: 'gamma stored title', displayTitle: 'gamma' },
+    })
+    expect(h.selectAction).toHaveBeenCalledExactlyOnceWith('sidechat.archive/archive')
+    expect(h.renameRemote).not.toHaveBeenCalled()
+    expect(h.openResourceIn).not.toHaveBeenCalled()
+    await act(async () => { root.unmount() })
+  })
+
+  it('opens an inline editor and saves the trimmed title through the official rename Remote', async () => {
+    const h = fixture()
+    const root = await render(h.props)
+    await act(async () => {
+      actionButton(root, 'renameSideChat: gamma').props.onClick({ stopPropagation: vi.fn() })
+    })
+    expect(h.dismiss).not.toHaveBeenCalled()
+    expect(h.renameRemote).not.toHaveBeenCalled()
+    expect(h.contextMenus.resolve).not.toHaveBeenCalled()
+
+    const input = root.root.findByType('input')
+    expect(input.props.value).toBe('gamma')
+    expect(input.props['aria-label']).toBe('renameSideChatField')
+    await act(async () => {
+      input.props.onChange({ currentTarget: { value: '  newer name  ' } })
+    })
+    const save = actionButton(root, 'saveSideChatRename')
+    expect(save.props.disabled).toBe(false)
+    await act(async () => {
+      save.props.onClick({ stopPropagation: vi.fn() })
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(h.renameRemote).toHaveBeenCalledExactlyOnceWith({ sessionId: 'c', title: 'newer name' })
+    expect(root.root.findAllByType('input')).toHaveLength(0)
+    expect(h.dismiss).not.toHaveBeenCalled()
+    await act(async () => { root.unmount() })
+  })
+
+  it('disables saving a blank inline title and cancels without a Remote call', async () => {
+    const h = fixture()
+    const root = await render(h.props)
+    await act(async () => {
+      actionButton(root, 'renameSideChat: gamma').props.onClick({ stopPropagation: vi.fn() })
+    })
+    await act(async () => {
+      root.root.findByType('input').props.onChange({ currentTarget: { value: '   ' } })
+    })
+    expect(actionButton(root, 'saveSideChatRename').props.disabled).toBe(true)
+    await act(async () => {
+      actionButton(root, 'cancelSideChatRename').props.onClick({ stopPropagation: vi.fn() })
+    })
+    expect(h.renameRemote).not.toHaveBeenCalled()
+    expect(root.root.findAllByType('input')).toHaveLength(0)
+    expect(h.dismiss).not.toHaveBeenCalled()
+    await act(async () => { root.unmount() })
+  })
+
+  it('keeps the inline editor open and shows the error when rename fails', async () => {
+    const h = fixture()
+    h.renameRemote.mockResolvedValueOnce({ ok: false, error: new Error('Title is invalid') })
+    const root = await render(h.props)
+    await act(async () => {
+      actionButton(root, 'renameSideChat: gamma').props.onClick({ stopPropagation: vi.fn() })
+    })
+    await act(async () => {
+      root.root.findByType('input').props.onChange({ currentTarget: { value: 'new title' } })
+      actionButton(root, 'saveSideChatRename').props.onClick({ stopPropagation: vi.fn() })
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(root.root.findAllByType('input')).toHaveLength(1)
+    expect(instanceText(root.root.findByProps({ role: 'alert' }))).toBe('Title is invalid')
+    expect(h.dismiss).not.toHaveBeenCalled()
+    await act(async () => { root.unmount() })
   })
 })
 
