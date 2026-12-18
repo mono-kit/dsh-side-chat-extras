@@ -43,3 +43,14 @@ export function Tooltip(props: { children?: unknown; label?: unknown }): ReactEl
   void props;
   return null;
 }
+
+
+/** Guide help glyph stub. */
+export function IconQuestionOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}
+
+/** Guide open affordance chevron stub. */
+export function IconChevronRightOutlineRegular(_props: { size?: number }): ReactElement | null {
+  return null;
+}

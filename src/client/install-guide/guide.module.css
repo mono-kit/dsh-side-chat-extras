@@ -1,0 +1,182 @@
+/* Install guide modal: status card, actionable numbered steps and a disclosure
+   for the manual fallback. */
+.guideDialog.guideDialog {
+  width: min(500px, 100%);
+}
+
+.guideStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.guideStatusReady {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 8%, var(--dsw-alias-bg-layer-1));
+  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 35%, var(--dsw-alias-border-l3));
+}
+
+.guideStatusIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.guideStatusReady .guideStatusIcon {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.guideStatusText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.guideStatusText strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.guideStatusReady .guideStatusText strong {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.guideStatusLabel {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.guideVersion {
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+
+.guideError {
+  margin: 8px 0 0;
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+}
+
+.stepNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 22px;
+}
+
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stepTitle {
+  flex: 1 1 160px;
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.stepDetail {
+  margin: 3px 0 0 !important;
+  color: var(--dsw-alias-label-secondary) !important;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.checkSuccess,
+.checkError {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.checkSuccess {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.checkError {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.readyActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.manual {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--dsw-alias-border-l3);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.manualSummary {
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.manualBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.manualText {
+  flex: 1 1 260px;
+  margin: 0 !important;
+  color: var(--dsw-alias-label-tertiary) !important;
+  font-size: 12px;
+  line-height: 1.55;
+}

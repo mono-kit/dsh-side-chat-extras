@@ -5,8 +5,9 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { PropsRuntime } from '../../../types';
 import type { ClientContext } from '../context.ts';
-import { sideChatNotices } from '../feedback/notices.ts';
+import { sideChatNotices } from './notices.ts';
 import css from './panel.module.css';
+import { officialSideChatGuide } from './guide-state.ts';
 import {
   inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
 } from './install.ts';
@@ -25,20 +26,20 @@ export type OfficialSideChatPanelProps =
   PropsRuntime<'plugins.bundle.config'> & OfficialSideChatPanelInjected;
 
 /** Status text for one official-plugin state. */
-function statusText(status: OfficialSideChatStatus, t: (key: string) => string): string {
+export function officialStatusText(status: OfficialSideChatStatus, t: (key: string) => string): string {
   if (!status.installed) return t('officialStatusNotInstalled');
   if (status.version !== undefined && !officialVersionAtLeast(status.version)) return t('officialStatusBelowMinimum');
-  if (!status.enabled) return t('officialStatusDisabled');
   if (!status.inSync) return t('officialStatusMismatch');
+  if (!status.enabled) return t('officialStatusDisabled');
   if (!status.active) return t('officialStatusPending');
   return t('officialStatusRunning');
 }
 
 /** Action label for the one stateful change the panel can perform. */
-function actionText(status: OfficialSideChatStatus, t: (key: string) => string): string {
+export function officialActionText(status: OfficialSideChatStatus, t: (key: string) => string): string {
   if (!status.installed) return t('officialActionInstall');
-  if (!status.enabled) return t('officialActionEnable');
   if (!status.inSync) return t('officialActionUpdate');
+  if (!status.enabled) return t('officialActionEnable');
   if (!status.active) return t('officialActionActivate');
   return t('officialStatusRunning');
 }
@@ -94,7 +95,7 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
     : unavailable
       ? t('officialManagerUnavailable')
       : targetSupported
-        ? actionText(status, t)
+        ? officialActionText(status, t)
         : t('officialStatusTargetBelowMinimum');
   const disabled = busy || status === null || unavailable || settled || !targetSupported;
 
@@ -106,7 +107,7 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
       if (result.ok && result.status !== undefined) {
         setCheckResult('success');
         sideChatNotices.show(
-          `${t('officialCheckedSuccess')}: ${statusText(result.status, t)}`,
+          `${t('officialCheckedSuccess')}: ${officialStatusText(result.status, t)}`,
           undefined,
           'success',
         );
@@ -147,6 +148,9 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
           <p>{t('officialPanelHint')}</p>
         </div>
         <div className={css.officialCheckArea}>
+          <Button size='sm' variant='outline' onClick={() => { officialSideChatGuide.open(); }}>
+            {t('installGuideOpen')}
+          </Button>
           <Button size='sm' variant='outline' disabled={checking} onClick={() => { void runCheck(); }}>
             {checking ? t('officialChecking') : t('officialActionRefresh')}
           </Button>
@@ -186,7 +190,7 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
           <div className={css.officialRowMain}>
             <strong className={css.officialLabel}>{t('officialStatus')}</strong>
             <span className={settled ? css.officialStateOn : css.officialState}>
-              {status === null ? t('officialChecking') : statusText(status, t)}
+              {status === null ? t('officialChecking') : officialStatusText(status, t)}
             </span>
           </div>
           <Button size='sm' variant={settled || unavailable ? 'outline' : 'primary'} disabled={disabled}

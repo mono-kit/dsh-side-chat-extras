@@ -1,7 +1,7 @@
 /** Explicit user-consented installation/activation of the official side-chat plugin. */
 import type { ClientContext } from '../context.ts';
 import type { BundleInfo, ChangeResult, TypertRemoteNamespaceMap } from '../../../types';
-import { sideChatNotices } from '../feedback/notices.ts';
+import { sideChatNotices } from './notices.ts';
 import {
   OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
 } from './state.ts';

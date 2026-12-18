@@ -1,6 +1,6 @@
 /** The shared notice store keeps one current toast and notifies subscribers. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sideChatNotices } from '../src/client/feedback/notices.ts'
+import { sideChatNotices } from '../src/client/install-guide/notices.ts'
 
 afterEach(() => { sideChatNotices.dismiss() })
 

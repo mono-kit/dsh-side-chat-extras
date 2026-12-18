@@ -38,12 +38,29 @@ export interface Dictionary extends Readonly<Record<string, string>> {
   readonly officialCheckedSuccess: string
   readonly officialCheckedFailed: string
   readonly officialCheckedUnknownError: string
+  readonly installGuideOpen: string
+  readonly installGuideTitle: string
+  readonly installGuideIntro: string
+  readonly installGuideStepInstall: string
+  readonly installGuideStepInstallDetail: string
+  readonly installGuideStepActivate: string
+  readonly installGuideStepActivateDetail: string
+  readonly installGuideManual: string
+  readonly installGuideOpenPlugins: string
+  readonly installGuideDone: string
+  readonly installGuideClose: string
+  readonly installPromptDisabled: string
+  readonly installPromptOutdated: string
+  readonly installPromptPending: string
+  readonly installGuideEnableTitle: string
+  readonly installGuideUpdateTitle: string
+  readonly installGuideActivateTitle: string
 }
 
 /** Chinese copy. */
 export const zh: Dictionary = {
   installHint: '需要先安装官方 Side chat 插件',
-  installAction: '安装官方插件',
+  installAction: '查看安装引导',
   installInstalling: '正在安装…',
   installSuccess: '官方 Side chat 插件已安装',
   installRestart: '已安装/启用；如未生效请重启 DSH',
@@ -75,12 +92,36 @@ export const zh: Dictionary = {
   officialCheckedSuccess: '检测成功',
   officialCheckedFailed: '检测失败',
   officialCheckedUnknownError: '未知错误',
+  installGuideOpen: '安装引导',
+  installGuideTitle: '安装官方 Side chat 插件',
+  installGuideIntro: '本增强依赖官方 Side chat 插件。按下面步骤安装、启用或更新到当前 DSH 对应的版本。',
+  installGuideStepInstall: '安装、启用或更新官方插件',
+  installGuideStepInstallDetail: '按当前状态点击本步骤右侧的按钮：安装对应版本、启用已安装插件，或更新旧版本。',
+  installGuideStepActivate: '等待插件激活',
+  installGuideStepActivateDetail: '安装完成后会自动检测官方插件；如仍未激活，请重启 DSH 后再点“重新检测”。',
+  installGuideManual: '自动安装不可用？打开 Plugins，搜索官方 Side chat 插件（@deepseek-ai/dsh-client-ui-sidechat）并手动安装、启用。',
+  installGuideOpenPlugins: '打开 Plugins',
+  installGuideDone: '完成',
+  installGuideClose: '关闭',
+  installGuideEntryTitle: 'Side chat 安装引导',
+  installGuideEntryDescription: '打开引导，安装、启用或更新官方 Side chat 插件',
+  installGuideEntryAction: '打开引导',
+
+  installGuideReadyTitle: 'Side chat 已就绪',
+  installGuideReadyDescription: '官方 Side chat 插件正在运行。可以关闭此引导并开始使用。',
+  installGuideManualToggle: '无法自动安装？',
+  installPromptDisabled: '官方 Side chat 插件已安装但未启用，需要启用',
+  installPromptOutdated: '官方 Side chat 插件版本不匹配，需要更新',
+  installPromptPending: '官方 Side chat 插件已启用，但尚未激活',
+  installGuideEnableTitle: '启用官方 Side chat 插件',
+  installGuideUpdateTitle: '更新官方 Side chat 插件',
+  installGuideActivateTitle: '激活官方 Side chat 插件',
 }
 
 /** English copy; every other built-in locale falls back to it for now. */
 export const en: Dictionary = {
   installHint: 'The official Side chat plugin is required',
-  installAction: 'Install official plugin',
+  installAction: 'Open installation guide',
   installInstalling: 'Installing…',
   installSuccess: 'Official Side chat plugin installed',
   installRestart: 'Installed/enabled; restart DSH if it does not appear',
@@ -112,12 +153,36 @@ export const en: Dictionary = {
   officialCheckedSuccess: 'Check succeeded',
   officialCheckedFailed: 'Check failed',
   officialCheckedUnknownError: 'unknown error',
+  installGuideOpen: 'Installation guide',
+  installGuideTitle: 'Install the official Side chat plugin',
+  installGuideIntro: 'This enhancement depends on the official Side chat plugin. Follow these steps to install, enable, or update it to the version paired with this DSH build.',
+  installGuideStepInstall: 'Install, enable, or update the official plugin',
+  installGuideStepInstallDetail: 'Use the button beside this step to install the paired version, enable an installed copy, or update an older version.',
+  installGuideStepActivate: 'Wait for the plugin to activate',
+  installGuideStepActivateDetail: 'The official plugin is detected automatically after installation. If it is still inactive, restart DSH and click “Check again”.',
+  installGuideManual: 'Automatic installation unavailable? Open Plugins, find the official Side chat plugin (@deepseek-ai/dsh-client-ui-sidechat), then install and enable it manually.',
+  installGuideOpenPlugins: 'Open Plugins',
+  installGuideDone: 'Done',
+  installGuideClose: 'Close',
+  installGuideEntryTitle: 'Side chat setup guide',
+  installGuideEntryDescription: 'Open the guide to install, enable, or update the official Side chat plugin',
+  installGuideEntryAction: 'Open guide',
+
+  installGuideReadyTitle: 'Side chat is ready',
+  installGuideReadyDescription: 'The official Side chat plugin is running. You can close this guide and start using it.',
+  installGuideManualToggle: 'Can’t install automatically?',
+  installPromptDisabled: 'The official Side chat plugin is installed but disabled; it needs to be enabled',
+  installPromptOutdated: 'The official Side chat plugin version does not match; it needs an update',
+  installPromptPending: 'The official Side chat plugin is enabled but not active yet',
+  installGuideEnableTitle: 'Enable the official Side chat plugin',
+  installGuideUpdateTitle: 'Update the official Side chat plugin',
+  installGuideActivateTitle: 'Activate the official Side chat plugin',
 }
 
 /** Japanese copy. */
 export const ja: Dictionary = {
   installHint: '公式のサイド会話プラグインが必要です',
-  installAction: '公式プラグインをインストール',
+  installAction: 'インストールガイドを開く',
   installInstalling: 'インストール中…',
   installSuccess: '公式のサイド会話プラグインをインストールしました',
   installRestart: 'インストール／有効化しました。表示されない場合は DSH を再起動してください',
@@ -149,12 +214,36 @@ export const ja: Dictionary = {
   officialCheckedSuccess: '確認に成功しました',
   officialCheckedFailed: '確認に失敗しました',
   officialCheckedUnknownError: '不明なエラー',
+  installGuideOpen: 'インストールガイド',
+  installGuideTitle: '公式 Side chat プラグインをインストール',
+  installGuideIntro: 'この拡張を使うには公式 Side chat プラグインが必要です。次の手順でインストール、有効化、またはこの DSH ビルド対応版への更新を行ってください。',
+  installGuideStepInstall: '公式プラグインをインストール、有効化、または更新',
+  installGuideStepInstallDetail: 'この手順の右側にあるボタンで、対応バージョンのインストール、有効化、または更新を行えます。',
+  installGuideStepActivate: 'プラグインの有効化を待つ',
+  installGuideStepActivateDetail: 'インストール後、公式プラグインは自動的に検出されます。有効にならない場合は DSH を再起動してから「再確認」を押してください。',
+  installGuideManual: '自動インストールを利用できない場合は、Plugins を開いて公式 Side chat プラグイン（@deepseek-ai/dsh-client-ui-sidechat）を検索し、手動でインストールして有効化してください。',
+  installGuideOpenPlugins: 'Plugins を開く',
+  installGuideDone: '完了',
+  installGuideClose: '閉じる',
+  installGuideEntryTitle: 'Side chat セットアップガイド',
+  installGuideEntryDescription: 'ガイドを開いて公式 Side chat プラグインをインストール、有効化、または更新',
+  installGuideEntryAction: 'ガイドを開く',
+
+  installGuideReadyTitle: 'Side chat の準備ができました',
+  installGuideReadyDescription: '公式 Side chat プラグインは実行中です。このガイドを閉じて使い始められます。',
+  installGuideManualToggle: '自動インストールを使えない場合',
+  installPromptDisabled: '公式 Side chat プラグインはインストールされていますが無効です。有効化してください',
+  installPromptOutdated: '公式 Side chat プラグインのバージョンが一致しません。更新してください',
+  installPromptPending: '公式 Side chat プラグインは有効ですが、まだアクティブではありません',
+  installGuideEnableTitle: '公式 Side chat プラグインを有効化',
+  installGuideUpdateTitle: '公式 Side chat プラグインを更新',
+  installGuideActivateTitle: '公式 Side chat プラグインをアクティブ化',
 }
 
 /** Spanish copy. */
 export const es: Dictionary = {
   installHint: 'Se requiere el plugin oficial de conversaciones laterales',
-  installAction: 'Instalar el plugin oficial',
+  installAction: 'Abrir guía de instalación',
   installInstalling: 'Instalando…',
   installSuccess: 'Plugin oficial de conversaciones laterales instalado',
   installRestart: 'Instalado/activado; reinicia DSH si no aparece',
@@ -186,12 +275,36 @@ export const es: Dictionary = {
   officialCheckedSuccess: 'Comprobación correcta',
   officialCheckedFailed: 'Error en la comprobación',
   officialCheckedUnknownError: 'error desconocido',
+  installGuideOpen: 'Guía de instalación',
+  installGuideTitle: 'Instalar el plugin oficial de conversaciones laterales',
+  installGuideIntro: 'Esta mejora necesita el plugin oficial de conversaciones laterales. Sigue estos pasos para instalarlo, activarlo o actualizarlo a la versión emparejada con esta compilación de DSH.',
+  installGuideStepInstall: 'Instala, activa o actualiza el plugin oficial',
+  installGuideStepInstallDetail: 'Usa el botón junto a este paso para instalar la versión correspondiente, activar una copia instalada o actualizar una versión anterior.',
+  installGuideStepActivate: 'Espera a que se active el plugin',
+  installGuideStepActivateDetail: 'El plugin oficial se detecta automáticamente tras la instalación. Si sigue inactivo, reinicia DSH y pulsa «Comprobar de nuevo».',
+  installGuideManual: '¿La instalación automática no está disponible? Abre Plugins, busca el plugin oficial de conversaciones laterales (@deepseek-ai/dsh-client-ui-sidechat) e instálalo y actívalo manualmente.',
+  installGuideOpenPlugins: 'Abrir Plugins',
+  installGuideDone: 'Hecho',
+  installGuideClose: 'Cerrar',
+  installGuideEntryTitle: 'Guía de configuración de Side chat',
+  installGuideEntryDescription: 'Abre la guía para instalar, activar o actualizar el plugin oficial de conversaciones laterales',
+  installGuideEntryAction: 'Abrir guía',
+
+  installGuideReadyTitle: 'Side chat está listo',
+  installGuideReadyDescription: 'El plugin oficial de conversaciones laterales está en ejecución. Puedes cerrar esta guía y empezar a usarlo.',
+  installGuideManualToggle: '¿No se puede instalar automáticamente?',
+  installPromptDisabled: 'El plugin oficial de conversaciones laterales está instalado pero desactivado; hay que habilitarlo',
+  installPromptOutdated: 'La versión del plugin oficial de conversaciones laterales no coincide; hay que actualizarlo',
+  installPromptPending: 'El plugin oficial de conversaciones laterales está habilitado pero aún no está activo',
+  installGuideEnableTitle: 'Habilitar el plugin oficial de conversaciones laterales',
+  installGuideUpdateTitle: 'Actualizar el plugin oficial de conversaciones laterales',
+  installGuideActivateTitle: 'Activar el plugin oficial de conversaciones laterales',
 }
 
 /** French copy. */
 export const fr: Dictionary = {
   installHint: 'Le plugin officiel des conversations latérales est requis',
-  installAction: 'Installer le plugin officiel',
+  installAction: 'Ouvrir le guide d’installation',
   installInstalling: 'Installation…',
   installSuccess: 'Plugin officiel des conversations latérales installé',
   installRestart: 'Installé/activé ; redémarrez DSH s’il n’apparaît pas',
@@ -223,12 +336,36 @@ export const fr: Dictionary = {
   officialCheckedSuccess: 'Vérification réussie',
   officialCheckedFailed: 'Échec de la vérification',
   officialCheckedUnknownError: 'erreur inconnue',
+  installGuideOpen: 'Guide d’installation',
+  installGuideTitle: 'Installer le plugin officiel des conversations latérales',
+  installGuideIntro: 'Cette amélioration nécessite le plugin officiel des conversations latérales. Suivez ces étapes pour l’installer, l’activer ou le mettre à jour vers la version associée à cette version de DSH.',
+  installGuideStepInstall: 'Installer, activer ou mettre à jour le plugin officiel',
+  installGuideStepInstallDetail: 'Utilisez le bouton à côté de cette étape pour installer la version associée, activer une copie installée ou mettre à jour une version plus ancienne.',
+  installGuideStepActivate: 'Attendre l’activation du plugin',
+  installGuideStepActivateDetail: 'Le plugin officiel est détecté automatiquement après l’installation. S’il reste inactif, redémarrez DSH puis cliquez sur « Vérifier à nouveau ».',
+  installGuideManual: 'L’installation automatique n’est pas disponible ? Ouvrez Plugins, recherchez le plugin officiel des conversations latérales (@deepseek-ai/dsh-client-ui-sidechat), puis installez-le et activez-le manuellement.',
+  installGuideOpenPlugins: 'Ouvrir Plugins',
+  installGuideDone: 'Terminé',
+  installGuideClose: 'Fermer',
+  installGuideEntryTitle: 'Guide de configuration de Side chat',
+  installGuideEntryDescription: 'Ouvrez le guide pour installer, activer ou mettre à jour le plugin officiel des conversations latérales',
+  installGuideEntryAction: 'Ouvrir le guide',
+
+  installGuideReadyTitle: 'Side chat est prêt',
+  installGuideReadyDescription: 'Le plugin officiel des conversations latérales fonctionne. Vous pouvez fermer ce guide et commencer à l’utiliser.',
+  installGuideManualToggle: 'L’installation automatique ne fonctionne pas ?',
+  installPromptDisabled: 'Le plugin officiel des conversations latérales est installé mais désactivé ; il faut l’activer',
+  installPromptOutdated: 'La version du plugin officiel des conversations latérales ne correspond pas ; il faut le mettre à jour',
+  installPromptPending: 'Le plugin officiel des conversations latérales est activé mais pas encore actif',
+  installGuideEnableTitle: 'Activer le plugin officiel des conversations latérales',
+  installGuideUpdateTitle: 'Mettre à jour le plugin officiel des conversations latérales',
+  installGuideActivateTitle: 'Réactiver le plugin officiel des conversations latérales',
 }
 
 /** German copy. */
 export const de: Dictionary = {
   installHint: 'Das offizielle Seitengespräche-Plugin ist erforderlich',
-  installAction: 'Offizielles Plugin installieren',
+  installAction: 'Installationsanleitung öffnen',
   installInstalling: 'Wird installiert…',
   installSuccess: 'Offizielles Seitengespräche-Plugin installiert',
   installRestart: 'Installiert/aktiviert; starte DSH neu, falls es nicht erscheint',
@@ -260,12 +397,36 @@ export const de: Dictionary = {
   officialCheckedSuccess: 'Prüfung erfolgreich',
   officialCheckedFailed: 'Prüfung fehlgeschlagen',
   officialCheckedUnknownError: 'unbekannter Fehler',
+  installGuideOpen: 'Installationsanleitung',
+  installGuideTitle: 'Offizielles Seitengespräche-Plugin installieren',
+  installGuideIntro: 'Diese Erweiterung benötigt das offizielle Seitengespräche-Plugin. Befolge diese Schritte, um es zu installieren, zu aktivieren oder auf die Version zu aktualisieren, die zu diesem DSH-Build gehört.',
+  installGuideStepInstall: 'Offizielles Plugin installieren, aktivieren oder aktualisieren',
+  installGuideStepInstallDetail: 'Nutze die Schaltfläche neben diesem Schritt, um die passende Version zu installieren, eine installierte Kopie zu aktivieren oder eine ältere Version zu aktualisieren.',
+  installGuideStepActivate: 'Auf die Aktivierung des Plugins warten',
+  installGuideStepActivateDetail: 'Das offizielle Plugin wird nach der Installation automatisch erkannt. Wenn es immer noch inaktiv ist, starte DSH neu und klicke auf „Erneut prüfen“.',
+  installGuideManual: 'Automatische Installation nicht verfügbar? Öffne Plugins, suche das offizielle Seitengespräche-Plugin (@deepseek-ai/dsh-client-ui-sidechat) und installiere und aktiviere es manuell.',
+  installGuideOpenPlugins: 'Plugins öffnen',
+  installGuideDone: 'Fertig',
+  installGuideClose: 'Schließen',
+  installGuideEntryTitle: 'Side-chat-Einrichtungsanleitung',
+  installGuideEntryDescription: 'Öffne die Anleitung, um das offizielle Seitengespräche-Plugin zu installieren, zu aktivieren oder zu aktualisieren',
+  installGuideEntryAction: 'Anleitung öffnen',
+
+  installGuideReadyTitle: 'Side chat ist bereit',
+  installGuideReadyDescription: 'Das offizielle Seitengespräche-Plugin läuft. Du kannst diese Anleitung schließen und es verwenden.',
+  installGuideManualToggle: 'Automatische Installation nicht möglich?',
+  installPromptDisabled: 'Das offizielle Seitengespräche-Plugin ist installiert, aber deaktiviert; es muss aktiviert werden',
+  installPromptOutdated: 'Die Version des offiziellen Seitengespräche-Plugins stimmt nicht überein; es muss aktualisiert werden',
+  installPromptPending: 'Das offizielle Seitengespräche-Plugin ist aktiviert, aber noch nicht aktiv',
+  installGuideEnableTitle: 'Offizielles Seitengespräche-Plugin aktivieren',
+  installGuideUpdateTitle: 'Offizielles Seitengespräche-Plugin aktualisieren',
+  installGuideActivateTitle: 'Offizielles Seitengespräche-Plugin erneut aktivieren',
 }
 
 /** Russian copy. */
 export const ru: Dictionary = {
   installHint: 'Требуется официальный плагин боковых разговоров',
-  installAction: 'Установить официальный плагин',
+  installAction: 'Открыть руководство по установке',
   installInstalling: 'Установка…',
   installSuccess: 'Официальный плагин боковых разговоров установлен',
   installRestart: 'Установлен/включён; перезапустите DSH, если он не появился',
@@ -297,12 +458,36 @@ export const ru: Dictionary = {
   officialCheckedSuccess: 'Проверка выполнена',
   officialCheckedFailed: 'Ошибка проверки',
   officialCheckedUnknownError: 'неизвестная ошибка',
+  installGuideOpen: 'Руководство по установке',
+  installGuideTitle: 'Установить официальный плагин боковых разговоров',
+  installGuideIntro: 'Для этого улучшения нужен официальный плагин боковых разговоров. Выполните следующие шаги, чтобы установить, включить или обновить его до версии, соответствующей этой сборке DSH.',
+  installGuideStepInstall: 'Установите, включите или обновите официальный плагин',
+  installGuideStepInstallDetail: 'Кнопка справа от этого шага устанавливает соответствующую версию, включает установленную копию или обновляет старую версию.',
+  installGuideStepActivate: 'Дождитесь активации плагина',
+  installGuideStepActivateDetail: 'Официальный плагин обнаруживается автоматически после установки. Если он всё ещё неактивен, перезапустите DSH и нажмите «Проверить снова».',
+  installGuideManual: 'Автоматическая установка недоступна? Откройте Plugins, найдите официальный плагин боковых разговоров (@deepseek-ai/dsh-client-ui-sidechat) и установите и включите его вручную.',
+  installGuideOpenPlugins: 'Открыть Plugins',
+  installGuideDone: 'Готово',
+  installGuideClose: 'Закрыть',
+  installGuideEntryTitle: 'Настройка Side chat',
+  installGuideEntryDescription: 'Откройте руководство, чтобы установить, включить или обновить официальный плагин боковых разговоров',
+  installGuideEntryAction: 'Открыть руководство',
+
+  installGuideReadyTitle: 'Side chat готов',
+  installGuideReadyDescription: 'Официальный плагин боковых разговоров работает. Закройте это руководство и начинайте использовать его.',
+  installGuideManualToggle: 'Не удаётся установить автоматически?',
+  installPromptDisabled: 'Официальный плагин боковых разговоров установлен, но отключён; его нужно включить',
+  installPromptOutdated: 'Версия официального плагина боковых разговоров не совпадает; его нужно обновить',
+  installPromptPending: 'Официальный плагин боковых разговоров включён, но ещё не активен',
+  installGuideEnableTitle: 'Включить официальный плагин боковых разговоров',
+  installGuideUpdateTitle: 'Обновить официальный плагин боковых разговоров',
+  installGuideActivateTitle: 'Активировать официальный плагин боковых разговоров',
 }
 
 /** Portuguese copy. */
 export const pt: Dictionary = {
   installHint: 'O plugin oficial de conversas laterais é necessário',
-  installAction: 'Instalar plugin oficial',
+  installAction: 'Abrir guia de instalação',
   installInstalling: 'Instalando…',
   installSuccess: 'Plugin oficial de conversas laterais instalado',
   installRestart: 'Instalado/ativado; reinicie o DSH se não aparecer',
@@ -334,6 +519,30 @@ export const pt: Dictionary = {
   officialCheckedSuccess: 'Verificação bem-sucedida',
   officialCheckedFailed: 'Falha na verificação',
   officialCheckedUnknownError: 'erro desconhecido',
+  installGuideOpen: 'Guia de instalação',
+  installGuideTitle: 'Instalar o plugin oficial de conversas laterais',
+  installGuideIntro: 'Esta melhoria precisa do plugin oficial de conversas laterais. Siga estes passos para instalá-lo, ativá-lo ou atualizá-lo para a versão pareada com esta compilação do DSH.',
+  installGuideStepInstall: 'Instale, ative ou atualize o plugin oficial',
+  installGuideStepInstallDetail: 'Use o botão ao lado desta etapa para instalar a versão pareada, ativar uma cópia instalada ou atualizar uma versão antiga.',
+  installGuideStepActivate: 'Aguarde a ativação do plugin',
+  installGuideStepActivateDetail: 'O plugin oficial é detectado automaticamente após a instalação. Se continuar inativo, reinicie o DSH e clique em “Verificar novamente”.',
+  installGuideManual: 'Instalação automática indisponível? Abra Plugins, procure o plugin oficial de conversas laterais (@deepseek-ai/dsh-client-ui-sidechat) e instale-o e ative-o manualmente.',
+  installGuideOpenPlugins: 'Abrir Plugins',
+  installGuideDone: 'Concluído',
+  installGuideClose: 'Fechar',
+  installGuideEntryTitle: 'Guia de configuração do Side chat',
+  installGuideEntryDescription: 'Abra o guia para instalar, ativar ou atualizar o plugin oficial de conversas laterais',
+  installGuideEntryAction: 'Abrir guia',
+
+  installGuideReadyTitle: 'O Side chat está pronto',
+  installGuideReadyDescription: 'O plugin oficial de conversas laterais está em execução. Você pode fechar este guia e começar a usá-lo.',
+  installGuideManualToggle: 'Não foi possível instalar automaticamente?',
+  installPromptDisabled: 'O plugin oficial de conversas laterais está instalado, mas desativado; é preciso ativá-lo',
+  installPromptOutdated: 'A versão do plugin oficial de conversas laterais não corresponde; é preciso atualizá-lo',
+  installPromptPending: 'O plugin oficial de conversas laterais está ativado, mas ainda não está ativo',
+  installGuideEnableTitle: 'Ativar o plugin oficial de conversas laterais',
+  installGuideUpdateTitle: 'Atualizar o plugin oficial de conversas laterais',
+  installGuideActivateTitle: 'Ativar o plugin oficial de conversas laterais',
 }
 
 /** Dictionaries registered for every built-in locale. */
