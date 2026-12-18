@@ -9,7 +9,7 @@ import { sideChatNotices } from './notices.ts';
 import css from './panel.module.css';
 import { officialSideChatGuide } from './guide-state.ts';
 import {
-  inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus,
+  inspectOfficialSideChat, installOfficialSideChat, officialSideChatReady, type OfficialSideChatStatus,
 } from './install.ts';
 import { OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, officialVersionAtLeast } from './state.ts';
 
@@ -60,8 +60,7 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
     try {
       const next = await inspectOfficialSideChat(ctx);
       setStatus(next);
-      const managerError = next.manager ? next.error : null;
-      setError(managerError ?? null);
+      setError(null);
       if (!next.manager) return { ok: false, error: t('officialManagerUnavailable') };
       if (next.error !== undefined) return { ok: false, error: next.error };
       return { ok: true, status: next };
@@ -87,8 +86,8 @@ export function OfficialSideChatPanel({ view, ctx, t }: OfficialSideChatPanelPro
 
   if (view === 'summary') return null;
 
-  const unavailable = status?.manager === false || error !== null;
-  const settled = status !== null && status.active && status.enabled && status.inSync;
+  const unavailable = status?.manager === false || status?.error !== undefined || error !== null;
+  const settled = status !== null && officialSideChatReady(status);
   const targetSupported = status === null || officialVersionAtLeast(status.expected);
   const label = status === null
     ? t('officialChecking')

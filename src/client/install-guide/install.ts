@@ -30,6 +30,17 @@ export interface OfficialSideChatStatus {
 /** Wait this long for the official client Remote after a successful change. */
 const ACTIVATION_WAIT_MS = 4500
 
+/**
+ * Whether the official plugin is enabled, active, in sync and supported.
+ * @param status - inspected official-plugin state.
+ * @returns true only for a healthy, supported plugin.
+ */
+export function officialSideChatReady(status: OfficialSideChatStatus): boolean {
+  return status.installed && status.active && status.enabled && status.inSync
+    && status.version !== undefined
+    && officialVersionAtLeast(status.version) && officialVersionAtLeast(status.expected)
+}
+
 /** Render the human-readable part of a plugin-manager or Remote failure. */
 function managementErrorText(error: {
   readonly code?: string

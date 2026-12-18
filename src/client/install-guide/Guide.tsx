@@ -5,7 +5,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import type { ClientContext } from '../context.ts';
 import { officialActionText, officialStatusText } from './Panel.tsx';
-import { inspectOfficialSideChat, installOfficialSideChat, type OfficialSideChatStatus } from './install.ts';
+import { inspectOfficialSideChat, installOfficialSideChat, officialSideChatReady, type OfficialSideChatStatus } from './install.ts';
 import { officialSideChatGuide } from './guide-state.ts';
 import { OFFICIAL_PACKAGE, officialSideChat, officialVersionAtLeast } from './state.ts';
 import css from './guide.module.css';
@@ -62,8 +62,7 @@ export function OfficialSideChatGuide({ ctx, t }: OfficialSideChatGuideProps): R
     try {
       const next = await inspectOfficialSideChat(ctx);
       setStatus(next);
-      const managerError = next.manager ? next.error : null;
-      setError(managerError ?? null);
+      setError(null);
       return next.manager && next.error === undefined;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -119,8 +118,8 @@ export function OfficialSideChatGuide({ ctx, t }: OfficialSideChatGuideProps): R
 
   if (!open) return null;
 
-  const unavailable = status?.manager === false || error !== null;
-  const settled = status !== null && status.active && status.enabled && status.inSync;
+  const unavailable = status?.manager === false || status?.error !== undefined || error !== null;
+  const settled = status !== null && officialSideChatReady(status);
   const targetSupported = status === null || officialVersionAtLeast(status.expected);
   const actionLabel = busy
     ? t('installInstalling')

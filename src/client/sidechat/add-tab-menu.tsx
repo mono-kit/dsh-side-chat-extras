@@ -35,7 +35,7 @@ function sideChatAddress(childId: string): string {
  * @param running - the Session list's running flag, as a fallback.
  * @returns warning for a pending interaction, ongoing while running, else idle.
  */
-function sideChatIconState(status: { readonly pendingInteraction?: { readonly kind: string }; readonly running?: boolean } | undefined, running: boolean): 'warning' | 'ongoing' | 'idle' {
+export function sideChatIconState(status: { readonly pendingInteraction?: { readonly kind: string }; readonly running?: boolean } | undefined, running: boolean): 'warning' | 'ongoing' | 'idle' {
   if (status?.pendingInteraction !== undefined && WAITING_KINDS.has(status.pendingInteraction.kind)) return 'warning';
   return (status?.running ?? running) ? 'ongoing' : 'idle';
 }

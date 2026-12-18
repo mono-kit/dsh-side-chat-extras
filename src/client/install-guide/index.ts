@@ -69,6 +69,15 @@ function showInstallPrompt(t: (key: string) => string, issue: OfficialSideChatIs
  */
 export function startInstallGuideFeature(ctx: ClientContext, t: (key: string) => string): Disposer {
   officialSideChatHealth.reset();
+  let disposed = false;
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const schedule = (delay: number, run: () => void): void => {
+    const timer = setTimeout(() => {
+      timers.delete(timer);
+      if (!disposed) run();
+    }, delay);
+    timers.add(timer);
+  };
 
   ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
     name: 'plugins.bundle.config',
@@ -129,7 +138,6 @@ export function startInstallGuideFeature(ctx: ClientContext, t: (key: string) =>
   }, InstallGuideEntry)), 'side-chat: install guide Start-page card');
 
   const read = ctx.get.bind(ctx) as (name: string) => unknown;
-  let disposed = false;
   const syncAvailability = (): void => {
     if (disposed) return;
     if (read('remote.sidechat') !== undefined) {
@@ -155,8 +163,8 @@ export function startInstallGuideFeature(ctx: ClientContext, t: (key: string) =>
     syncAvailability();
     void detectOfficialIssue();
     // A bundle change can precede the new namespace's activation by a beat.
-    setTimeout(() => { syncAvailability(); void detectOfficialIssue(); }, 250);
-    setTimeout(() => { syncAvailability(); void detectOfficialIssue(); }, 1500);
+    schedule(250, () => { syncAvailability(); void detectOfficialIssue(); });
+    schedule(1500, () => { syncAvailability(); void detectOfficialIssue(); });
   };
   syncAvailability();
   // The same forwarded Host event the official plugin manager refreshes from,
@@ -166,13 +174,15 @@ export function startInstallGuideFeature(ctx: ClientContext, t: (key: string) =>
     const offReset = ctx.on('connection/reset', syncAvailabilitySoon);
     return () => { offChanged(); offReset(); };
   }, 'side-chat: plugin manager availability events');
-  const missingTimer = setTimeout(() => {
+  schedule(1500, () => {
     syncAvailability();
     if (read('remote.sidechat') === undefined) officialSideChat.markMissing();
     void detectOfficialIssue();
-  }, 1500);
+  });
   return () => {
     disposed = true;
-    clearTimeout(missingTimer);
+    detection += 1;
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
   };
 }

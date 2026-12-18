@@ -1,6 +1,7 @@
 /** Explicit official-plugin installation through the plugin-manager Remote. */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { inspectOfficialSideChat, installOfficialSideChat } from '../src/client/install-guide/install.ts'
+import { inspectOfficialSideChat, installOfficialSideChat, officialSideChatReady, type OfficialSideChatStatus } from '../src/client/install-guide/install.ts'
+import { officialActionText, officialStatusText } from '../src/client/install-guide/Panel.tsx'
 import {
   OFFICIAL_MIN_VERSION, OFFICIAL_PACKAGE, OFFICIAL_VERSION, officialSideChat, officialVersionAtLeast,
 } from '../src/client/install-guide/state.ts'
@@ -170,5 +171,71 @@ describe('installOfficialSideChat', () => {
     await installOfficialSideChat({ remote: { sidechat: {}, pluginManager: { installBundle } }, get: (name: string) => name === 'remote.sidechat' ? {} : undefined } as never, t)
     expect(installBundle).not.toHaveBeenCalled()
     expect(officialSideChat.getSnapshot().status).toBe('available')
+  })
+})
+
+
+describe('official sidechat status copy', () => {
+  const healthy: OfficialSideChatStatus = {
+    manager: true, installed: true, enabled: true, active: true,
+    version: OFFICIAL_VERSION, expected: OFFICIAL_VERSION, minimum: OFFICIAL_MIN_VERSION, inSync: true,
+  }
+
+  it('maps each state to the matching status and action label', () => {
+    expect(officialStatusText({ ...healthy, installed: false, version: undefined, inSync: false }, t)).toBe('officialStatusNotInstalled')
+    expect(officialActionText({ ...healthy, installed: false, version: undefined, inSync: false }, t)).toBe('officialActionInstall')
+
+    expect(officialStatusText({ ...healthy, version: '0.2.3-alpha.4' }, t)).toBe('officialStatusBelowMinimum')
+    expect(officialActionText({ ...healthy, version: '0.2.3-alpha.4', inSync: false }, t)).toBe('officialActionUpdate')
+
+    expect(officialStatusText({ ...healthy, inSync: false }, t)).toBe('officialStatusMismatch')
+    expect(officialActionText({ ...healthy, inSync: false }, t)).toBe('officialActionUpdate')
+
+    expect(officialStatusText({ ...healthy, enabled: false }, t)).toBe('officialStatusDisabled')
+    expect(officialActionText({ ...healthy, enabled: false }, t)).toBe('officialActionEnable')
+
+    expect(officialStatusText({ ...healthy, active: false }, t)).toBe('officialStatusPending')
+    expect(officialActionText({ ...healthy, active: false }, t)).toBe('officialActionActivate')
+
+    expect(officialStatusText(healthy, t)).toBe('officialStatusRunning')
+    expect(officialActionText(healthy, t)).toBe('officialStatusRunning')
+  })
+
+  it('does not call the plugin ready while a required minimum is not satisfied', () => {
+    expect(officialSideChatReady(healthy)).toBe(true)
+    expect(officialSideChatReady({ ...healthy, active: false })).toBe(false)
+    expect(officialSideChatReady({ ...healthy, enabled: false })).toBe(false)
+    expect(officialSideChatReady({ ...healthy, inSync: false })).toBe(false)
+    expect(officialSideChatReady({ ...healthy, version: '0.2.3-alpha.4' })).toBe(false)
+    expect(officialSideChatReady({
+      ...healthy, version: '0.2.3-alpha.4', expected: '0.2.3-alpha.4',
+    })).toBe(false)
+  })
+})
+
+describe('inspectOfficialSideChat failure reporting', () => {
+  it('reports an unavailable manager without claiming the plugin is missing', async () => {
+    const status = await inspectOfficialSideChat({ get: () => undefined, logger: { warn: vi.fn() } } as never)
+    expect(status).toMatchObject({ manager: false, installed: false, active: false })
+    expect(status.error).toBeUndefined()
+  })
+
+  it('carries a plugin-manager list failure instead of returning a malformed installed state', async () => {
+    const status = await inspectOfficialSideChat(fakeClient({
+      listBundles: async () => ({ ok: false as const, error: { code: 'list-failed', message: 'catalog unavailable' } }),
+    }))
+    expect(status).toMatchObject({ manager: true, installed: false, enabled: false, active: false, error: 'catalog unavailable' })
+  })
+
+  it('keeps an active official Remote visible even when the manager list fails', async () => {
+    const manager = {
+      listBundles: async () => ({ ok: false as const, error: { code: 'list-failed', message: 'catalog unavailable' } }),
+    }
+    const ctx = {
+      get: (name: string) => name === 'remote.pluginManager' ? manager : name === 'remote.sidechat' ? {} : undefined,
+      logger: { warn: vi.fn() },
+    } as never
+    const status = await inspectOfficialSideChat(ctx)
+    expect(status).toMatchObject({ manager: true, active: true, error: 'catalog unavailable' })
   })
 })
